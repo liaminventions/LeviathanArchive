@@ -28,15 +28,20 @@ android {
 }
 
 repositories {
+    // when polar help <<
     maven {
-        url "https://repo.dairy.foundation/releases"
+        url "http://hivemind.local:8080/robotics"
+        allowInsecureProtocol = true
     }
+
+//    mavenLocal()
 }
 
 dependencies {
     implementation project(':FtcRobotController')
     implementation 'androidx.core:core-ktx:1.13.1'
 
-    implementation("dev.frozenmilk.dairy:Core:1.0.0")
-    implementation("dev.frozenmilk.mercurial:Mercurial:1.0.0")
+    implementation "net.unnamedrobotics:library:1.0.23-rc"
+//    implementation("dev.frozenmilk.dairy:Core:1.0.0")
+//    implementation("dev.frozenmilk.mercurial:Mercurial:1.0.0")
 }

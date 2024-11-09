@@ -9,4 +9,8 @@ class Teleop: OpModeEx() {
     override fun prerun() {
         robot = Leviathan(hardwareManager)
     }
+
+    override fun run() {
+        TODO("Not yet implemented")
+    }
 }

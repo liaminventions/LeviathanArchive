@@ -29,12 +29,12 @@ android {
 
 repositories {
     // when polar help <<
-    maven {
-        url "http://hivemind.local:8080/robotics"
-        allowInsecureProtocol = true
-    }
+//    maven {
+//        url "http://hivemind.local:8080/robotics"
+//        allowInsecureProtocol = true
+//    }
 
-//    mavenLocal()
+    mavenLocal()
 }
 
 dependencies {

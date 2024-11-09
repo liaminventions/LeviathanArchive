@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode
 
 import net.unnamedrobotics.lib.hardware.HardwareManager
 
-class Hardware(
+class HardwareMap(
     val hw: HardwareManager
 ) {
     // Drive

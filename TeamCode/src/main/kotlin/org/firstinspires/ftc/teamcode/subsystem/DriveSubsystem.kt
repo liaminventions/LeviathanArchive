@@ -14,7 +14,7 @@ class DriveSubsystem(
     private val frontRight: Motor,
     private val backLeft: Motor,
     private val backRight: Motor,
-): Subsystem() {
+) : Subsystem() {
     override fun init() {}
 
     fun drive(drive: Pose) {
@@ -25,7 +25,7 @@ class DriveSubsystem(
         val robotAngle = atan2(forwardSpeed, -strafeSpeed) + Math.PI / 4
         val rightX = drive.angle
 
-        val frontLeftPower =  r * cos(robotAngle) + rightX
+        val frontLeftPower = r * cos(robotAngle) + rightX
         val frontRightPower = -r * sin(robotAngle) + rightX
         val backLeftPower = -r * cos(robotAngle) + rightX
         val backRightPower = r * sin(robotAngle) + rightX

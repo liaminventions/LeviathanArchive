@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode
 
 import net.unnamedrobotics.lib.hardware.HardwareManager
 import net.unnamedrobotics.lib.subsystem.Subsystem
-import org.firstinspires.ftc.teamcode.subsystem.ArmSubsystem
+import org.firstinspires.ftc.teamcode.subsystem.ClawSubsystem
 import org.firstinspires.ftc.teamcode.subsystem.DriveSubsystem
 import org.firstinspires.ftc.teamcode.subsystem.IntakeSubsystem
 
@@ -10,15 +10,15 @@ class Leviathan(hw: HardwareManager) {
 
     // --== HARDWARE ==--
 
-    val frontLeft = hw.motor("frontLeft").brake(true)
-    val frontRight = hw.motor("frontRight").brake(true)
-    val backLeft = hw.motor("backLeft").brake(true)
-    val backRight = hw.motor("backRight").brake(true)
+    private val frontLeft = hw.motor("frontLeft").brake(true)
+    private val frontRight = hw.motor("frontRight").brake(true)
+    private val backLeft = hw.motor("backLeft").brake(true)
+    private val backRight = hw.motor("backRight").brake(true)
 
     // --== SUBSYSTEMS ==--
 
-    lateinit var drive: DriveSubsystem
-    lateinit var arm: ArmSubsystem
+    private lateinit var drive: DriveSubsystem
+    lateinit var arm: ClawSubsystem
     lateinit var intake: IntakeSubsystem
 
     var subsystems: List<Subsystem> = mutableListOf()

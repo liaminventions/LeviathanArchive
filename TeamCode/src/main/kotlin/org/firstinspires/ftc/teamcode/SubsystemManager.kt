@@ -8,23 +8,23 @@ import org.firstinspires.ftc.teamcode.subsystem.DriveSubsystem
 class SubsystemManager(
     hw: HardwareManager
 ) {
-    private val hardwareMap = HardwareMap(hw)
+    private val hwMap = HardwareMap(hw)
     private val list: MutableList<Subsystem> = mutableListOf()
 
     fun init() {
         list.add(
             DriveSubsystem(
-                hardwareMap.frontLeft, hardwareMap.frontRight, hardwareMap.backLeft, hardwareMap.backRight
+                hwMap.frontLeft, hwMap.frontRight, hwMap.backLeft, hwMap.backRight
             )
         )
 
         list.add(
             ClawSubsystem(
-                hardwareMap.endEffectorServo,
-                hardwareMap.colorSensor,
-                hardwareMap.wristServo,
-                hardwareMap.railServo,
-                hardwareMap.pivotServo
+                hwMap.endEffectorServo,
+                hwMap.colorSensor,
+                hwMap.wristServo,
+                hwMap.railServo,
+                hwMap.pivotServo
             )
         )
 

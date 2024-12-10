@@ -6,7 +6,7 @@ import net.unnamedrobotics.lib.hardware.interfaces.ColorSensor
 import net.unnamedrobotics.lib.hardware.interfaces.Servo
 import net.unnamedrobotics.lib.subsystem.Subsystem
 
-class ClawSubsystem(
+class Claw(
     val endEffectorServo: Servo,
     val colorSensor: ColorSensor,
 

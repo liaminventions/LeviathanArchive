@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Vector2D.Extensions.left_stick_vector
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDrive
 
-@TeleOp(name = "testing drive")
+@TeleOp(name = "TeleOp Testing")
 class Tele: TurtlesOpMode() {
     lateinit var robot: Leviathan
 

@@ -1,0 +1,36 @@
+package org.firstinspires.ftc.teamcode.subsystem
+
+import com.qualcomm.robotcore.hardware.DcMotorEx
+import org.firstinspires.ftc.teamcode.interfaces.IDrive
+import org.firstinspires.ftc.teamcode.math.Vector2D
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+
+class MecanumDrive(
+    val frontLeft: DcMotorEx,
+    val frontRight: DcMotorEx,
+    val backLeft: DcMotorEx,
+    val backRight: DcMotorEx
+): IDrive {
+    val boost = 1.0
+
+    override fun drive(movement: Vector2D, turnSpeed: Double) {
+        val strafePower = -movement.y
+        val forwardPower = -movement.x
+
+        val r = hypot(-strafePower, forwardPower)
+        val robotAngle = atan2(forwardPower, -strafePower) + Math.PI / 4
+
+        val flP = r * cos(robotAngle) + turnSpeed
+        val frP = r * sin(robotAngle) - turnSpeed
+        val brP = r * cos(robotAngle) - turnSpeed
+        val blP = r * sin(robotAngle) + turnSpeed
+
+        frontLeft.power = flP * boost
+        frontRight.power = frP * boost
+        backLeft.power = blP * boost
+        backRight.power = brP * boost
+    }
+}

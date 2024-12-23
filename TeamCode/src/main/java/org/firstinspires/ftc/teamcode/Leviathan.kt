@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode
 
-import com.arcrobotics.ftclib.command.CommandScheduler
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
 import com.qualcomm.robotcore.hardware.DcMotor
@@ -12,7 +11,10 @@ import com.qualcomm.robotcore.hardware.configuration.LynxConstants
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
+import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDrive
+import org.firstinspires.ftc.teamcode.subsystem.Elbow
+import org.firstinspires.ftc.teamcode.subsystem.EndEffector
 import org.firstinspires.ftc.teamcode.subsystem.Telescope
 import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.OpModeType
@@ -38,7 +40,9 @@ class Leviathan(
 
     lateinit var otos: SensorSparkFunOTOS
     lateinit var drive: MecanumDrive
+    lateinit var elbow: Elbow
     lateinit var telescope: Telescope
+    lateinit var endEffector: EndEffector
 
     //endregion
 
@@ -48,11 +52,12 @@ class Leviathan(
     lateinit var armMotor: DcMotorEx
 
     // TODO: Don't store our motors here!
-    lateinit var extensionEncoder: DcMotorEx
-    lateinit var armEncoder: DcMotorEx
+    lateinit var extensionEncoder: LeviathanEncoder
+    lateinit var armEncoder: LeviathanEncoder
 
-    lateinit var pivot: Servo
-    lateinit var linear: Servo
+    //endEffector servos
+    lateinit var pivotServo: Servo
+    lateinit var linearServo: Servo
     lateinit var wristServo: Servo
     lateinit var clawServo: Servo
 
@@ -104,8 +109,11 @@ class Leviathan(
         backLeft = motor("backLeft")
         backRight = motor("backRight")
 
-        extensionEncoder = backRight
-        armEncoder = frontLeft
+        extensionEncoder = LeviathanEncoder(backLeft)
+        armEncoder = LeviathanEncoder(frontLeft)
+
+        extensionEncoder.reset()
+        armEncoder.reset()
 
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
@@ -113,8 +121,8 @@ class Leviathan(
 
         clawServo = servo("claw")
         wristServo = servo("wrist")
-        pivot = servo("pivot")
-        linear = servo("linear")
+        pivotServo = servo("pivot")
+        linearServo = servo("linear")
 
         frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
         frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
@@ -132,7 +140,9 @@ class Leviathan(
         // construct mecanum
 
         drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
-        telescope = Telescope(armMotor, extensionMotor1, extensionMotor2, armEncoder, extensionEncoder, rootTelemetry)
+        elbow = Elbow(armMotor, armEncoder, rootTelemetry)
+        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+        endEffector = EndEffector(pivotServo,linearServo,wristServo,clawServo)
     }
 
     override fun read() {

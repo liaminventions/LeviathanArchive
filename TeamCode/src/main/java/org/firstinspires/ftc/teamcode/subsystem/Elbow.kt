@@ -1,0 +1,60 @@
+package org.firstinspires.ftc.teamcode.subsystem
+
+import com.arcrobotics.ftclib.command.SubsystemBase
+import com.qualcomm.robotcore.hardware.DcMotorEx
+import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.*
+
+import org.firstinspires.ftc.teamcode.util.ElbowState
+import org.firstinspires.ftc.teamcode.util.Timer
+class Elbow(
+    val elbowMotor: DcMotorEx,
+    val elbowEncoder: LeviathanEncoder,
+    val telemetry: Telemetry
+) : SubsystemBase() {
+    var state: ElbowState = ElbowState.DOWN
+    var targetPos: Double = ElbowDownPosition
+
+    var elbowTimer = Timer()
+
+    var error = 0.0
+    var lastError = 0.0
+
+    fun changeState(state: ElbowState) { // Renamed to avoid conflict
+        elbowTimer.reset()
+        elbowTimer.update()
+        targetPos = when (state) {
+            ElbowState.UP -> ElbowUpPosition
+            ElbowState.DOWN -> ElbowDownPosition
+            ElbowState.INIT -> ElbowInitPosition
+            ElbowState.READY -> ElbowReadyPosition
+        }
+        lastError = calcElbowError()
+        this@Elbow.state = state
+    }
+
+    override fun periodic() {
+        // Encoder is inverted-we negate the position to fix the range
+        // to positive going up, and negative going down
+        elbowMotor.power = -elbowPID()
+        elbowTimer.update()
+    }
+
+    fun calcElbowError(): Double {
+        val elbowTicks = -elbowEncoder.getCounts() // [ticks]
+        val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
+        telemetry.addData("elbow degrees", elbowDegrees)
+        return targetPos - elbowDegrees
+    }
+
+    fun elbowPID(): Double {
+        error = calcElbowError()
+        val proportional = (ElbowKP * error)
+        val integral = ElbowKI * (error * elbowTimer.deltaTime)
+        val derivative = ElbowKD * ((error - lastError) / elbowTimer.deltaTime)
+        val power = proportional + integral + derivative
+        lastError = error
+        return power
+    }
+}

@@ -1,0 +1,16 @@
+package org.firstinspires.ftc.teamcode.tuning;
+
+import com.acmerobotics.dashboard.config.Config;
+
+@Config
+public class TelescopeTuning {
+    public static double TelescopeInPosition = 0.0;
+    public static double TelescopeOutPosition = 27.0;
+    public static double TelescopeLowPosition = 0.2;
+    public static double TelescopeHighPosition = 27.0;
+    //Telescope PID
+    public static double TelescopeKP = 2.0;
+    public static double TelescopeKI = 0.0;
+    public static double TelescopeKD = 0.0;
+
+}

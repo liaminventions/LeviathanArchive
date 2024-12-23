@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.lib
 
 import com.acmerobotics.dashboard.FtcDashboard
+import com.acmerobotics.dashboard.canvas.Circle
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.gamepad.GamepadEx
+import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.Leviathan
 
@@ -48,5 +50,13 @@ abstract class TurtlesOpMode: OpMode() {
         loopTime = loop.toDouble()
 
         telemetry.update()
+    }
+
+    companion object {
+        val CROSS = GamepadKeys.Button.A
+        val CIRCLE = GamepadKeys.Button.B
+        val TRIANGLE = GamepadKeys.Button.Y
+        val SQUARE = GamepadKeys.Button.X
+
     }
 }

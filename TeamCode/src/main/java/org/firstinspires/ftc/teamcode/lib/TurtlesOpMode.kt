@@ -57,6 +57,5 @@ abstract class TurtlesOpMode: OpMode() {
         val CIRCLE = GamepadKeys.Button.B
         val TRIANGLE = GamepadKeys.Button.Y
         val SQUARE = GamepadKeys.Button.X
-
     }
 }

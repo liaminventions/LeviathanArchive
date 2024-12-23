@@ -14,7 +14,6 @@ class MecanumDrive(
     val backLeft: DcMotorEx,
     val backRight: DcMotorEx
 ): IDrive {
-    val boost = 1.0
 
     override fun drive(movement: Vector2D, turnSpeed: Double) {
         val strafePower = -movement.y
@@ -28,9 +27,9 @@ class MecanumDrive(
         val brP = r * cos(robotAngle) - turnSpeed
         val blP = r * sin(robotAngle) + turnSpeed
 
-        frontLeft.power = flP * boost
-        frontRight.power = frP * boost
-        backLeft.power = blP * boost
-        backRight.power = brP * boost
+        frontLeft.power = flP
+        frontRight.power = frP
+        backLeft.power = blP
+        backRight.power = brP
     }
 }

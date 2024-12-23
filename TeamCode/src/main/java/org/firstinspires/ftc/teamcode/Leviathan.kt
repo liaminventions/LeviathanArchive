@@ -1,18 +1,19 @@
 package org.firstinspires.ftc.teamcode
 
-import com.arcrobotics.ftclib.hardware.motors.Motor
+import com.arcrobotics.ftclib.command.CommandScheduler
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
+import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.hardware.configuration.LynxConstants
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
-import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDrive
+import org.firstinspires.ftc.teamcode.subsystem.Telescope
 import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.OpModeType
 
@@ -37,25 +38,22 @@ class Leviathan(
 
     lateinit var otos: SensorSparkFunOTOS
     lateinit var drive: MecanumDrive
+    lateinit var telescope: Telescope
 
     //endregion
 
     //region Scoring Mechanism
+    lateinit var extensionMotor1: DcMotorEx
+    lateinit var extensionMotor2: DcMotorEx
+    lateinit var armMotor: DcMotorEx
 
-    // these can be on your expansion
-    lateinit var extensionMotor: DcMotorEx
-    lateinit var rotationMotor: DcMotorEx
+    // TODO: Don't store our motors here!
+    lateinit var extensionEncoder: DcMotorEx
+    lateinit var armEncoder: DcMotorEx
 
-    // these should be on your control hub
-    lateinit var extensionEncoder: Motor.Encoder
-    lateinit var rotationEncoder: Motor.Encoder
-
-    // anywhere
-    lateinit var leftVerticalServo: Servo
-    lateinit var rightVerticalServo: Servo
-
+    lateinit var pivot: Servo
+    lateinit var linear: Servo
     lateinit var wristServo: Servo
-
     lateinit var clawServo: Servo
 
     // control hub
@@ -65,9 +63,8 @@ class Leviathan(
 
     //region Climb
 
-    // anywhere
-    lateinit var ptoLeft: Servo
-    lateinit var ptoRight: Servo
+    //lateinit var ptoLeft: Servo
+    //lateinit var ptoRight: Servo
 
     //endregion
 
@@ -107,16 +104,35 @@ class Leviathan(
         backLeft = motor("backLeft")
         backRight = motor("backRight")
 
-        frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        extensionEncoder = backRight
+        armEncoder = frontLeft
+
+        extensionMotor1 = motor("extension1")
+        extensionMotor2 = motor("extension2")
+        armMotor = motor("arm")
+
+        clawServo = servo("claw")
+        wristServo = servo("wrist")
+        pivot = servo("pivot")
+        linear = servo("linear")
+
+        frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
+        frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
+        backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
+        backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
+
+        frontLeft.direction = DcMotorSimple.Direction.REVERSE
+        backRight.direction = DcMotorSimple.Direction.REVERSE
+
+        armMotor.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        extensionMotor1.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        extensionMotor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
         // reverse our motors here
-
         // construct mecanum
 
         drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
+        telescope = Telescope(armMotor, extensionMotor1, extensionMotor2, armEncoder, extensionEncoder, rootTelemetry)
     }
 
     override fun read() {
@@ -140,6 +156,7 @@ class Leviathan(
     }
 
     fun motor(name: String): DcMotorEx = hardwareMap.get(DcMotorEx::class.java, name)
+    fun servo(name: String): Servo = hardwareMap.get(Servo::class.java, name)
 
     companion object {
         lateinit var instance: Leviathan

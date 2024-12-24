@@ -7,12 +7,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
-import org.firstinspires.ftc.teamcode.util.ElbowState
-import org.firstinspires.ftc.teamcode.util.TelescopeState
+import org.firstinspires.ftc.teamcode.util.EndEffectorState
 
 @TeleOp(name = "Driver Controlled", group = "testing")
 class DriverControlled: TurtlesOpMode() {
     lateinit var robot: Leviathan
+    lateinit var macros: Macros
 
     override fun initialize() {
         robot = Leviathan(
@@ -20,57 +20,32 @@ class DriverControlled: TurtlesOpMode() {
             telemetry
         )
 
+        macros = Macros(robot)
+
         robot.init()
-        robot.elbow.changeState(ElbowState.INIT)
+        //robot.elbow.changeState(ElbowState.INIT)
+        macros.invoke(Macro.Init)
 
-        var commandScheduler = CommandScheduler.getInstance()
+        val commandScheduler = CommandScheduler.getInstance()
         commandScheduler.schedule(DriveCommand(driver, robot.drive))
-
-        driver.getGamepadButton(TRIANGLE).whenPressed(
-            InstantCommand({
-                robot.elbow.changeState(ElbowState.UP)
-            })
-        )
-
-        driver.getGamepadButton(SQUARE).whenPressed(
-            InstantCommand({
-                robot.elbow.changeState(ElbowState.DOWN)
-            })
-        )
-
-        driver.getGamepadButton(CROSS).whenPressed(
-            InstantCommand({
-                robot.elbow.changeState(ElbowState.READY)
-            })
-        )
-
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-            InstantCommand({
-                robot.telescope.changeState(TelescopeState.IN)
-            })
-        )
-
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-            InstantCommand({
-                robot.telescope.changeState(TelescopeState.OUT)
-            })
-        )
-
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
-            InstantCommand({
-                robot.telescope.changeState(TelescopeState.LOW)
-            })
-        )
-
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
-            InstantCommand({
-                robot.telescope.changeState(TelescopeState.HIGH)
-            })
-        )
-
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
             InstantCommand({
-                robot.telescope.changeState(TelescopeState.ADJUSTABLE)
+                robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)
+            })
+        )
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
+            InstantCommand({
+                robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
+            })
+        )
+        driver.getGamepadButton(CROSS).whenPressed(
+            InstantCommand({
+                macros.invoke(Macro.Intake)
+            })
+        )
+        driver.getGamepadButton(CIRCLE).whenPressed(
+            InstantCommand({
+                //robot.endEffector.claw.toggle()
             })
         )
     }

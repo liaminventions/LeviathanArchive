@@ -4,15 +4,17 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public class EndEffectorTuning {
-    public static double LinearServoEndLimit = 0.0;
-    public static double LinearServoStartLimit = 0.0;
 
-    public static double PivotServoEndLimit = 0.0;
-    public static double PivotServoStartLimit = 0.0;
+    public static double DefaultClawServoOpenPosition = 0.7;
+    public static double DefaultClawServoClosedPosition = 0.0;
 
-    public static double WristServoEndLimit = 0.0;
-    public static double WristServoStartLimit = 0.0;
+    public static double DefaultLinearServoUpPosition = 0.0;
+    public static double DefaultLinearServoDownPosition = 0.5;
 
-    public static double ClawServoEndLimit = 0.0;
-    public static double ClawServoStartLimit = 0.0;
+    public static double DefaultWristServoHorizontalPosition = 0.5;
+    public static double DefaultWristServoVerticalPosition = 0.0;
+
+    public static double DefaultPivotServoUpPosition = 0.1;
+    public static double DefaultPivotServoDownPosition = 1.0;
+    public static double DefaultPivotServoMidPosition = 0.5;
 }

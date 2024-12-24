@@ -2,8 +2,9 @@ package org.firstinspires.ftc.teamcode.subsystem
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
+import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
+import org.firstinspires.ftc.teamcode.opmodes.DriverControlled
 
 class EndEffector(
     val pivotServo: Servo,
@@ -11,63 +12,66 @@ class EndEffector(
     val wristServo: Servo,
     val clawServo: Servo
 ): SubsystemBase() {
-    enum class State {
-        MIN,
-        MAX
-    }
+    // TODO: implement toggle
     class Pivot(
         val endEffector: EndEffector
     ) {
-        fun changeState(state: State) {
+        var adjustablePos = 0.0
+        fun set(state: PivotState) {
             when (state) {
-                State.MIN -> endEffector.pivotServo.position = PivotServoStartLimit
-                State.MAX -> endEffector.pivotServo.position = PivotServoEndLimit
+                PivotState.UP -> endEffector.pivotServo.position = DefaultPivotServoUpPosition
+                PivotState.DOWN -> endEffector.pivotServo.position = DefaultPivotServoDownPosition
+                PivotState.MID -> endEffector.pivotServo.position = DefaultPivotServoMidPosition
             }
+            adjustablePos = endEffector.pivotServo.position
+        }
+        fun set(position: Double) {
+            adjustablePos+position
+            endEffector.pivotServo.position=adjustablePos
         }
     }
     class Linear(
         val endEffector: EndEffector
     ) {
-        fun changeState(state: State) {
+        fun set(state: LinearState) {
             when (state) {
-                State.MIN -> endEffector.linearServo.position = LinearServoStartLimit
-                State.MAX -> endEffector.linearServo.position = LinearServoEndLimit
+                LinearState.UP -> endEffector.linearServo.position = DefaultLinearServoUpPosition
+                LinearState.DOWN -> endEffector.linearServo.position = DefaultLinearServoDownPosition
             }
         }
     }
     class Wrist(
         val endEffector: EndEffector
     ) {
-        fun changeState(state: State) {
+        var adjustablePos = 0.0
+        fun set(state: WristState) {
             when (state) {
-                State.MIN -> endEffector.wristServo.position = WristServoStartLimit
-                State.MAX -> endEffector.wristServo.position = WristServoEndLimit
+                WristState.VERTICAL -> endEffector.wristServo.position = DefaultWristServoVerticalPosition
+                WristState.HORIZONTAL-> endEffector.wristServo.position = DefaultWristServoHorizontalPosition
             }
+        }
+        fun set(position: Double) {
+            adjustablePos+position
+            endEffector.wristServo.position=adjustablePos
         }
     }
     class Claw(
         val endEffector: EndEffector
     ) {
-        fun changeState(state: State) {
+        fun set(state: ClawState) {
             when (state) {
-                State.MIN -> endEffector.clawServo.position = ClawServoStartLimit
-                State.MAX -> endEffector.clawServo.position = ClawServoEndLimit
+                ClawState.CLOSED -> endEffector.clawServo.position = DefaultClawServoClosedPosition
+                ClawState.OPEN -> endEffector.clawServo.position = DefaultClawServoOpenPosition
             }
         }
     }
-    //class TestServo(
-    //    val endEffector: EndEffector,
-    //    val sv: Servo
-    //) {
-    //    fun changeState(state: State) {
-    //        when (state) {
-    //            State.MIN -> sv.position=
-    //        }
-    //    }
-    //}
 
     var pivot: Pivot = Pivot(this)
     var linear: Linear = Linear(this)
     var wrist: Wrist = Wrist(this)
     var claw: Claw = Claw(this)
+
+    init {
+
+    }
 }

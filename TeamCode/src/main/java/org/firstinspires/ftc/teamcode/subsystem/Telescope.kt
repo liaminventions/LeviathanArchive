@@ -4,9 +4,7 @@ import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
-import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.ElbowKD
-import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.ElbowKI
-import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.ElbowKP
+import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.util.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning.*
 import org.firstinspires.ftc.teamcode.util.Timer
@@ -32,7 +30,7 @@ class Telescope(
      */
     val spoolDiameter = 1.77165 // [inches]
 
-    fun changeState(state: TelescopeState) { // Renamed to avoid conflict
+    fun set(state: TelescopeState) { // Renamed to avoid conflict
         telescopeTimer.reset()
         telescopeTimer.update()
         telescopeTargetPos = when (state) {
@@ -40,8 +38,8 @@ class Telescope(
             TelescopeState.OUT -> TelescopeOutPosition
             TelescopeState.LOW -> TelescopeLowPosition
             TelescopeState.HIGH -> TelescopeHighPosition
+            TelescopeState.INTAKE -> TelescopeIntakePosition
             else -> TelescopeInPosition
-            //TelescopeState.ADJUSTABLE -> telescopeAdjustablePos
         }
 
         if(state != TelescopeState.ADJUSTABLE){
@@ -51,7 +49,10 @@ class Telescope(
         lastError = calcTelescopeError()
         telescopeState = state
     }
-
+    fun set(position: Double) {
+        set(TelescopeState.ADJUSTABLE)
+        telescopeAdjustablePos+=position
+    }
 
     fun calcTelescopeError(): Double {
         val ticks = -telescopeEncoder.getCounts() // [ticks]
@@ -73,9 +74,9 @@ class Telescope(
 
     fun telescopePID(): Double {
         error = calcTelescopeError()
-        val proportional = (ElbowKP * error)
-        val integral = ElbowKI * (error * telescopeTimer.deltaTime)
-        val derivative = ElbowKD * ((error - lastError) / telescopeTimer.deltaTime)
+        val proportional = (TelescopeKP * error)
+        val integral = TelescopeKI * (error * telescopeTimer.deltaTime)
+        val derivative = TelescopeKD * ((error - lastError) / telescopeTimer.deltaTime)
         val power = proportional + integral + derivative
         lastError = error
         return power

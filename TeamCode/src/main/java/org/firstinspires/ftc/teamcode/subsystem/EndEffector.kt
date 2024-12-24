@@ -26,7 +26,7 @@ class EndEffector(
             adjustablePos = endEffector.pivotServo.position
         }
         fun set(position: Double) {
-            adjustablePos+position
+            adjustablePos+=position
             endEffector.pivotServo.position=adjustablePos
         }
     }
@@ -51,7 +51,7 @@ class EndEffector(
             }
         }
         fun set(position: Double) {
-            adjustablePos+position
+            adjustablePos+=position
             endEffector.wristServo.position=adjustablePos
         }
     }

@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.subsystem
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
+import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
+import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
 
 class EndEffector(
     val pivotServo: Servo,
@@ -14,24 +16,44 @@ class EndEffector(
         MAX
     }
     class Pivot(
-        val EndEffector: EndEffector
+        val endEffector: EndEffector
     ) {
-    //  fun changeState(state: )
+        fun changeState(state: State) {
+            when (state) {
+                State.MIN -> endEffector.pivotServo.position = PivotServoStartLimit
+                State.MAX -> endEffector.pivotServo.position = PivotServoEndLimit
+            }
+        }
     }
     class Linear(
-        val EndEffector: EndEffector
+        val endEffector: EndEffector
     ) {
-
+        fun changeState(state: State) {
+            when (state) {
+                State.MIN -> endEffector.linearServo.position = LinearServoStartLimit
+                State.MAX -> endEffector.linearServo.position = LinearServoEndLimit
+            }
+        }
     }
     class Wrist(
-        val EndEffector: EndEffector
+        val endEffector: EndEffector
     ) {
-
+        fun changeState(state: State) {
+            when (state) {
+                State.MIN -> endEffector.wristServo.position = WristServoStartLimit
+                State.MAX -> endEffector.wristServo.position = WristServoEndLimit
+            }
+        }
     }
     class Claw(
-        val EndEffector: EndEffector
+        val endEffector: EndEffector
     ) {
-
+        fun changeState(state: State) {
+            when (state) {
+                State.MIN -> endEffector.clawServo.position = ClawServoStartLimit
+                State.MAX -> endEffector.clawServo.position = ClawServoEndLimit
+            }
+        }
     }
     //class TestServo(
     //    val endEffector: EndEffector,
@@ -44,15 +66,8 @@ class EndEffector(
     //    }
     //}
 
-    lateinit var pivot: Pivot
-    lateinit var linear: Linear
-    lateinit var wrist: Wrist
-    lateinit var claw: Claw
-
-    init {
-        pivot = Pivot(this)
-        linear = Linear(this)
-        wrist = Wrist(this)
-        claw = Claw(this)
-    }
+    var pivot: Pivot = Pivot(this)
+    var linear: Linear = Linear(this)
+    var wrist: Wrist = Wrist(this)
+    var claw: Claw = Claw(this)
 }

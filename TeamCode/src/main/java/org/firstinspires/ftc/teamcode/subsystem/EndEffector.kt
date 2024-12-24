@@ -39,6 +39,10 @@ class EndEffector(
                 LinearState.DOWN -> endEffector.linearServo.position = DefaultLinearServoDownPosition
             }
         }
+        fun toggle() {
+            val target = if (endEffector.linearServo.position == DefaultLinearServoUpPosition) LinearState.DOWN else LinearState.UP
+            return set(target)
+        }
     }
     class Wrist(
         val endEffector: EndEffector
@@ -54,6 +58,10 @@ class EndEffector(
             adjustablePos+=position
             endEffector.wristServo.position=adjustablePos
         }
+        fun toggle() {
+            val target = if (endEffector.wristServo.position == DefaultWristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
+            return set(target)
+        }
     }
     class Claw(
         val endEffector: EndEffector
@@ -64,6 +72,10 @@ class EndEffector(
                 ClawState.OPEN -> endEffector.clawServo.position = DefaultClawServoOpenPosition
             }
         }
+        fun toggle() {
+            val target = if (endEffector.clawServo.position == DefaultClawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
+            return set(target)
+        }
     }
 
     var pivot: Pivot = Pivot(this)
@@ -71,7 +83,4 @@ class EndEffector(
     var wrist: Wrist = Wrist(this)
     var claw: Claw = Claw(this)
 
-    init {
-
-    }
 }

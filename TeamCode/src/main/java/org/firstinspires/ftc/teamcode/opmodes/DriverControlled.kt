@@ -24,7 +24,7 @@ class DriverControlled: TurtlesOpMode() {
 
         robot.init()
         //robot.elbow.changeState(ElbowState.INIT)
-        macros.invoke(Macro.Init)
+        macros.invoke(Macro.Init) // make sure this doesn't run on INIT
 
         val commandScheduler = CommandScheduler.getInstance()
         commandScheduler.schedule(DriveCommand(driver, robot.drive))
@@ -45,7 +45,7 @@ class DriverControlled: TurtlesOpMode() {
         )
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand({
-                //robot.endEffector.claw.toggle()
+                robot.endEffector.claw.toggle()
             })
         )
     }

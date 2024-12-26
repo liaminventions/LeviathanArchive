@@ -4,7 +4,6 @@ import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
-import org.firstinspires.ftc.teamcode.opmodes.DriverControlled
 
 class EndEffector(
     val pivotServo: Servo,
@@ -26,7 +25,10 @@ class EndEffector(
             adjustablePos = endEffector.pivotServo.position
         }
         fun set(position: Double) {
-            adjustablePos+=position
+            endEffector.pivotServo.position=position
+        }
+        fun adjust(change: Double) {
+            adjustablePos+=change
             endEffector.pivotServo.position=adjustablePos
         }
     }
@@ -38,6 +40,9 @@ class EndEffector(
                 LinearState.UP -> endEffector.linearServo.position = DefaultLinearServoUpPosition
                 LinearState.DOWN -> endEffector.linearServo.position = DefaultLinearServoDownPosition
             }
+        }
+        fun set(position: Double) {
+            endEffector.linearServo.position=position
         }
         fun toggle() {
             val target = if (endEffector.linearServo.position == DefaultLinearServoUpPosition) LinearState.DOWN else LinearState.UP
@@ -55,7 +60,10 @@ class EndEffector(
             }
         }
         fun set(position: Double) {
-            adjustablePos+=position
+            endEffector.wristServo.position=position
+        }
+        fun adjust(change: Double) {
+            adjustablePos+=change
             endEffector.wristServo.position=adjustablePos
         }
         fun toggle() {

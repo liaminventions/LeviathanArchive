@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.util.EndEffectorState
 class DriverControlled: TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var macros: Macros
+    val wristChangeAmount = 0.01
 
     override fun initialize() {
         robot = Leviathan(
@@ -46,6 +47,16 @@ class DriverControlled: TurtlesOpMode() {
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand({
                 robot.endEffector.claw.toggle()
+            })
+        )
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
+            InstantCommand({
+                robot.endEffector.wrist.adjust(wristChangeAmount)
+            })
+        )
+        driver.getGamepadButton((GamepadKeys.Button.LEFT_BUMPER)).whenPressed(
+            InstantCommand({
+                robot.endEffector.wrist.adjust(-wristChangeAmount)
             })
         )
     }

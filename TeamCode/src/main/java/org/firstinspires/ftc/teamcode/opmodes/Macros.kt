@@ -23,23 +23,25 @@ class Macros(
 
     lateinit var currentMacro: Macro
 
+    fun init(){
+        robot.endEffector.apply {
+            claw.set(ClawState.OPEN)
+            wrist.set(WristState.HORIZONTAL)
+            pivot.set(PivotState.DOWN)
+            linear.set(LinearState.UP)
+        }
+        //robot.telescope.set(TelescopeState.IN)
+    }
+
+    fun intake() {
+        invoke(Macro.Init)
+        robot.telescope.set(TelescopeState.INTAKE)
+    }
+
     fun invoke(macro : Macro) {
         when (macro) {
-            Macro.Init -> {
-                robot.endEffector.apply {
-                    claw.set(ClawState.OPEN)
-                    wrist.set(WristState.HORIZONTAL)
-                    pivot.set(PivotState.DOWN)
-                    linear.set(LinearState.UP)
-                }
-                //robot.telescope.set(TelescopeState.IN)
-            }
-
-            Macro.Intake -> {
-                invoke(Macro.Init)
-                robot.telescope.set(TelescopeState.INTAKE)
-            }
-
+            Macro.Init -> { init() }
+            Macro.Intake -> { intake() }
             else -> {}
         }
     }

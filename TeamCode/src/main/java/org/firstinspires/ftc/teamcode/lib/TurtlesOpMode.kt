@@ -13,6 +13,8 @@ import org.firstinspires.ftc.teamcode.Leviathan
 // a mix between an interface and a class
 
 abstract class TurtlesOpMode: OpMode() {
+    val wristChangeAmount = 0.01
+    val telescopeChangeAmount = 0.01
     // gamepad1 = driver
     lateinit var driver: GamepadEx
     // gamepad2 = gunner

@@ -30,7 +30,7 @@ class Telescope(
      */
     val spoolDiameter = 1.77165 // [inches]
 
-    fun set(state: TelescopeState) { // Renamed to avoid conflict
+    fun set(state: TelescopeState) {
         telescopeTimer.reset()
         telescopeTimer.update()
         telescopeTargetPos = when (state) {
@@ -51,7 +51,12 @@ class Telescope(
     }
     fun set(position: Double) {
         set(TelescopeState.ADJUSTABLE)
-        telescopeAdjustablePos+=position
+        telescopeTargetPos = position
+    }
+
+    fun adjust(change: Double) {
+        set(TelescopeState.ADJUSTABLE)
+        telescopeAdjustablePos+=change
     }
 
     fun calcTelescopeError(): Double {

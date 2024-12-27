@@ -29,31 +29,37 @@ class DriverControlled: TurtlesOpMode() {
 
         val commandScheduler = CommandScheduler.getInstance()
         commandScheduler.schedule(DriveCommand(driver, robot.drive))
+
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
             InstantCommand({
                 robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)
             })
         )
+
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
             InstantCommand({
                 robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
             })
         )
+
         driver.getGamepadButton(CROSS).whenPressed(
             InstantCommand({
                 macros.invoke(Macro.Intake)
             })
         )
+
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand({
                 robot.endEffector.claw.toggle()
             })
         )
+
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
             InstantCommand({
                 robot.endEffector.wrist.adjust(wristChangeAmount)
             })
         )
+
         driver.getGamepadButton((GamepadKeys.Button.LEFT_BUMPER)).whenPressed(
             InstantCommand({
                 robot.endEffector.wrist.adjust(-wristChangeAmount)

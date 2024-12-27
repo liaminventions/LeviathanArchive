@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystem
 
 import com.arcrobotics.ftclib.command.SubsystemBase
+import com.arcrobotics.ftclib.controller.PIDFController
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
@@ -62,7 +63,8 @@ class Telescope(
     fun calcTelescopeError(): Double {
         val ticks = -telescopeEncoder.getCounts() // [ticks]
         val extensionInches = (ticks / 8192.0) * spoolDiameter * PI // [inches]
-        telemetry.addData("telescope inches:", extensionInches)
+        telemetry.addData("telescope inches", extensionInches)
+        telemetry.addData("telescope target", telescopeTargetPos)
         return telescopeTargetPos - extensionInches
     }
 

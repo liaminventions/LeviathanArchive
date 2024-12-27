@@ -45,6 +45,7 @@ class Elbow(
         val elbowTicks = -elbowEncoder.getCounts() // [ticks]
         val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
         telemetry.addData("elbow degrees", elbowDegrees)
+        telemetry.addData("elbow target", targetPos)
         return targetPos - elbowDegrees
     }
 

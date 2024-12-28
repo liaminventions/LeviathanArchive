@@ -13,7 +13,6 @@ import org.firstinspires.ftc.teamcode.util.EndEffectorState
 class DriverControlled: TurtlesOpMode() {   
     lateinit var robot: Leviathan
     lateinit var macros: Macros
-    val commandScheduler: CommandScheduler = CommandScheduler.getInstance()
 
     override fun initialize() {
         robot = Leviathan(
@@ -29,13 +28,15 @@ class DriverControlled: TurtlesOpMode() {
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
             InstantCommand({
+                println("left bumper pressed")
                 robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)
-            })
+            }, robot.endEffector)
         )
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
             InstantCommand({
+                println("right bumper pressed")
                 robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
-            })
+            }, robot.endEffector)
         )
         driver.getGamepadButton(CROSS).whenPressed(
             InstantCommand({
@@ -45,9 +46,9 @@ class DriverControlled: TurtlesOpMode() {
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand({
                 robot.endEffector.claw.toggle()
-            })
+            }, robot.endEffector)
         )
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
+        /*driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
             InstantCommand({
                 robot.endEffector.wrist.adjust(wristChangeAmount)
             })
@@ -56,7 +57,7 @@ class DriverControlled: TurtlesOpMode() {
             InstantCommand({
                 robot.endEffector.wrist.adjust(-wristChangeAmount)
             })
-        )
+        )*/
     }
 
     override fun cycle() {

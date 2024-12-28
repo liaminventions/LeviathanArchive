@@ -19,6 +19,7 @@ abstract class TurtlesOpMode: OpMode() {
     lateinit var driver: GamepadEx
     // gamepad2 = gunner
     lateinit var gunner: GamepadEx
+    lateinit var commandScheduler: CommandScheduler
 
     private var loopTime = 0.0
 
@@ -29,6 +30,8 @@ abstract class TurtlesOpMode: OpMode() {
         gunner = GamepadEx(gamepad2)
 
         CommandScheduler.getInstance().reset()
+        commandScheduler = CommandScheduler.getInstance()
+
         this.telemetry = MultipleTelemetry(FtcDashboard.getInstance().telemetry, telemetry)
 
         initialize()
@@ -37,11 +40,10 @@ abstract class TurtlesOpMode: OpMode() {
     abstract fun cycle()
 
     override fun loop() {
-        CommandScheduler.getInstance().run()
-
         Leviathan.instance.clearBulkCache()
         Leviathan.instance.read()
 
+        commandScheduler.run()
         cycle()
 
         Leviathan.instance.update()

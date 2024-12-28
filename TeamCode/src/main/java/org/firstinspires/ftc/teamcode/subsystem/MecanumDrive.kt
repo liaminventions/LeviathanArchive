@@ -16,8 +16,9 @@ class MecanumDrive(
 ): IDrive {
 
     override fun drive(movement: Vector2D, turnSpeed: Double) {
-        val strafePower = -movement.y
-        val forwardPower = -movement.x
+        // inverted because I felt like it (TODO: revert)
+        val strafePower = movement.y
+        val forwardPower = movement.x
 
         val r = hypot(-strafePower, forwardPower)
         val robotAngle = atan2(forwardPower, -strafePower) + Math.PI / 4

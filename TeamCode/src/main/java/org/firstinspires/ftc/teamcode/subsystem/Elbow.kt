@@ -31,14 +31,16 @@ class Elbow(
             ElbowState.READY -> ElbowReadyPosition
         }
         lastError = calcElbowError()
-        this@Elbow.state = state
+        this.state = state
     }
 
     override fun periodic() {
         // Encoder is inverted-we negate the position to fix the range
         // to positive going up, and negative going down
         elbowMotor.power = -elbowPID()
+//        calcElbowError()
         elbowTimer.update()
+        println("skibidi sliders")
     }
 
     fun calcElbowError(): Double {

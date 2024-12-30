@@ -10,21 +10,30 @@ import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.util.EndEffectorState
 
 @TeleOp(name = "Driver Controlled", group = "testing")
-class DriverControlled: TurtlesOpMode() {   
+class DriverControlled: TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var macros: Macros
 
     override fun initialize() {
-        robot = Leviathan(
-            hardwareMap,
-            telemetry
+        // Initialize the robot first
+        robot = Leviathan(hardwareMap, telemetry)
+        robot.init() // Initialize subsystems, including 'elbow'
+
+        // Elbow toggle (UP and DOWN)
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+            InstantCommand({
+                robot.elbow.toggleUpDown(true) // Set to "UP" position
+            }, robot.elbow)
+        )
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+            InstantCommand({
+                robot.elbow.toggleUpDown(false) // Set to "DOWN" position
+            }, robot.elbow)
         )
 
-        robot.init()
-        //robot.elbow.changeState(ElbowState.INIT)
         commandScheduler.schedule(DriveCommand(driver, robot.drive))
         macros = Macros(robot, commandScheduler, driver, this)
-        macros.invoke(Macro.Init) // make sure this doesn't run on INIT
+        macros.invoke(Macro.Init) // Ensure this doesn't run on INIT
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
             InstantCommand({
@@ -48,16 +57,28 @@ class DriverControlled: TurtlesOpMode() {
                 robot.endEffector.claw.toggle()
             }, robot.endEffector)
         )
-        /*driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
+        // SHARE AND OPTION - for linear
+        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
             InstantCommand({
-                robot.endEffector.wrist.adjust(wristChangeAmount)
-            })
+                robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
+            }, robot.endEffector)
         )
-        driver.getGamepadButton((GamepadKeys.Button.LEFT_BUMPER)).whenPressed(
+        driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(
             InstantCommand({
-                robot.endEffector.wrist.adjust(-wristChangeAmount)
-            })
-        )*/
+                robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
+            }, robot.endEffector)
+        )
+        // Pivot controls
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
+            InstantCommand({
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
+            }, robot.endEffector)
+        )
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
+            InstantCommand({
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+            }, robot.endEffector)
+        )
     }
 
     override fun cycle() {

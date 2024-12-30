@@ -21,28 +21,6 @@ class Elbow(
     var error = 0.0
     var lastError = 0.0
 
-    fun changeState(state: ElbowState) { // Renamed to avoid conflict
-        elbowTimer.reset()
-        elbowTimer.update()
-        targetPos = when (state) {
-            ElbowState.UP -> ElbowUpPosition
-            ElbowState.DOWN -> ElbowDownPosition
-            ElbowState.INIT -> ElbowInitPosition
-            ElbowState.READY -> ElbowReadyPosition
-        }
-        lastError = calcElbowError()
-        this.state = state
-    }
-
-    override fun periodic() {
-        // Encoder is inverted-we negate the position to fix the range
-        // to positive going up, and negative going down
-        elbowMotor.power = -elbowPID()
-//        calcElbowError()
-        elbowTimer.update()
-        println("skibidi sliders")
-    }
-
     fun calcElbowError(): Double {
         val elbowTicks = -elbowEncoder.getCounts() // [ticks]
         val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
@@ -60,4 +38,44 @@ class Elbow(
         lastError = error
         return power
     }
+
+    fun changeState(state: ElbowState) { // Renamed to avoid conflict
+        elbowTimer.reset()
+        elbowTimer.update()
+        targetPos = when (state) {
+            ElbowState.UP -> ElbowUpPosition
+            ElbowState.DOWN -> ElbowDownPosition
+            ElbowState.INIT -> ElbowInitPosition
+            ElbowState.READY -> ElbowReadyPosition
+        }
+        lastError = calcElbowError()
+        this.state = state
+    }
+
+    // New function to toggle between UP and DOWN positions
+    fun toggleUpDown(isUp: Boolean) {
+        targetPos = if (isUp) {
+            97.0 // Up position
+        } else {
+            10.0 // Down position (raised, not zero)
+        }
+        lastError = calcElbowError()
+        state = if (isUp) ElbowState.UP else ElbowState.DOWN}
+
+    override fun periodic() {
+        // Encoder is inverted-we negate the position to fix the range
+        // to positive going up, and negative going down
+        elbowMotor.power = -elbowPID()
+//        calcElbowError()
+        elbowTimer.update()
+        println("skibidi sliders")
+
+        // Telemetry for debugging
+        telemetry.addData("Current State", state)
+        telemetry.addData("Target Position", targetPos)
+        telemetry.addData("Elbow Error", calcElbowError())
+        telemetry.update()
+    }
+
 }
+

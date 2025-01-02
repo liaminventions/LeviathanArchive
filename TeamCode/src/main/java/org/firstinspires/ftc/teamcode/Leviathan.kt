@@ -1,18 +1,22 @@
 package org.firstinspires.ftc.teamcode
 
+import com.arcrobotics.ftclib.hardware.RevIMU
+import com.qualcomm.hardware.bosch.BNO055IMU
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
+import com.qualcomm.robotcore.hardware.IMU
 import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.hardware.configuration.LynxConstants
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
-import org.firstinspires.ftc.teamcode.subsystem.MecanumDrive
+import org.firstinspires.ftc.teamcode.subsystem.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystem.Elbow
 import org.firstinspires.ftc.teamcode.subsystem.EndEffector
 import org.firstinspires.ftc.teamcode.subsystem.Telescope
@@ -39,7 +43,7 @@ class Leviathan(
     lateinit var backRight: DcMotorEx
 
     lateinit var otos: SensorSparkFunOTOS
-    lateinit var drive: MecanumDrive
+    lateinit var drive: MecanumDriveFieldCentric
     lateinit var elbow: Elbow
     lateinit var telescope: Telescope
     lateinit var endEffector: EndEffector
@@ -62,6 +66,7 @@ class Leviathan(
     lateinit var clawServo: Servo
 
     // control hub
+    lateinit var imu: IMU
     lateinit var colorSensor: RevColorSensorV3
 
     //endregion
@@ -132,6 +137,15 @@ class Leviathan(
         pivotServo = servo("pivot")
         linearServo = servo("linear")
 
+        imu = hardwareMap.get(IMU::class.java, "imu")
+
+        val logo = RevHubOrientationOnRobot.LogoFacingDirection.LEFT
+        val usb = RevHubOrientationOnRobot.UsbFacingDirection.UP
+        val orientationOnRobot = RevHubOrientationOnRobot(logo, usb)
+        imu.initialize(IMU.Parameters(orientationOnRobot))
+        imu.resetYaw()
+
+
         frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
         frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
         backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
@@ -145,11 +159,15 @@ class Leviathan(
         extensionMotor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
         // reverse our motors here
+        frontLeft.direction = DcMotorSimple.Direction.REVERSE
+        backRight.direction = DcMotorSimple.Direction.REVERSE
+
+
         // construct mecanum
 
-        drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
+        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry)
-        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+//        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         endEffector = EndEffector(pivotServo,linearServo,wristServo,clawServo)
     }
 

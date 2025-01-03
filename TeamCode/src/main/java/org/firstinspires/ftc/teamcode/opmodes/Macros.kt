@@ -18,9 +18,14 @@ import org.firstinspires.ftc.teamcode.util.TelescopeState
 enum class Macro {
     Intake,
     Travel,
-    //Basket, TODO
-    //Chamber,
+    Basket,
+    Chamber,
     Init
+}
+
+enum class HighLow {
+    High,
+    Low
 }
 
 class Macros(
@@ -63,7 +68,27 @@ class Macros(
         }
         currentMacro = macro
     }
+    fun invoke(macro: Macro, highLow: HighLow) {
+        when (macro) {
+            Macro.Basket -> {
+                commandScheduler.schedule(basketCommand(robot,highLow))
+            }
+            Macro.Chamber -> {
+                commandScheduler.schedule(chamberCommand(robot,highLow))
+            }
+            else -> {}
+        }
+        currentMacro = macro
+    }
 }
+
+fun basketCommand(robot: Leviathan, highLow: HighLow) = InstantCommand({
+    //TODO
+},robot.endEffector,robot.elbow,robot.telescope)
+
+fun chamberCommand(robot: Leviathan, highLow: HighLow) = InstantCommand({
+    //TODO
+},robot.endEffector,robot.elbow,robot.telescope)
 
 fun initCommand(robot: Leviathan) = InstantCommand({
     robot.endEffector.apply {

@@ -28,6 +28,11 @@ class Elbow(
         telemetry.addData("elbow target", targetPos)
         return targetPos - elbowDegrees
     }
+    fun calcElbowError(target: Double): Double {
+        val elbowTicks = -elbowEncoder.getCounts() // [ticks]
+        val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
+        return target - elbowDegrees
+    }
 
     fun elbowPID(): Double {
         error = calcElbowError()
@@ -54,7 +59,21 @@ class Elbow(
 
     fun toggle() {
         targetPos = if (targetPos == ElbowDownPosition) ElbowUpPosition else ElbowDownPosition
+        state = if (state == ElbowState.DOWN) ElbowState.UP else ElbowState.DOWN
         lastError = calcElbowError()
+    }
+
+    fun wait(
+        tolerance: Double = DefaultElbowTolerance
+    ) {
+        while (error>tolerance) { telemetry.addData("waiting for elbow to go", state) }
+    }
+
+    fun wait(
+        target: Double,
+        tolerance: Double = DefaultElbowTolerance
+    ) {
+        while (calcElbowError(target)>tolerance) { telemetry.addData("waiting for elbow to reach", target) }
     }
 
     override fun periodic() {
@@ -71,6 +90,4 @@ class Elbow(
         telemetry.addData("Elbow Error", calcElbowError())
         telemetry.update()
     }
-
 }
-

@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystem
 
 import com.arcrobotics.ftclib.command.SubsystemBase
-import com.arcrobotics.ftclib.controller.PIDFController
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
-import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.util.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning.*
 import org.firstinspires.ftc.teamcode.util.Timer
@@ -17,9 +15,9 @@ class Telescope(
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
-    var telescopeState: TelescopeState = TelescopeState.IN
+    var state: TelescopeState = TelescopeState.IN
     var telescopeAdjustablePos: Double = 0.0
-    var telescopeTargetPos: Double = TelescopeInPosition
+    var targetPos: Double = TelescopeInPosition
     
     var telescopeTimer = Timer()
     
@@ -34,7 +32,7 @@ class Telescope(
     fun set(state: TelescopeState) {
         telescopeTimer.reset()
         telescopeTimer.update()
-        telescopeTargetPos = when (state) {
+        targetPos = when (state) {
             TelescopeState.IN -> TelescopeInPosition
             TelescopeState.OUT -> TelescopeOutPosition
             TelescopeState.LOW -> TelescopeLowPosition
@@ -44,15 +42,15 @@ class Telescope(
         }
 
         if(state != TelescopeState.ADJUSTABLE){
-            telescopeAdjustablePos = telescopeTargetPos
+            telescopeAdjustablePos = targetPos
         }
 
-        lastError = calcTelescopeError()
-        telescopeState = state
+        lastError = calcError()
+        this.state = state
     }
     fun set(position: Double) {
         set(TelescopeState.ADJUSTABLE)
-        telescopeTargetPos = position
+        targetPos = position
     }
 
     fun adjust(change: Double) {
@@ -60,17 +58,34 @@ class Telescope(
         telescopeAdjustablePos+=change
     }
 
-    fun calcTelescopeError(): Double {
+    fun calcError(): Double {
         val ticks = -telescopeEncoder.getCounts() // [ticks]
         val extensionInches = (ticks / 8192.0) * spoolDiameter * PI // [inches]
         telemetry.addData("telescope inches", extensionInches)
-        telemetry.addData("telescope target", telescopeTargetPos)
-        return telescopeTargetPos - extensionInches
+        telemetry.addData("telescope target", targetPos)
+        return targetPos - extensionInches
+    }
+    fun calcError(target: Double): Double {
+        val ticks = -telescopeEncoder.getCounts() // [ticks]
+        val extensionInches = (ticks / 8192.0) * spoolDiameter * PI // [inches]
+        return target - extensionInches
+    }
+
+    fun wait(
+        tolerance: Double = DefaultTelescopeTolerance
+    ) {
+        while (error>tolerance) { telemetry.addData("waiting for telescope to go", state) }
+    }
+    fun wait(
+        target: Double,
+        tolerance: Double = DefaultTelescopeTolerance
+    ) {
+        while (calcError(target)>tolerance) { telemetry.addData("waiting for telescope to reach", target) }
     }
 
     override fun periodic() {
-        if(telescopeState == TelescopeState.ADJUSTABLE){
-            telescopeTargetPos = telescopeAdjustablePos
+        if(state == TelescopeState.ADJUSTABLE){
+            targetPos = telescopeAdjustablePos
         }
 
         val telescopeMotorPower = telescopePID()
@@ -80,7 +95,7 @@ class Telescope(
     }
 
     fun telescopePID(): Double {
-        error = calcTelescopeError()
+        error = calcError()
         val proportional = (TelescopeKP * error)
         val integral = TelescopeKI * (error * telescopeTimer.deltaTime)
         val derivative = TelescopeKD * ((error - lastError) / telescopeTimer.deltaTime)

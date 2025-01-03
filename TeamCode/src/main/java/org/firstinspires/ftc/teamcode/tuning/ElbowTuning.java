@@ -14,4 +14,6 @@ public class ElbowTuning {
     public static double ElbowKP = 0.05;
     public static double ElbowKI = 0.0;
     public static double ElbowKD = 0.0;
+
+    public static double DefaultElbowTolerance = 0.1;
 }

@@ -13,4 +13,6 @@ public class TelescopeTuning {
     public static double TelescopeKP = 0.5;
     public static double TelescopeKI = 0.0;
     public static double TelescopeKD = 0.0;
+
+    public static double DefaultTelescopeTolerance = 1.0;
 }

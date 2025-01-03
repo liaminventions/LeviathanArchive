@@ -40,57 +40,85 @@ class EndEffector(
 //    }
     inner class Pivot() {
         var adjustablePos = 0.0
+        var previousPosition: Double = pivotServo.position
         fun set(state: PivotState) {
-            when (state) {
-                PivotState.UP -> pivotServo.position = DefaultPivotServoUpPosition
-                PivotState.DOWN -> pivotServo.position = DefaultPivotServoDownPosition
-                PivotState.MID -> pivotServo.position = DefaultPivotServoMidPosition
+            previousPosition = pivotServo.position
+            pivotServo.position = when (state) {
+                PivotState.UP -> DefaultPivotServoUpPosition
+                PivotState.DOWN -> DefaultPivotServoDownPosition
+                PivotState.MID -> DefaultPivotServoMidPosition
             }
             adjustablePos = pivotServo.position
         }
         fun set(position: Double) {
+            previousPosition = pivotServo.position
             pivotServo.position=position
         }
         fun adjust(change: Double) {
             adjustablePos+=change
             pivotServo.position=adjustablePos
         }
+        fun wait(
+            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
+            tolerance: Double = 0.01
+        ) {
+            waitForServo(previousPosition, pivotServo.position, movementTimePerUnit, tolerance)
+        }
     }
 
     inner class Linear() {
+        var previousPosition: Double = linearServo.position
         fun set(state: LinearState) {
-            when (state) {
-                LinearState.UP -> linearServo.position = DefaultLinearServoUpPosition
-                LinearState.DOWN -> linearServo.position = DefaultLinearServoDownPosition
+            previousPosition = linearServo.position
+            linearServo.position = when (state) {
+                LinearState.UP -> DefaultLinearServoUpPosition
+                LinearState.DOWN -> DefaultLinearServoDownPosition
             }
         }
         fun set(position: Double) {
+            previousPosition = linearServo.position
             linearServo.position=position
         }
         fun toggle() {
             val target = if (linearServo.position == DefaultLinearServoUpPosition) LinearState.DOWN else LinearState.UP
             return set(target)
         }
+        fun wait(
+            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
+            tolerance: Double = 0.01
+        ) {
+            waitForServo(previousPosition, linearServo.position, movementTimePerUnit, tolerance)
+        }
     }
 
     inner class Wrist() {
         var adjustablePos = 0.0
+        var previousPosition: Double = wristServo.position
         fun set(state: WristState) {
-            when (state) {
-                WristState.VERTICAL -> wristServo.position = DefaultWristServoVerticalPosition
-                WristState.HORIZONTAL-> wristServo.position = DefaultWristServoHorizontalPosition
+            previousPosition = wristServo.position
+            wristServo.position = when (state) {
+                WristState.VERTICAL -> DefaultWristServoVerticalPosition
+                WristState.HORIZONTAL -> DefaultWristServoHorizontalPosition
             }
         }
         fun set(position: Double) {
+            previousPosition = wristServo.position
             wristServo.position=position
         }
         fun adjust(change: Double) {
+            previousPosition = wristServo.position
             adjustablePos+=change
             wristServo.position=adjustablePos
         }
         fun toggle() {
             val target = if (wristServo.position == DefaultWristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
             return set(target)
+        }
+        fun wait(
+            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
+            tolerance: Double = 0.01
+        ) {
+            waitForServo(previousPosition, wristServo.position, movementTimePerUnit, tolerance)
         }
     }
 
@@ -111,9 +139,10 @@ class EndEffector(
             movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
             tolerance: Double = 0.01
         ) {
-            waitForServo(previousPosition,clawServo.position, movementTimePerUnit, tolerance)
+            waitForServo(previousPosition, clawServo.position, movementTimePerUnit, tolerance)
         }
     }
+
     fun waitForServo(currentPosition: Double,targetPosition: Double,movementTimePerUnit: Long,tolerance: Double) {
         val startTime = System.currentTimeMillis()
         val distance = Math.abs(targetPosition - currentPosition)

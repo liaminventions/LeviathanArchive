@@ -38,11 +38,17 @@ class DriverControlled: TurtlesOpMode() {
         macros = Macros(robot, commandScheduler, driver, this)
         macros.invoke(Macro.Init) // Ensure this doesn't run on INIT
 
-        driver.getGamepadButton(CROSS).whenPressed(
+        /*driver.getGamepadButton(CROSS).whenPressed(
             InstantCommand({
                 macros.invoke(Macro.Intake)
             })
-        )
+        )*/
+        driver.getGamepadButton(CROSS).toggleWhenActive(
+            initCommand(robot).andThen(
+                intakeCommand(robot)).andThen(
+                telescopeAdjustCommand(driver, robot, telescopeChangeAmount)),
+            grabCommand(robot).alongWith(
+                travelCommand(robot)))
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand({
                 robot.endEffector.claw.toggle()

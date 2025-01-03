@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes
 
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.InstantCommand
+import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.arcrobotics.ftclib.kotlin.extensions.gamepad.cancelWhenActive
@@ -132,12 +133,12 @@ fun telescopeAdjustCommand(
     gamepad: GamepadEx,
     robot: Leviathan,
     scale: Double
-) = InstantCommand( {
+) = RepeatCommand(InstantCommand( {
         val vector =
             gamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
         robot.telescope.adjust(vector * scale)
 
-}, robot.telescope)
+}, robot.telescope))
 
 fun travelCommand(robot: Leviathan) = InstantCommand({
     robot.elbow.set(ElbowState.UP)

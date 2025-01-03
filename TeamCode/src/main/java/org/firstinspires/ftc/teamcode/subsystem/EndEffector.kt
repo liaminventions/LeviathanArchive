@@ -115,10 +115,10 @@ class EndEffector(
         }
     }
     fun waitForServo(currentPosition: Double,targetPosition: Double,movementTimePerUnit: Long,tolerance: Double) {
+        val startTime = System.currentTimeMillis()
         val distance = Math.abs(targetPosition - currentPosition)
         val estimatedTime = (distance * movementTimePerUnit).toLong()
         clawServo.position = targetPosition
-        val startTime = System.currentTimeMillis()
         while (System.currentTimeMillis() - startTime < estimatedTime) {
             if (Math.abs(clawServo.position - targetPosition) <= tolerance) {
                 break

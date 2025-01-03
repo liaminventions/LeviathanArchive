@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
-import com.arcrobotics.ftclib.command.CommandBase
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
+import com.arcrobotics.ftclib.kotlin.extensions.gamepad.cancelWhenActive
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
-import org.firstinspires.ftc.teamcode.subsystem.EndEffector
 import org.firstinspires.ftc.teamcode.util.ElbowState
+import org.firstinspires.ftc.teamcode.util.EndEffectorState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.ClawState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.LinearState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.PivotState
@@ -50,9 +50,11 @@ class Macros(
                         intakeCommand(robot),
                         telescopeAdjustCommand(driver, robot, opMode.telescopeChangeAmount),
                     )
+                    enableWristControl()
                     intakeDone = true
                 } else {
                     commandScheduler.cancelAll() // Cancel all commands related to intake
+                    disableWristControl()
                     commandScheduler.schedule(
                         grabCommand(robot)
                     )
@@ -80,7 +82,33 @@ class Macros(
         }
         currentMacro = macro
     }
+    fun enableWristControl() {
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
+            wristHorizontalCommand(robot)
+        )
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
+            wristVerticalCommand(robot)
+        )
+    }
+    fun disableWristControl() {
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).cancelWhenActive(
+            wristHorizontalCommand(robot)
+        )
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).cancelWhenActive(
+            wristVerticalCommand(robot)
+        )
+    }
 }
+
+fun wristHorizontalCommand(robot: Leviathan) = InstantCommand({
+    println("left bumper pressed")
+    robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)
+},robot.endEffector)
+
+fun wristVerticalCommand(robot: Leviathan) = InstantCommand({
+    println("right bumper pressed")
+    robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
+},robot.endEffector)
 
 fun basketCommand(robot: Leviathan, highLow: HighLow) = InstantCommand({
     //TODO
@@ -126,3 +154,4 @@ fun grabCommand(robot: Leviathan) = InstantCommand({
     robot.endEffector.claw.wait()
     robot.telescope.set(TelescopeState.IN)
 },robot.endEffector,robot.telescope)
+

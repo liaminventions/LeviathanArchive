@@ -37,18 +37,6 @@ class DriverControlled: TurtlesOpMode() {
         macros = Macros(robot, commandScheduler, driver, this)
         macros.invoke(Macro.Init) // Ensure this doesn't run on INIT
 
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
-            InstantCommand({
-                println("left bumper pressed")
-                robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)
-            }, robot.endEffector)
-        )
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
-            InstantCommand({
-                println("right bumper pressed")
-                robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
-            }, robot.endEffector)
-        )
         driver.getGamepadButton(CROSS).whenPressed(
             InstantCommand({
                 macros.invoke(Macro.Intake)

@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
+import com.arcrobotics.ftclib.command.CommandBase
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.InstantCommand
+import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.DriveCommand
@@ -79,8 +81,19 @@ class DriverControlled: TurtlesOpMode() {
                 robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
             }, robot.endEffector)
         )
+        commandScheduler.schedule(TelescopeAdjustCommand(driver, robot, telescopeChangeAmount))
     }
 
     override fun cycle() {
+    }
+
+    class TelescopeAdjustCommand(val gamepad: GamepadEx, val robot: Leviathan, val scale: Double) :
+        CommandBase() {
+        override fun execute() {
+            val vector = gamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - gamepad.getTrigger(
+                GamepadKeys.Trigger.LEFT_TRIGGER
+            )
+            robot.telescope.adjust(vector * scale)
+        }
     }
 }

@@ -108,7 +108,7 @@ class EndEffector(
             return set(target)
         }
         fun wait(
-            movementTimePerUnit: Long = 360, // approx. time for axon mini to move 60 deg in [ms]
+            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
             tolerance: Double = 0.01
         ) {
             waitForServo(previousPosition,clawServo.position, movementTimePerUnit, tolerance)

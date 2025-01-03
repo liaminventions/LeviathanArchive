@@ -7,6 +7,7 @@ import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.subsystem.EndEffector
 import org.firstinspires.ftc.teamcode.util.ElbowState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.ClawState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.LinearState
@@ -17,6 +18,8 @@ import org.firstinspires.ftc.teamcode.util.TelescopeState
 enum class Macro {
     Intake,
     Travel,
+    //Basket, TODO
+    //Chamber,
     Init
 }
 
@@ -26,7 +29,6 @@ class Macros(
     private val driver: GamepadEx,
     private val opMode: TurtlesOpMode
 ) {
-
     var currentMacro: Macro? = null
     var intakeDone = false
 
@@ -40,18 +42,24 @@ class Macros(
                 if (!intakeDone) {
                     invoke(Macro.Init)
                     commandScheduler.schedule(
-                        telescopeAdjustCommand(driver, robot, opMode.telescopeChangeAmount)
+                        intakeCommand(robot),
+                        telescopeAdjustCommand(driver, robot, opMode.telescopeChangeAmount),
                     )
                     intakeDone = true
                 } else {
                     commandScheduler.cancelAll() // Cancel all commands related to intake
+                    commandScheduler.schedule(
+                        grabCommand(robot)
+                    )
                     intakeDone = false
+                    invoke(Macro.Travel)
                 }
             }
 
             Macro.Travel -> {
                 commandScheduler.schedule(travelCommand(robot))
             }
+            else -> {}
         }
         currentMacro = macro
     }
@@ -68,9 +76,9 @@ fun initCommand(robot: Leviathan) = InstantCommand({
 
 
 fun telescopeAdjustCommand(
-     gamepad: GamepadEx,
+    gamepad: GamepadEx,
     robot: Leviathan,
-  scale: Double
+    scale: Double
 ) = InstantCommand( {
         val vector =
             gamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
@@ -81,3 +89,15 @@ fun telescopeAdjustCommand(
 fun travelCommand(robot: Leviathan) = InstantCommand({
     robot.elbow.set(ElbowState.UP)
 }, robot.elbow)
+
+fun intakeCommand(robot: Leviathan) = InstantCommand({
+    robot.endEffector.linear.set(LinearState.UP)
+    robot.elbow.set(ElbowState.DOWN)
+    robot.telescope.set(TelescopeState.INTAKE)
+},robot.endEffector,robot.elbow,robot.telescope)
+
+fun grabCommand(robot: Leviathan) = InstantCommand({
+    robot.endEffector.claw.set(ClawState.CLOSED)
+    robot.endEffector.claw.wait()
+    robot.telescope.set(TelescopeState.IN)
+},robot.endEffector,robot.telescope)

@@ -39,7 +39,7 @@ class Elbow(
         return power
     }
 
-    fun set(state: ElbowState) { // Renamed to avoid conflict
+    fun set(state: ElbowState) {
         elbowTimer.reset()
         elbowTimer.update()
         targetPos = when (state) {
@@ -52,15 +52,10 @@ class Elbow(
         this.state = state
     }
 
-    // New function to toggle between UP and DOWN positions
-    fun toggleUpDown(isUp: Boolean) {
-        targetPos = if (isUp) {
-            97.0 // Up position
-        } else {
-            10.0 // Down position (raised, not zero)
-        }
+    fun toggle() {
+        targetPos = if (targetPos == ElbowDownPosition) ElbowUpPosition else ElbowDownPosition
         lastError = calcElbowError()
-        state = if (isUp) ElbowState.UP else ElbowState.DOWN}
+    }
 
     override fun periodic() {
         // Encoder is inverted-we negate the position to fix the range

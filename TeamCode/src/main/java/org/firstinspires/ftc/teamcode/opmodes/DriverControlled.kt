@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.util.ElbowState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState
 
 @TeleOp(name = "Driver Controlled", group = "testing")
@@ -24,12 +25,12 @@ class DriverControlled: TurtlesOpMode() {
         // Elbow toggle (UP and DOWN)
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
             InstantCommand({
-                robot.elbow.toggleUpDown(true) // Set to "UP" position
+                robot.elbow.set(ElbowState.UP)
             }, robot.elbow)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
             InstantCommand({
-                robot.elbow.toggleUpDown(false) // Set to "DOWN" position
+                robot.elbow.set(ElbowState.DOWN)
             }, robot.elbow)
         )
 

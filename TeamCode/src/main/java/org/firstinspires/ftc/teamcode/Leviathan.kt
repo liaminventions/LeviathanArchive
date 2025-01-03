@@ -169,7 +169,7 @@ class Leviathan(
 
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")))
         elbow = Elbow(armMotor, armEncoder, rootTelemetry)
-//        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         endEffector = EndEffector(pivotServo,linearServo,wristServo,clawServo)
     }
 

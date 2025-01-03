@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.Leviathan
 
 abstract class TurtlesOpMode: OpMode() {
     val wristChangeAmount = 0.01
-    val telescopeChangeAmount = 0.01
+    val telescopeChangeAmount = 0.3
     // gamepad1 = driver
     lateinit var driver: GamepadEx
     // gamepad2 = gunner

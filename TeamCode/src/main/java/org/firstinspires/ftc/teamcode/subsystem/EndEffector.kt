@@ -59,10 +59,11 @@ class EndEffector(
             pivotServo.position=adjustablePos
         }
         fun wait(
-            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
-            tolerance: Double = 0.01
+            movementTimePerUnit: Double = DefaultServoMovementTime,
+            tolerance: Double = 0.01,
+            position: Double = pivotServo.position
         ) {
-            waitForServo(previousPosition, pivotServo.position, movementTimePerUnit, tolerance)
+            waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
         }
     }
 
@@ -84,10 +85,10 @@ class EndEffector(
             return set(target)
         }
         fun wait(
-            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
+            movementTimePerUnit: Double = DefaultServoMovementTime,
             tolerance: Double = 0.01
         ) {
-            waitForServo(previousPosition, linearServo.position, movementTimePerUnit, tolerance)
+            waitForServo(previousPosition, pivotServo.position, movementTimePerUnit, tolerance)
         }
     }
 
@@ -115,10 +116,11 @@ class EndEffector(
             return set(target)
         }
         fun wait(
-            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
-            tolerance: Double = 0.01
+            movementTimePerUnit: Double = DefaultServoMovementTime,
+            tolerance: Double = 0.01,
+            position: Double = wristServo.position
         ) {
-            waitForServo(previousPosition, wristServo.position, movementTimePerUnit, tolerance)
+            waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
         }
     }
 
@@ -136,14 +138,15 @@ class EndEffector(
             return set(target)
         }
         fun wait(
-            movementTimePerUnit: Long = 90, // approx. time for axon mini to move 60 deg in [ms]
-            tolerance: Double = 0.01
+            movementTimePerUnit: Double = DefaultServoMovementTime,
+            tolerance: Double = 0.01,
+            position: Double = clawServo.position
         ) {
-            waitForServo(previousPosition, clawServo.position, movementTimePerUnit, tolerance)
+            waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
         }
     }
 
-    fun waitForServo(currentPosition: Double,targetPosition: Double,movementTimePerUnit: Long,tolerance: Double) {
+    fun waitForServo(currentPosition: Double, targetPosition: Double, movementTimePerUnit: Double, tolerance: Double) {
         val startTime = System.currentTimeMillis()
         val distance = Math.abs(targetPosition - currentPosition)
         val estimatedTime = (distance * movementTimePerUnit).toLong()

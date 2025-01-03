@@ -44,15 +44,15 @@ class DriverControlled: TurtlesOpMode() {
             })
         )*/
 
-        commandScheduler.schedule(telescopeAdjustCommand(driver, robot, telescopeChangeAmount))
+        commandScheduler.schedule(macros.telescopeAdjustCommand(driver, robot, telescopeChangeAmount))
 
         driver.getGamepadButton(CROSS).toggleWhenActive(
-            initCommand(robot).andThen(
+            macros.initCommand(robot).andThen(
 //                intakeCommand(robot)).andThen(
 //                telescopeAdjustCommand(driver, robot, telescopeChangeAmount)),
-                intakeCommand(robot)),
-            grabCommand(robot).alongWith(
-                travelCommand(robot)))
+                macros.intakeCommand(robot)),
+            macros.grabCommand(robot).alongWith(
+                macros.travelCommand(robot)))
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand({
                 robot.endEffector.claw.toggle()

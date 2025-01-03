@@ -160,6 +160,7 @@ class Macros(
             pivot.wait()
             claw.set(ClawState.CLOSED)
             claw.wait()
+            pivot.set(PivotState.MID)
         }
     //    robot.telescope.set(TelescopeState.IN)
     //    robot.telescope.wait(target = TelescopeIntakePosition)

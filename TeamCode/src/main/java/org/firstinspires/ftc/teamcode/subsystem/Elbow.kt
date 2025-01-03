@@ -39,7 +39,7 @@ class Elbow(
         return power
     }
 
-    fun changeState(state: ElbowState) { // Renamed to avoid conflict
+    fun set(state: ElbowState) { // Renamed to avoid conflict
         elbowTimer.reset()
         elbowTimer.update()
         targetPos = when (state) {

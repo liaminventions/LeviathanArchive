@@ -174,6 +174,10 @@ class Leviathan(
         endEffector = EndEffector(pivotServo,linearServo,wristServo,clawServo)
     }
 
+    fun initLoop() {
+        elbow.initPeriodic()
+    }
+
     override fun read() {
     }
 

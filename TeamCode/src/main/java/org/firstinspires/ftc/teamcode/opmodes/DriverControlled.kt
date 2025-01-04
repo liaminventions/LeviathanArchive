@@ -28,8 +28,8 @@ class DriverControlled: TurtlesOpMode() {
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
             InstantCommand({
                 robot.elbow.set(ElbowState.UP)
-                robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+                robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
             }, robot.elbow)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
@@ -102,6 +102,7 @@ class DriverControlled: TurtlesOpMode() {
                 robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
             }, robot.endEffector)
         )
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(InstantCommand({ robot.drive.setOrientation(180.0) }))
     }
 
     override fun cycle() {

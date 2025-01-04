@@ -54,8 +54,12 @@ class Telescope(
     }
 
     fun adjust(change: Double) {
-        set(TelescopeState.ADJUSTABLE)
-        telescopeAdjustablePos+=change
+        if (telescopeAdjustablePos+change<=TelescopeOutPosition) {
+            set(TelescopeState.ADJUSTABLE)
+            telescopeAdjustablePos += change
+        } else {
+            telemetry.addLine("Cannot extend any further")
+        }
     }
 
     fun calcError(): Double {
@@ -71,23 +75,22 @@ class Telescope(
         return target - extensionInches
     }
 
-    fun wait(
+    /*fun wait(
         tolerance: Double = DefaultTelescopeTolerance
     ) {
         while (error>tolerance) { telemetry.addData("waiting for telescope to go", state) }
-    }
-    fun wait(
+    }*/
+    /*fun wait(
         target: Double,
         tolerance: Double = DefaultTelescopeTolerance
     ) {
         while (calcError(target)>tolerance) { telemetry.addData("waiting for telescope to reach", target) }
-    }
+    }*/
 
     override fun periodic() {
         if(state == TelescopeState.ADJUSTABLE){
             targetPos = telescopeAdjustablePos
         }
-
         val telescopeMotorPower = telescopePID()
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower

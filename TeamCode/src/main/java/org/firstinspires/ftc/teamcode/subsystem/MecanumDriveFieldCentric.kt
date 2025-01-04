@@ -24,7 +24,7 @@ class MecanumDriveFieldCentric(
 ): IDrive {
 
     // 180 to hack around front of bot facing us at init
-    private var trackedAngle = 180.0
+    private var trackedAngle = Math.PI
     private var lastIMUAngle = 0.0
     private var lastLLAngle = 0.0
 
@@ -46,7 +46,8 @@ class MecanumDriveFieldCentric(
         // Get the x and y components of the movement relative to the field
         // positive strafe is to the left
         val strafePower = movement.y
-        val forwardPower = movement.x
+        // why? idk
+        val forwardPower = -movement.x
 
         // Convert the movement to robot-centric coordinates, accounting for the robot's heading
         val r = hypot(forwardPower, strafePower)

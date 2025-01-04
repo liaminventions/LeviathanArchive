@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.Leviathan
 
 abstract class TurtlesOpMode: OpMode() {
     val wristChangeAmount = 0.01
-    val telescopeChangeAmount = 0.3
+    val telescopeChangeAmount = 0.5
     // gamepad1 = driver
     lateinit var driver: GamepadEx
     // gamepad2 = gunner
@@ -54,6 +54,20 @@ abstract class TurtlesOpMode: OpMode() {
         loopTime = loop.toDouble()
 
         telemetry.update()
+    }
+
+    override fun init_loop() {
+        Leviathan.instance.clearBulkCache()
+        Leviathan.instance.read()
+        Leviathan.instance.initLoop()
+        Leviathan.instance.update()
+        Leviathan.instance.write()
+        val loop = System.nanoTime()
+        telemetry.addData("hz (updates per/sec)", 1000000000 / (loop - loopTime))
+        loopTime = loop.toDouble()
+
+        telemetry.update()
+
     }
 
     companion object {

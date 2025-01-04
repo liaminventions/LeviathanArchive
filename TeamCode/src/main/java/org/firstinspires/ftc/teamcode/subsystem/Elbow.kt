@@ -63,7 +63,7 @@ class Elbow(
         lastError = calcElbowError()
     }
 
-    fun wait(
+    /*fun wait(
         tolerance: Double = DefaultElbowTolerance
     ) {
         while (error>tolerance) { telemetry.addData("waiting for elbow to go", state) }
@@ -74,7 +74,7 @@ class Elbow(
         tolerance: Double = DefaultElbowTolerance
     ) {
         while (calcElbowError(target)>tolerance) { telemetry.addData("waiting for elbow to reach", target) }
-    }
+    }*/
 
     override fun periodic() {
         // Encoder is inverted-we negate the position to fix the range
@@ -82,12 +82,15 @@ class Elbow(
         elbowMotor.power = -elbowPID()
 //        calcElbowError()
         elbowTimer.update()
-        println("skibidi sliders")
+        //println("skibidi sliders")
 
         // Telemetry for debugging
         telemetry.addData("Current State", state)
         telemetry.addData("Target Position", targetPos)
         telemetry.addData("Elbow Error", calcElbowError())
         telemetry.update()
+    }
+    fun initPeriodic() {
+        periodic()
     }
 }

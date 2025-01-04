@@ -144,22 +144,22 @@ class Macros(
     }, robot.elbow)
 
     fun intakeCommand(robot: Leviathan) = InstantCommand({
-        robot.endEffector.pivot.set(PivotState.MID)
+        robot.endEffector.pivot.set(PivotState.UP)
         robot.endEffector.linear.set(LinearState.UP)
         robot.elbow.set(ElbowState.DOWN)
     //    robot.telescope.set(TelescopeState.INTAKE)
     //    robot.telescope.wait()
-        robot.telescope.wait(target = TelescopeIntakePosition)
-        robot.endEffector.pivot.set(PivotState.DOWN)
+        //robot.telescope.wait(target = TelescopeIntakePosition)
+//        robot.endEffector.pivot.set(PivotState.DOWN)
     },robot.endEffector,robot.elbow //,robot.telescope)
     )
 
     fun grabCommand(robot: Leviathan) = InstantCommand({
         robot.endEffector.apply {
             pivot.set(PivotState.DOWN)
-            pivot.wait()
+            //pivot.wait()
             claw.set(ClawState.CLOSED)
-            claw.wait()
+            //claw.wait()
             pivot.set(PivotState.MID)
         }
     //    robot.telescope.set(TelescopeState.IN)

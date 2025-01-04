@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.config.Config;
 public class TelescopeTuning {
     public static double TelescopeInPosition = 0.2;
     public static double TelescopeOutPosition = 27.0;
-    public static double TelescopeLowPosition = 0.2;
+    public static double TelescopeLowPosition = 14.0;
     public static double TelescopeHighPosition = 27.0;
     public static double TelescopeIntakePosition = 6.0;
     //Telescope PID

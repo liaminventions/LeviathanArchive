@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.config.Config;
 public class ElbowTuning {
     public static double ElbowSpeed = 0.25;
     public static double ElbowUpPosition = 95.0;
-    public static double ElbowDownPosition = 12.0;
+    public static double ElbowDownPosition = 8.0;
     public static double ElbowInitPosition = 45.0;
     public static double ElbowReadyPosition = 15.0;
 

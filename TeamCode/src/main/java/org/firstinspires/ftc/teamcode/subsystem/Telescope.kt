@@ -54,7 +54,7 @@ class Telescope(
     }
 
     fun adjust(change: Double) {
-        if (telescopeAdjustablePos+change<=TelescopeOutPosition) {
+        if (telescopeAdjustablePos+change in TelescopeInPosition..TelescopeOutPosition) {
             set(TelescopeState.ADJUSTABLE)
             telescopeAdjustablePos += change
         } else {

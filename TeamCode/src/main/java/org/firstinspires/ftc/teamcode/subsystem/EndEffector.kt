@@ -58,13 +58,14 @@ class EndEffector(
             adjustablePos+=change
             pivotServo.position=adjustablePos
         }
+    /*
         fun wait(
             movementTimePerUnit: Double = DefaultServoMovementTime,
             tolerance: Double = 0.01,
             position: Double = pivotServo.position
         ) {
             waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
-        }
+        }*/
     }
 
     inner class Linear() {
@@ -84,12 +85,13 @@ class EndEffector(
             val target = if (linearServo.position == DefaultLinearServoUpPosition) LinearState.DOWN else LinearState.UP
             return set(target)
         }
+        /*
         fun wait(
             movementTimePerUnit: Double = DefaultServoMovementTime,
             tolerance: Double = 0.01
         ) {
             waitForServo(previousPosition, pivotServo.position, movementTimePerUnit, tolerance)
-        }
+        }*/
     }
 
     inner class Wrist() {
@@ -115,13 +117,14 @@ class EndEffector(
             val target = if (wristServo.position == DefaultWristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
             return set(target)
         }
+        /*
         fun wait(
             movementTimePerUnit: Double = DefaultServoMovementTime,
             tolerance: Double = 0.01,
             position: Double = wristServo.position
         ) {
             waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
-        }
+        }*/
     }
 
     inner class Claw() {
@@ -137,6 +140,7 @@ class EndEffector(
             val target = if (clawServo.position == DefaultClawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
             return set(target)
         }
+        /*
         fun wait(
             movementTimePerUnit: Double = DefaultServoMovementTime,
             tolerance: Double = 0.01,
@@ -144,9 +148,11 @@ class EndEffector(
         ) {
             waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
         }
+        */
     }
 
-    fun waitForServo(currentPosition: Double, targetPosition: Double, movementTimePerUnit: Double, tolerance: Double) {
+    // This function is commented because it blocks on the main thread, so a compile error should trigger if it is invoked
+    /*fun waitForServo(currentPosition: Double, targetPosition: Double, movementTimePerUnit: Double, tolerance: Double) {
         val startTime = System.currentTimeMillis()
         val distance = Math.abs(targetPosition - currentPosition)
         val estimatedTime = (distance * movementTimePerUnit).toLong()
@@ -156,7 +162,7 @@ class EndEffector(
                 break
             }
         }
-    }
+    }*/
 
     var pivot: Pivot = Pivot()
     var linear: Linear = Linear()

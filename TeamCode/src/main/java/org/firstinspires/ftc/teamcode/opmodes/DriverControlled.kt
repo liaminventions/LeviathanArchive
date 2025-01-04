@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes
 
 import com.arcrobotics.ftclib.command.CommandBase
 import com.arcrobotics.ftclib.command.CommandScheduler
+import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
@@ -9,6 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoDownPosition
 import org.firstinspires.ftc.teamcode.util.ElbowState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState
 
@@ -26,12 +28,16 @@ class DriverControlled: TurtlesOpMode() {
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
             InstantCommand({
                 robot.elbow.set(ElbowState.UP)
+                robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
             }, robot.elbow)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
             InstantCommand({
                 robot.elbow.set(ElbowState.DOWN)
-            }, robot.elbow)
+                robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+            }, robot.elbow, robot.endEffector)
         )
 
         commandScheduler.schedule(DriveCommand(driver, robot.drive))
@@ -44,7 +50,7 @@ class DriverControlled: TurtlesOpMode() {
             })
         )*/
 
-        commandScheduler.schedule(macros.telescopeAdjustCommand(driver, robot, telescopeChangeAmount))
+        robot.telescope.defaultCommand = macros.telescopeAdjustCommand(driver, robot, telescopeChangeAmount)
 
         driver.getGamepadButton(CROSS).toggleWhenActive(
             macros.initCommand(robot).andThen(
@@ -53,11 +59,27 @@ class DriverControlled: TurtlesOpMode() {
                 macros.intakeCommand(robot)),
             macros.grabCommand(robot).alongWith(
                 macros.travelCommand(robot)))
+
         driver.getGamepadButton(CIRCLE).whenPressed(
-            InstantCommand({
-                robot.endEffector.claw.toggle()
-            }, robot.endEffector)
-        )
+            InstantCommand(robot.endEffector.claw::toggle, robot.endEffector))
+
+        driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
+            if (robot.endEffector.pivotServo.position == DefaultPivotServoDownPosition) {
+                robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+            } else {
+                robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
+            }
+        }, robot.endEffector))
+
+        // Intentionally does not require the end effector
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
+            { robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL) },
+            {},
+            { _ -> robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)},
+            { false }))
+
         // SHARE AND OPTION - for linear
         driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
             InstantCommand({

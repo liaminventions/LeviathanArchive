@@ -13,8 +13,8 @@ class Elbow(
     val elbowEncoder: LeviathanEncoder,
     val telemetry: Telemetry
 ) : SubsystemBase() {
-    var state: ElbowState = ElbowState.DOWN
-    var targetPos: Double = ElbowDownPosition
+    var state: ElbowState = ElbowState.INIT
+    var targetPos: Double = ElbowInitPosition
 
     var elbowTimer = Timer()
 

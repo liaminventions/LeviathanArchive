@@ -1,0 +1,26 @@
+package org.firstinspires.ftc.teamcode.opmodes
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.math.Vector2D
+
+open class SimpleAutonomous(val movement: Vector2D): TurtlesOpMode() {
+    lateinit var robot: Leviathan
+
+    override fun initialize() {
+        // Initialize the robot first
+        robot = Leviathan(hardwareMap, telemetry)
+        robot.init() // Initialize subsystems, including 'elbow'
+    }
+
+    override fun cycle() {
+        robot.drive.drive(movement, 0.0)
+    }
+}
+
+@Autonomous(name = "Drive To Left", group = "Scrimmage")
+class DriveLeftAuto : SimpleAutonomous(Vector2D(0.0, 0.2))
+
+@Autonomous(name = "Drive To Right", group = "Scrimmage")
+class DriveRightAuto : SimpleAutonomous(Vector2D(0.0, -0.2))

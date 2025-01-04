@@ -142,7 +142,8 @@ class Leviathan(
         imu = hardwareMap.get(IMU::class.java, "imu")
 
         val logo = RevHubOrientationOnRobot.LogoFacingDirection.LEFT
-        val usb = RevHubOrientationOnRobot.UsbFacingDirection.UP
+        // This was previously UP, but I do not believe that is correct
+        val usb = RevHubOrientationOnRobot.UsbFacingDirection.DOWN
         val orientationOnRobot = RevHubOrientationOnRobot(logo, usb)
         imu.initialize(IMU.Parameters(orientationOnRobot))
         imu.resetYaw()

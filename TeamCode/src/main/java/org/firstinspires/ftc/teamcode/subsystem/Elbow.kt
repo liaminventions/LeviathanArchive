@@ -88,7 +88,6 @@ class Elbow(
         telemetry.addData("Current State", state)
         telemetry.addData("Target Position", targetPos)
         telemetry.addData("Elbow Error", calcElbowError())
-        telemetry.update()
     }
     fun initPeriodic() {
         periodic()

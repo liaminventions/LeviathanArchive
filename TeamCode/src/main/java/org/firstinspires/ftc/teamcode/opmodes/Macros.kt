@@ -121,12 +121,7 @@ class Macros(
     },robot.endEffector,robot.elbow,robot.telescope)
 
     fun initCommand(robot: Leviathan) = InstantCommand({
-        robot.endEffector.apply {
-            claw.set(ClawState.OPEN)
-            wrist.set(WristState.HORIZONTAL)
-            pivot.set(PivotState.DOWN)
-            linear.set(LinearState.UP)
-        }
+        robot.endEffector.ready()
     }, robot.endEffector)
 
     fun telescopeAdjustCommand(

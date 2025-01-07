@@ -80,16 +80,15 @@ class Elbow(
         // Encoder is inverted-we negate the position to fix the range
         // to positive going up, and negative going down
         elbowMotor.power = -elbowPID()
-//        calcElbowError()
         elbowTimer.update()
-        //println("skibidi sliders")
 
         // Telemetry for debugging
         telemetry.addData("Current State", state)
         telemetry.addData("Target Position", targetPos)
         telemetry.addData("Elbow Error", calcElbowError())
     }
+
     fun initPeriodic() {
-        periodic()
+        periodic() // run elbow on init
     }
 }

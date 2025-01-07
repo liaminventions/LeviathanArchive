@@ -178,4 +178,8 @@ class EndEffector(
         }
     }
 
+    init {
+        ready()
+    }
+
 }

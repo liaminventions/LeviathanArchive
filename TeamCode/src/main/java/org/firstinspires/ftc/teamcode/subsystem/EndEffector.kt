@@ -170,12 +170,10 @@ class EndEffector(
     var claw: Claw = Claw()
 
     fun ready() {
-        apply {
-            claw.set(ClawState.OPEN)
-            wrist.set(WristState.HORIZONTAL)
-            pivot.set(PivotState.DOWN)
-            linear.set(LinearState.UP)
-        }
+        claw.set(ClawState.OPEN)
+        wrist.set(WristState.HORIZONTAL)
+        pivot.set(PivotState.DOWN)
+        linear.set(LinearState.UP)
     }
 
     init {

@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode
 
-import com.arcrobotics.ftclib.hardware.RevIMU
-import com.qualcomm.hardware.bosch.BNO055IMU
 import com.qualcomm.hardware.limelightvision.Limelight3A
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
@@ -168,7 +166,7 @@ class Leviathan(
 
         // construct mecanum
 
-        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")))
+        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry)
         telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         endEffector = EndEffector(pivotServo,linearServo,wristServo,clawServo)

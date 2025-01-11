@@ -1,10 +1,8 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
-import com.arcrobotics.ftclib.command.CommandBase
-import com.arcrobotics.ftclib.command.CommandScheduler
+
 import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
-import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.DriveCommand
@@ -12,11 +10,13 @@ import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoDownPosition
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
+import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.ElbowState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState
 
-@TeleOp(name = "Driver Controlled", group = "testing")
-class DriverControlled: TurtlesOpMode() {
+open class DriverControlled(
+    private val alliance: Alliance
+): TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var macros: Macros
 
@@ -45,7 +45,7 @@ class DriverControlled: TurtlesOpMode() {
             }, robot.elbow, robot.endEffector)
         )
 
-        commandScheduler.schedule(DriveCommand(driver, robot.drive))
+        commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
         macros = Macros(robot, commandScheduler, driver, this)
         macros.invoke(Macro.Init) // Ensure this doesn't run on INIT
 
@@ -113,3 +113,9 @@ class DriverControlled: TurtlesOpMode() {
     override fun cycle() {
     }
 }
+
+@TeleOp(name = "OppMode Red")
+class OppModeRed : DriverControlled(Alliance.RED)
+
+@TeleOp(name = "OppMode Blue")
+class OppModeBlue : DriverControlled(Alliance.BLUE)

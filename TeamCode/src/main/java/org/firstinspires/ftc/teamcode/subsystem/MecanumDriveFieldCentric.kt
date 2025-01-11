@@ -6,9 +6,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.teamcode.interfaces.IDrive
 import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
+import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.LimelightManager
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
@@ -21,10 +21,11 @@ class MecanumDriveFieldCentric(
     val backRight: DcMotorEx,
     val imu: IMU,
     val ll: LimelightManager,
+    val alliance: Alliance?
 ): IDrive {
 
     // 180 to hack around front of bot facing us at init
-    private var trackedAngle = Math.PI
+    private var trackedAngle = if (alliance == Alliance.RED) 0.0 else Math.PI
     private var lastIMUAngle = 0.0
     private var lastLLAngle = 0.0
 

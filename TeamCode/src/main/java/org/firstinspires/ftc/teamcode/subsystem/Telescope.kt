@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.util.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning.*
 import org.firstinspires.ftc.teamcode.util.Timer
 import kotlin.math.PI
+import kotlin.math.abs
 
 class Telescope(
     val telescopeEncoder: LeviathanEncoder,
@@ -15,6 +16,8 @@ class Telescope(
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
+    public var isFinished = true
+
     var state: TelescopeState = TelescopeState.IN
     var telescopeAdjustablePos: Double = 0.0
     var targetPos: Double = TelescopeInPosition
@@ -75,25 +78,17 @@ class Telescope(
         return target - extensionInches
     }
 
-    /*fun wait(
-        tolerance: Double = DefaultTelescopeTolerance
-    ) {
-        while (error>tolerance) { telemetry.addData("waiting for telescope to go", state) }
-    }*/
-    /*fun wait(
-        target: Double,
-        tolerance: Double = DefaultTelescopeTolerance
-    ) {
-        while (calcError(target)>tolerance) { telemetry.addData("waiting for telescope to reach", target) }
-    }*/
-
     override fun periodic() {
         if(state == TelescopeState.ADJUSTABLE){
             targetPos = telescopeAdjustablePos
         }
         val telescopeMotorPower = telescopePID()
+
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower
+
+        isFinished = abs(error) <= DefaultTelescopeTolerance
+
         telescopeTimer.update()
     }
 

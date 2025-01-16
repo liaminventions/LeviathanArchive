@@ -8,11 +8,15 @@ import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.*
 
 import org.firstinspires.ftc.teamcode.util.ElbowState
 import org.firstinspires.ftc.teamcode.util.Timer
+import kotlin.math.abs
+
 class Elbow(
     val elbowMotor: DcMotorEx,
     val elbowEncoder: LeviathanEncoder,
     val telemetry: Telemetry
 ) : SubsystemBase() {
+    public var isFinished = true
+
     var state: ElbowState = ElbowState.INIT
     var targetPos: Double = ElbowInitPosition
 
@@ -63,24 +67,13 @@ class Elbow(
         lastError = calcElbowError()
     }
 
-    /*fun wait(
-        tolerance: Double = DefaultElbowTolerance
-    ) {
-        while (error>tolerance) { telemetry.addData("waiting for elbow to go", state) }
-    }
-
-    fun wait(
-        target: Double,
-        tolerance: Double = DefaultElbowTolerance
-    ) {
-        while (calcElbowError(target)>tolerance) { telemetry.addData("waiting for elbow to reach", target) }
-    }*/
-
     override fun periodic() {
         // Encoder is inverted-we negate the position to fix the range
         // to positive going up, and negative going down
         elbowMotor.power = -elbowPID()
         elbowTimer.update()
+
+        isFinished = abs(error) <= DefaultElbowTolerance
 
         // Telemetry for debugging
         telemetry.addData("Current State", state)

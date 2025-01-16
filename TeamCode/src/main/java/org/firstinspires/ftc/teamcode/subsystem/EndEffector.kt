@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.ftccommon.internal.manualcontrol.responses.MotorTargetPosition
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
+import kotlin.math.abs
 import kotlin.properties.Delegates
 
 class EndEffector(
@@ -40,9 +41,11 @@ class EndEffector(
 //    }
     inner class Pivot() {
         var adjustablePos = 0.0
+        var startTime: Long = 0L
         var previousPosition: Double = pivotServo.position
         fun set(state: PivotState) {
             previousPosition = pivotServo.position
+            startTime = System.currentTimeMillis()
             pivotServo.position = when (state) {
                 PivotState.UP -> DefaultPivotServoUpPosition
                 PivotState.DOWN -> DefaultPivotServoDownPosition
@@ -52,32 +55,36 @@ class EndEffector(
         }
         fun set(position: Double) {
             previousPosition = pivotServo.position
+            startTime = System.currentTimeMillis()
             pivotServo.position=position
         }
         fun adjust(change: Double) {
             adjustablePos+=change
-            pivotServo.position=adjustablePos
+            set(adjustablePos)
         }
-    /*
-        fun wait(
-            movementTimePerUnit: Double = DefaultServoMovementTime,
-            tolerance: Double = 0.01,
-            position: Double = pivotServo.position
-        ) {
-            waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
-        }*/
+        fun isFinished(): Boolean {
+            return hasServoFinished(
+                previousPosition,
+                pivotServo.position,
+                DefaultServoMovementTime,
+                startTime
+            )
+        }
     }
 
     inner class Linear() {
+        var startTime: Long = 0L
         var previousPosition: Double = linearServo.position
         fun set(state: LinearState) {
             previousPosition = linearServo.position
+            startTime = System.currentTimeMillis()
             linearServo.position = when (state) {
                 LinearState.UP -> DefaultLinearServoUpPosition
                 LinearState.DOWN -> DefaultLinearServoDownPosition
             }
         }
         fun set(position: Double) {
+            startTime = System.currentTimeMillis()
             previousPosition = linearServo.position
             linearServo.position=position
         }
@@ -85,20 +92,23 @@ class EndEffector(
             val target = if (linearServo.position == DefaultLinearServoUpPosition) LinearState.DOWN else LinearState.UP
             return set(target)
         }
-        /*
-        fun wait(
-            movementTimePerUnit: Double = DefaultServoMovementTime,
-            tolerance: Double = 0.01
-        ) {
-            waitForServo(previousPosition, pivotServo.position, movementTimePerUnit, tolerance)
-        }*/
+        fun isFinished(): Boolean {
+            return hasServoFinished(
+                previousPosition,
+                linearServo.position,
+                DefaultServoMovementTime,
+                startTime
+            )
+        }
     }
 
     inner class Wrist() {
+        var startTime: Long = 0L
         var adjustablePos = 0.0
         var previousPosition: Double = wristServo.position
         fun set(state: WristState) {
             previousPosition = wristServo.position
+            startTime = System.currentTimeMillis()
             wristServo.position = when (state) {
                 WristState.VERTICAL -> DefaultWristServoVerticalPosition
                 WristState.HORIZONTAL -> DefaultWristServoHorizontalPosition
@@ -106,30 +116,32 @@ class EndEffector(
         }
         fun set(position: Double) {
             previousPosition = wristServo.position
+            startTime = System.currentTimeMillis()
             wristServo.position=position
         }
         fun adjust(change: Double) {
-            previousPosition = wristServo.position
             adjustablePos+=change
-            wristServo.position=adjustablePos
+            set(adjustablePos)
         }
         fun toggle() {
             val target = if (wristServo.position == DefaultWristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
             return set(target)
         }
-        /*
-        fun wait(
-            movementTimePerUnit: Double = DefaultServoMovementTime,
-            tolerance: Double = 0.01,
-            position: Double = wristServo.position
-        ) {
-            waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
-        }*/
+        fun isFinished(): Boolean {
+            return hasServoFinished(
+                previousPosition,
+                wristServo.position,
+                DefaultServoMovementTime,
+                startTime
+            )
+        }
     }
 
     inner class Claw() {
+        var startTime: Long = 0L
         var previousPosition: Double = clawServo.position
         fun set(state: ClawState) {
+            startTime = System.currentTimeMillis()
             previousPosition = clawServo.position
             clawServo.position = when (state) {
                 ClawState.CLOSED -> DefaultClawServoClosedPosition
@@ -140,29 +152,37 @@ class EndEffector(
             val target = if (clawServo.position == DefaultClawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
             return set(target)
         }
-        /*
-        fun wait(
-            movementTimePerUnit: Double = DefaultServoMovementTime,
-            tolerance: Double = 0.01,
-            position: Double = clawServo.position
-        ) {
-            waitForServo(previousPosition, position, movementTimePerUnit, tolerance)
+        fun isFinished(): Boolean {
+            return hasServoFinished(
+                previousPosition,
+                clawServo.position,
+                DefaultServoMovementTime,
+                startTime
+            )
         }
-        */
     }
 
-    // This function is commented because it blocks on the main thread, so a compile error should trigger if it is invoked
-    /*fun waitForServo(currentPosition: Double, targetPosition: Double, movementTimePerUnit: Double, tolerance: Double) {
-        val startTime = System.currentTimeMillis()
-        val distance = Math.abs(targetPosition - currentPosition)
-        val estimatedTime = (distance * movementTimePerUnit).toLong()
-        clawServo.position = targetPosition
-        while (System.currentTimeMillis() - startTime < estimatedTime) {
-            if (Math.abs(clawServo.position - targetPosition) <= tolerance) {
-                break
-            }
-        }
-    }*/
+    /**
+     * checks if a servo has finished moving
+     *
+     * @param startPosition the start position in degrees
+     * @param targetPosition the target position in degrees (mostly you can just set this to YOURSERVO.position)
+     * @param movementTimePerUnit the servo's speed in ms/deg
+     * @param startTime the system time when the servo started moving
+     */
+
+    fun hasServoFinished(
+        startPosition: Double,
+        targetPosition: Double,
+        movementTimePerUnit: Double,
+        startTime: Long
+    ): Boolean {
+        val distance = abs(targetPosition - startPosition)
+        val estimatedTime = (distance * movementTimePerUnit)
+        val currentTime = System.currentTimeMillis()
+        val elapsedTime = currentTime - startTime
+        return elapsedTime >= estimatedTime
+    }
 
     var pivot: Pivot = Pivot()
     var linear: Linear = Linear()
@@ -179,5 +199,4 @@ class EndEffector(
     init {
         ready()
     }
-
 }

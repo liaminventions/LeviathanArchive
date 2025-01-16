@@ -19,4 +19,6 @@ public class EndEffectorTuning {
     public static double DefaultPivotServoMidPosition = 0.5;
 
     public static double DefaultServoMovementTime = 90.0/60.0; // approx. time for axon mini to move 60 deg in [ms/deg]
+
+    public static double DefaultServoTolerance = 0.01;
 }

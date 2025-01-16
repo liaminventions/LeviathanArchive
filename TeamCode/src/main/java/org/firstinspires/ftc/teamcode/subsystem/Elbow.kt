@@ -24,6 +24,7 @@ class Elbow(
 
     var error = 0.0
     var lastError = 0.0
+    var integral = 0.0
 
     fun calcElbowError(): Double {
         val elbowTicks = -elbowEncoder.getCounts() // [ticks]
@@ -38,12 +39,12 @@ class Elbow(
         return target - elbowDegrees
     }
 
-    fun elbowPID(): Double {
+    fun pid(): Double {
         error = calcElbowError()
         val proportional = (ElbowKP * error)
-        val integral = ElbowKI * (error * elbowTimer.deltaTime)
+        integral += (error * elbowTimer.deltaTime)
         val derivative = ElbowKD * ((error - lastError) / elbowTimer.deltaTime)
-        val power = proportional + integral + derivative
+        val power = proportional + (ElbowKI * integral) + derivative
         lastError = error
         return power
     }
@@ -70,7 +71,7 @@ class Elbow(
     override fun periodic() {
         // Encoder is inverted-we negate the position to fix the range
         // to positive going up, and negative going down
-        elbowMotor.power = -elbowPID()
+        elbowMotor.power = -pid()
         elbowTimer.update()
 
         isFinished = abs(error) <= DefaultElbowTolerance

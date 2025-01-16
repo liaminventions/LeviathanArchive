@@ -26,6 +26,7 @@ class Telescope(
     
     var error = 0.0
     var lastError = 0.0
+    var integral = 0.0
 
     /**
      * Diameter of the spool [in]
@@ -82,7 +83,7 @@ class Telescope(
         if(state == TelescopeState.ADJUSTABLE){
             targetPos = telescopeAdjustablePos
         }
-        val telescopeMotorPower = telescopePID()
+        val telescopeMotorPower = pid()
 
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower
@@ -92,12 +93,12 @@ class Telescope(
         telescopeTimer.update()
     }
 
-    fun telescopePID(): Double {
+    fun pid(): Double {
         error = calcError()
         val proportional = (TelescopeKP * error)
-        val integral = TelescopeKI * (error * telescopeTimer.deltaTime)
+        integral += (error * telescopeTimer.deltaTime)
         val derivative = TelescopeKD * ((error - lastError) / telescopeTimer.deltaTime)
-        val power = proportional + integral + derivative
+        val power = proportional + (TelescopeKI * integral) + derivative
         lastError = error
         return power
     }

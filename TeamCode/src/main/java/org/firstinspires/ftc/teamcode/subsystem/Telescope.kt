@@ -4,11 +4,10 @@ import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.util.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning.*
-import org.firstinspires.ftc.teamcode.util.Timer
 import kotlin.math.PI
-import kotlin.math.abs
 
 class Telescope(
     val telescopeEncoder: LeviathanEncoder,
@@ -16,29 +15,19 @@ class Telescope(
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
-    var isFinished = true
-
     var state = TelescopeState.IN
-    var targetPos = TelescopeInPosition
-    
-    var telescopeTimer = Timer()
-    
-    var error = 0.0
-    var lastError = 0.0
-
-    var integral = 0.0
 
     /**
      * Diameter of the spool [in]
      */
     val spoolDiameter = 1.77165 // [inches]
 
-    fun set(position: Double) {
-        telescopeTimer.reset()
-        telescopeTimer.update()
-        targetPos = position
-        lastError = calcError()
-    }
+    val pid = PID(telescopeEncoder, telemetry, TelescopeInPosition, 8192.0) {x -> x * spoolDiameter * PI}
+
+    val targetPos = pid.targetPos
+    val isFinished = pid.isFinished(DefaultTelescopeTolerance)
+
+    fun set(position: Double) = pid.setPosition(position)
     fun set(state: TelescopeState) {
         set(when (state) {
             TelescopeState.IN -> TelescopeInPosition
@@ -52,7 +41,7 @@ class Telescope(
     }
 
     fun adjust(change: Double) {
-        val pos = targetPos+change
+        val pos = pid.targetPos+change
         if (pos in TelescopeInPosition..TelescopeOutPosition) {
             set(pos)
         } else {
@@ -60,36 +49,14 @@ class Telescope(
         }
     }
 
-    fun calcError(target: Double): Double {
-        val ticks = -telescopeEncoder.getCounts() // [ticks]
-        val extensionInches = (ticks / 8192.0) * spoolDiameter * PI // [inches]
-        telemetry.addData("telescope inches", extensionInches)
-        telemetry.addData("telescope target", targetPos)
-        return target - extensionInches
-    }
-    fun calcError(): Double = calcError(targetPos)
-
     override fun periodic() {
-        val telescopeMotorPower = pid()
-        telescopeTimer.update()
-
-        isFinished = abs(error) <= DefaultTelescopeTolerance
+        val telescopeMotorPower = pid.power(TelescopeKP, TelescopeKI, TelescopeKD)
 
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower
 
         telemetry.addData("telescope state", state)
-        telemetry.addData("telescope target", targetPos)
-        telemetry.addData("elbow error", error)
-    }
-
-    fun pid(): Double {
-        error = calcError()
-        val proportional = (TelescopeKP * error)
-        integral += (error * telescopeTimer.deltaTime)
-        val derivative = TelescopeKD * ((error - lastError) / telescopeTimer.deltaTime)
-        val power = proportional + (TelescopeKI * integral) + derivative
-        lastError = error
-        return power
+        telemetry.addData("telescope target", pid.targetPos)
+        telemetry.addData("elbow error", pid.error)
     }
 }

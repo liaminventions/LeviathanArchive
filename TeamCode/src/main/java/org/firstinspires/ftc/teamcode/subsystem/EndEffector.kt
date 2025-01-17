@@ -150,6 +150,7 @@ class EndEffector(
         fun set(position: Double) {
             startTime = System.currentTimeMillis()
             previousPosition = clawServo.position
+            clawServo.position = position
         }
         fun set(state: ClawState) {
             set(when (state) {
@@ -190,8 +191,7 @@ class EndEffector(
     ): Boolean {
         val distance = abs(targetPosition - startPosition)
         val estimatedTime = (distance * movementTimePerUnit)
-        val currentTime = System.currentTimeMillis()
-        val elapsedTime = currentTime - startTime
+        val elapsedTime = System.currentTimeMillis() - startTime
         return elapsedTime >= estimatedTime
     }
 

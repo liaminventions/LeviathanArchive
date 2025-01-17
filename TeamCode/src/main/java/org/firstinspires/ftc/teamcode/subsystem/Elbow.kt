@@ -16,12 +16,12 @@ class Elbow(
 ) : SubsystemBase() {
     var state: ElbowState = ElbowState.INIT
 
-    val pid = PID(elbowEncoder, telemetry, ElbowInitPosition, 8192.0) { x -> x * 360.0 }
+    val pid = PID(elbowEncoder, ElbowInitPosition, 8192.0) { x -> x * 360.0 }
 
     val targetPos = pid.targetPos
     val isFinished = pid.isFinished(DefaultElbowTolerance)
 
-    fun set(position: Double) = pid.setPosition(position)
+    fun set(position: Double) = pid.setTarget(position)
     fun set(state: ElbowState) {
         set(when (state) {
             ElbowState.UP -> ElbowUpPosition
@@ -33,7 +33,7 @@ class Elbow(
     }
 
     fun toggle() {
-        pid.setPosition(if (state == ElbowState.DOWN) ElbowUpPosition else ElbowDownPosition)
+        pid.setTarget(if (state == ElbowState.DOWN) ElbowUpPosition else ElbowDownPosition)
     }
 
     override fun periodic() {
@@ -42,6 +42,8 @@ class Elbow(
         elbowMotor.power = -pid.power(ElbowKP, ElbowKI, ElbowKD)
 
         // Telemetry for debugging
+
+        telemetry.addData("elbow current", pid.position)
         telemetry.addData("elbow state", state)
         telemetry.addData("elbow target", pid.targetPos)
         telemetry.addData("elbow error", pid.error)

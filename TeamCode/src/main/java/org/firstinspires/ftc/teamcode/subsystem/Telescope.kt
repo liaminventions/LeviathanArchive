@@ -22,12 +22,12 @@ class Telescope(
      */
     val spoolDiameter = 1.77165 // [inches]
 
-    val pid = PID(telescopeEncoder, telemetry, TelescopeInPosition, 8192.0) {x -> x * spoolDiameter * PI}
+    val pid = PID(telescopeEncoder, TelescopeInPosition, 8192.0) {x -> x * spoolDiameter * PI}
 
     val targetPos = pid.targetPos
     val isFinished = pid.isFinished(DefaultTelescopeTolerance)
 
-    fun set(position: Double) = pid.setPosition(position)
+    fun set(position: Double) = pid.setTarget(position)
     fun set(state: TelescopeState) {
         set(when (state) {
             TelescopeState.IN -> TelescopeInPosition
@@ -55,6 +55,7 @@ class Telescope(
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower
 
+        telemetry.addData("telescope current", pid.position)
         telemetry.addData("telescope state", state)
         telemetry.addData("telescope target", pid.targetPos)
         telemetry.addData("elbow error", pid.error)

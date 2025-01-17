@@ -14,30 +14,6 @@ class EndEffector(
     val clawServo: Servo,
     val telemetry: Telemetry
 ): SubsystemBase() {
-//    sealed interface Goal {
-//        val pos: Double
-//        @Config
-//        class Claw {
-//            object OPEN : Goal { override val pos = 0.7 }
-//            object CLOSED : Goal { override val pos = 0.0 }
-//        }
-//        @Config
-//        class Linear {
-//            object UP : Goal { override val pos = 0.0 }
-//            object DOWN : Goal { override val pos = 0.5 }
-//        }
-//        @Config
-//        class Wrist {
-//            object HORIZONTAL : Goal { override val pos = 0.5 }
-//            object VERTICAL : Goal { override val pos = 0.0 }
-//        }
-//        @Config
-//        class Pivot {
-//            object DOWN : Goal { override val pos = 1.0 }
-//            object MID : Goal { override val pos = 0.5 }
-//            object UP : Goal { override val pos = 0.1 }
-//        }
-//    }
     inner class Pivot() {
         var startTime: Long = 0L
         var previousPosition: Double = pivotServo.position

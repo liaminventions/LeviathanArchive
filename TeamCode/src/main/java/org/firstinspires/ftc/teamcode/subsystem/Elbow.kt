@@ -24,6 +24,7 @@ class Elbow(
 
     var error = 0.0
     var lastError = 0.0
+
     var integral = 0.0
 
     fun calcElbowError(): Double {

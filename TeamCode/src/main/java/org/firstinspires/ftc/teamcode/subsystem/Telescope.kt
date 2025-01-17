@@ -18,14 +18,14 @@ class Telescope(
 ): SubsystemBase() {
     public var isFinished = true
 
-    var state: TelescopeState = TelescopeState.IN
-    var telescopeAdjustablePos: Double = 0.0
-    var targetPos: Double = TelescopeInPosition
+    var state = TelescopeState.IN
+    var targetPos = TelescopeInPosition
     
     var telescopeTimer = Timer()
     
     var error = 0.0
     var lastError = 0.0
+
     var integral = 0.0
 
     /**
@@ -33,34 +33,28 @@ class Telescope(
      */
     val spoolDiameter = 1.77165 // [inches]
 
-    fun set(state: TelescopeState) {
+    fun set(position: Double) {
         telescopeTimer.reset()
         telescopeTimer.update()
-        targetPos = when (state) {
+        targetPos = position
+        lastError = calcError()
+    }
+    fun set(state: TelescopeState) {
+        set(when (state) {
             TelescopeState.IN -> TelescopeInPosition
             TelescopeState.OUT -> TelescopeOutPosition
             TelescopeState.LOW -> TelescopeLowPosition
             TelescopeState.HIGH -> TelescopeHighPosition
             TelescopeState.INTAKE -> TelescopeIntakePosition
             else -> TelescopeInPosition
-        }
-
-        if(state != TelescopeState.ADJUSTABLE){
-            telescopeAdjustablePos = targetPos
-        }
-
-        lastError = calcError()
+        })
         this.state = state
-    }
-    fun set(position: Double) {
-        set(TelescopeState.ADJUSTABLE)
-        targetPos = position
     }
 
     fun adjust(change: Double) {
-        if (telescopeAdjustablePos+change in TelescopeInPosition..TelescopeOutPosition) {
-            set(TelescopeState.ADJUSTABLE)
-            telescopeAdjustablePos += change
+        val pos = targetPos+change
+        if (pos in TelescopeInPosition..TelescopeOutPosition) {
+            set(pos)
         } else {
             telemetry.addLine("Cannot extend any further")
         }
@@ -80,9 +74,6 @@ class Telescope(
     }
 
     override fun periodic() {
-        if(state == TelescopeState.ADJUSTABLE){
-            targetPos = telescopeAdjustablePos
-        }
         val telescopeMotorPower = pid()
 
         telescopeMotor1.power = telescopeMotorPower

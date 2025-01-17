@@ -15,6 +15,9 @@ class Telescope(
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
+    /**
+     * current state
+     */
     var state = TelescopeState.IN
 
     /**
@@ -24,10 +27,27 @@ class Telescope(
 
     val pid = PID(telescopeEncoder, TelescopeInPosition, 8192.0) {x -> x * spoolDiameter * PI}
 
+    /**
+     * target position [in]
+     */
     val targetPos = pid.targetPos
+
+    /**
+     * boolean that is true if the pid has reached the target
+     */
     val isFinished = pid.isFinished(DefaultTelescopeTolerance)
 
+    /**
+     * set the position of the slide
+     *
+     * @param position target length in inches
+     */
     fun set(position: Double) = pid.setTarget(position)
+    /**
+     * set the position of the slide
+     *
+     * @param state the desired state
+     */
     fun set(state: TelescopeState) {
         set(when (state) {
             TelescopeState.IN -> TelescopeInPosition
@@ -40,6 +60,11 @@ class Telescope(
         this.state = state
     }
 
+    /**
+     * adjust the telescope position
+     *
+     * @param change amount to change current position by
+     */
     fun adjust(change: Double) {
         val pos = pid.targetPos+change
         if (pos in TelescopeInPosition..TelescopeOutPosition) {

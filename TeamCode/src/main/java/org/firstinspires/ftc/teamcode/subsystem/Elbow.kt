@@ -14,14 +14,34 @@ class Elbow(
     val elbowEncoder: LeviathanEncoder,
     val telemetry: Telemetry
 ) : SubsystemBase() {
+    /**
+     * current state
+     */
     var state: ElbowState = ElbowState.INIT
 
     val pid = PID(elbowEncoder, ElbowInitPosition, 8192.0) { x -> x * 360.0 }
 
+    /**
+     * target position [deg]
+     */
     val targetPos = pid.targetPos
+
+    /**
+     * boolean that is true if the pid has reached the target
+     */
     val isFinished = pid.isFinished(DefaultElbowTolerance)
 
+    /**
+     * set the position of the elbow
+     *
+     * @param position target angle [deg]
+     */
     fun set(position: Double) = pid.setTarget(position)
+    /**
+     * set the position of the elbow
+     *
+     * @param state the desired state
+     */
     fun set(state: ElbowState) {
         set(when (state) {
             ElbowState.UP -> ElbowUpPosition
@@ -32,6 +52,9 @@ class Elbow(
         this.state = state
     }
 
+    /**
+     * toggle between up and down positions
+     */
     fun toggle() {
         pid.setTarget(if (state == ElbowState.DOWN) ElbowUpPosition else ElbowDownPosition)
     }

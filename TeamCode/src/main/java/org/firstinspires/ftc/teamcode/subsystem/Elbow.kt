@@ -27,21 +27,21 @@ class Elbow(
 
     var integral = 0.0
 
-    fun calcElbowError(): Double {
+    fun calcError(): Double {
         val elbowTicks = -elbowEncoder.getCounts() // [ticks]
         val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
         telemetry.addData("elbow degrees", elbowDegrees)
         telemetry.addData("elbow target", targetPos)
         return targetPos - elbowDegrees
     }
-    fun calcElbowError(target: Double): Double {
+    fun calcError(target: Double): Double {
         val elbowTicks = -elbowEncoder.getCounts() // [ticks]
         val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
         return target - elbowDegrees
     }
 
     fun pid(): Double {
-        error = calcElbowError()
+        error = calcError()
         val proportional = (ElbowKP * error)
         integral += (error * elbowTimer.deltaTime)
         val derivative = ElbowKD * ((error - lastError) / elbowTimer.deltaTime)
@@ -59,14 +59,14 @@ class Elbow(
             ElbowState.INIT -> ElbowInitPosition
             ElbowState.READY -> ElbowReadyPosition
         }
-        lastError = calcElbowError()
+        lastError = calcError()
         this.state = state
     }
 
     fun toggle() {
         targetPos = if (targetPos == ElbowDownPosition) ElbowUpPosition else ElbowDownPosition
         state = if (state == ElbowState.DOWN) ElbowState.UP else ElbowState.DOWN
-        lastError = calcElbowError()
+        lastError = calcError()
     }
 
     override fun periodic() {
@@ -78,9 +78,9 @@ class Elbow(
         isFinished = abs(error) <= DefaultElbowTolerance
 
         // Telemetry for debugging
-        telemetry.addData("Current State", state)
-        telemetry.addData("Target Position", targetPos)
-        telemetry.addData("Elbow Error", calcElbowError())
+        telemetry.addData("elbow state", state)
+        telemetry.addData("elbow target", targetPos)
+        telemetry.addData("elbow error", error)
     }
 
     fun initPeriodic() {

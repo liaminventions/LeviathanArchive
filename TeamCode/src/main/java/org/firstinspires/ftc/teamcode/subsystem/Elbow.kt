@@ -15,7 +15,7 @@ class Elbow(
     val elbowEncoder: LeviathanEncoder,
     val telemetry: Telemetry
 ) : SubsystemBase() {
-    public var isFinished = true
+    var isFinished = true
 
     var state: ElbowState = ElbowState.INIT
     var targetPos: Double = ElbowInitPosition
@@ -27,18 +27,14 @@ class Elbow(
 
     var integral = 0.0
 
-    fun calcError(): Double {
+    fun calcError(target: Double): Double {
         val elbowTicks = -elbowEncoder.getCounts() // [ticks]
         val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
         telemetry.addData("elbow degrees", elbowDegrees)
         telemetry.addData("elbow target", targetPos)
-        return targetPos - elbowDegrees
-    }
-    fun calcError(target: Double): Double {
-        val elbowTicks = -elbowEncoder.getCounts() // [ticks]
-        val elbowDegrees = (elbowTicks / 8192.0) * 360.0 // [deg]
         return target - elbowDegrees
     }
+    fun calcError(): Double = calcError(targetPos)
 
     fun pid(): Double {
         error = calcError()

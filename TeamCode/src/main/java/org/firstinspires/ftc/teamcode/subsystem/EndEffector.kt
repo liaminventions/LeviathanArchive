@@ -65,8 +65,8 @@ class EndEffector(
             set(pos)
         }
 
-        fun isFinished(): Boolean {
-            return hasServoFinished(
+        fun isFinished(): Boolean =
+            hasServoFinished(
                 previousPosition,
                 pivotServo.position,
                 DefaultServoMovementTime,
@@ -96,8 +96,8 @@ class EndEffector(
             return set(target)
         }
 
-        fun isFinished(): Boolean {
-            return hasServoFinished(
+        fun isFinished(): Boolean =
+            hasServoFinished(
                 previousPosition,
                 linearServo.position,
                 DefaultServoMovementTime,
@@ -133,8 +133,8 @@ class EndEffector(
             return set(target)
         }
 
-        fun isFinished(): Boolean {
-            return hasServoFinished(
+        fun isFinished(): Boolean =
+            hasServoFinished(
                 previousPosition,
                 wristServo.position,
                 DefaultServoMovementTime,
@@ -164,8 +164,8 @@ class EndEffector(
             return set(target)
         }
 
-        fun isFinished(): Boolean {
-            return hasServoFinished(
+        fun isFinished(): Boolean =
+            hasServoFinished(
                 previousPosition,
                 clawServo.position,
                 DefaultServoMovementTime,

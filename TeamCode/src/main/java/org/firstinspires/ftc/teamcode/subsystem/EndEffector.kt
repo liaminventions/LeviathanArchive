@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.ftccommon.internal.manualcontrol.responses.MotorTargetPosition
+import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
 import kotlin.math.abs
@@ -13,7 +14,8 @@ class EndEffector(
     val pivotServo: Servo,
     val linearServo: Servo,
     val wristServo: Servo,
-    val clawServo: Servo
+    val clawServo: Servo,
+    val telemetry: Telemetry
 ): SubsystemBase() {
 //    sealed interface Goal {
 //        val pos: Double
@@ -42,6 +44,7 @@ class EndEffector(
     inner class Pivot() {
         var startTime: Long = 0L
         var previousPosition: Double = pivotServo.position
+        var state: PivotState? = null
 
         fun set(position: Double) {
             previousPosition = pivotServo.position
@@ -54,6 +57,7 @@ class EndEffector(
                 PivotState.DOWN -> DefaultPivotServoDownPosition
                 PivotState.MID -> DefaultPivotServoMidPosition
             })
+            this.state=state
         }
 
         fun adjust(change: Double) {
@@ -67,13 +71,13 @@ class EndEffector(
                 pivotServo.position,
                 DefaultServoMovementTime,
                 startTime
-            )
-        }
+        )
     }
 
     inner class Linear() {
         var startTime: Long = 0L
         var previousPosition: Double = linearServo.position
+        var state: LinearState? = null
 
         fun set(position: Double) {
             startTime = System.currentTimeMillis()
@@ -99,12 +103,12 @@ class EndEffector(
                 DefaultServoMovementTime,
                 startTime
             )
-        }
     }
 
     inner class Wrist() {
         var startTime: Long = 0L
         var previousPosition: Double = wristServo.position
+        var state: WristState? = null
 
         fun set(position: Double) {
             previousPosition = wristServo.position
@@ -116,6 +120,7 @@ class EndEffector(
                 WristState.VERTICAL -> DefaultWristServoVerticalPosition
                 WristState.HORIZONTAL -> DefaultWristServoHorizontalPosition
             })
+            this.state=state
         }
 
         fun adjust(change: Double) {
@@ -135,12 +140,12 @@ class EndEffector(
                 DefaultServoMovementTime,
                 startTime
             )
-        }
     }
 
     inner class Claw() {
         var startTime: Long = 0L
         var previousPosition: Double = clawServo.position
+        var state: ClawState? = null
 
         fun set(position: Double) {
             startTime = System.currentTimeMillis()
@@ -151,6 +156,7 @@ class EndEffector(
                 ClawState.CLOSED -> DefaultClawServoClosedPosition
                 ClawState.OPEN -> DefaultClawServoOpenPosition
             })
+            this.state=state
         }
 
         fun toggle() {
@@ -165,7 +171,6 @@ class EndEffector(
                 DefaultServoMovementTime,
                 startTime
             )
-        }
     }
 
     /**
@@ -196,13 +201,18 @@ class EndEffector(
     var claw: Claw = Claw()
 
     fun ready() {
-        claw.set(ClawState.OPEN)
-        wrist.set(WristState.HORIZONTAL)
         pivot.set(PivotState.DOWN)
         linear.set(LinearState.UP)
+        wrist.set(WristState.HORIZONTAL)
+        claw.set(ClawState.OPEN)
     }
 
-    init {
-        ready()
+    init { ready() }
+
+    override fun periodic() {
+        telemetry.addData("pivot", pivot.state)
+        telemetry.addData("linear", linear.state)
+        telemetry.addData("wrist", wrist.state)
+        telemetry.addData("claw", claw.state)
     }
 }

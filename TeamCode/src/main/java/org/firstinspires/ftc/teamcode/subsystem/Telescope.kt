@@ -16,7 +16,7 @@ class Telescope(
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
-    public var isFinished = true
+    var isFinished = true
 
     var state = TelescopeState.IN
     var targetPos = TelescopeInPosition
@@ -60,28 +60,27 @@ class Telescope(
         }
     }
 
-    fun calcError(): Double {
+    fun calcError(target: Double): Double {
         val ticks = -telescopeEncoder.getCounts() // [ticks]
         val extensionInches = (ticks / 8192.0) * spoolDiameter * PI // [inches]
         telemetry.addData("telescope inches", extensionInches)
         telemetry.addData("telescope target", targetPos)
-        return targetPos - extensionInches
-    }
-    fun calcError(target: Double): Double {
-        val ticks = -telescopeEncoder.getCounts() // [ticks]
-        val extensionInches = (ticks / 8192.0) * spoolDiameter * PI // [inches]
         return target - extensionInches
     }
+    fun calcError(): Double = calcError(targetPos)
 
     override fun periodic() {
         val telescopeMotorPower = pid()
+        telescopeTimer.update()
+
+        isFinished = abs(error) <= DefaultTelescopeTolerance
 
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower
 
-        isFinished = abs(error) <= DefaultTelescopeTolerance
-
-        telescopeTimer.update()
+        telemetry.addData("telescope state", state)
+        telemetry.addData("telescope target", targetPos)
+        telemetry.addData("elbow error", error)
     }
 
     fun pid(): Double {

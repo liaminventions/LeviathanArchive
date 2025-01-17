@@ -7,6 +7,8 @@ import kotlin.math.abs
  * our PID implementation
  *
  * @param encoder the encoder to use
+ * @param targetPos the target position in your units
+ * @param encoderResolution the resolution of the specified encoder
  * @param positionFormula formula to convert from motor rotations to whatever unit you want (lambda)
  *
  * @sample org.firstinspires.ftc.teamcode.samples.PIDSample
@@ -78,9 +80,9 @@ open class PID(
      * check if pid has reached the target within a specific tolerance
      * very useful for commands
      *
-     * @param tolerance
+     * @param tolerance the range of marginal error allowed to reach target
      *
-     * @return true if it reached the range and false if not
+     * @return true if it reached the range, and false if not
      */
     fun isFinished(tolerance: Double): Boolean {
         return abs(error) <= tolerance

@@ -9,6 +9,9 @@ import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.*
 
 import org.firstinspires.ftc.teamcode.util.ElbowState
 
+/**
+ * the "elbow" holding up the telescope
+ */
 class Elbow(
     val elbowMotor: DcMotorEx,
     val elbowEncoder: LeviathanEncoder,

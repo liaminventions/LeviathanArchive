@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
-import kotlin.math.abs
+import org.firstinspires.ftc.teamcode.util.ServoUtils.Companion.hasServoFinished
 
 class EndEffector(
     val pivotServo: Servo,
@@ -232,27 +232,6 @@ class EndEffector(
                 DefaultServoMovementTime,
                 startTime
             )
-    }
-
-    /**
-     * checks if a servo has finished moving
-     *
-     * @param startPosition the start position in degrees
-     * @param targetPosition the target position in degrees (mostly you can just set this to YOURSERVO.position)
-     * @param movementTimePerUnit the servo's speed in ms/deg
-     * @param startTime the system time when the servo started moving
-     */
-
-    fun hasServoFinished(
-        startPosition: Double,
-        targetPosition: Double,
-        movementTimePerUnit: Double,
-        startTime: Long
-    ): Boolean {
-        val distance = abs(targetPosition - startPosition)
-        val estimatedTime = (distance * movementTimePerUnit)
-        val elapsedTime = System.currentTimeMillis() - startTime
-        return elapsedTime >= estimatedTime
     }
 
     var pivot: Pivot = Pivot()

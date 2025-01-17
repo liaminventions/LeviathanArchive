@@ -11,11 +11,11 @@ import kotlin.math.abs
  *
  * @sample org.firstinspires.ftc.teamcode.samples.PIDSample
  */
-class PID(
-    val encoder: LeviathanEncoder,
-    var targetPos: Double,
-    val encoderResolution: Double,
-    private val positionFormula: (Double) -> Double
+open class PID(
+    open val encoder: LeviathanEncoder,
+    open var targetPos: Double,
+    open val encoderResolution: Double,
+    open val positionFormula: (Double) -> Double
 ) {
     // error values
     var error = 0.0

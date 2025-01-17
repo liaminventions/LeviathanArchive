@@ -40,28 +40,27 @@ class EndEffector(
 //        }
 //    }
     inner class Pivot() {
-        var adjustablePos = 0.0
         var startTime: Long = 0L
         var previousPosition: Double = pivotServo.position
-        fun set(state: PivotState) {
-            previousPosition = pivotServo.position
-            startTime = System.currentTimeMillis()
-            pivotServo.position = when (state) {
-                PivotState.UP -> DefaultPivotServoUpPosition
-                PivotState.DOWN -> DefaultPivotServoDownPosition
-                PivotState.MID -> DefaultPivotServoMidPosition
-            }
-            adjustablePos = pivotServo.position
-        }
+
         fun set(position: Double) {
             previousPosition = pivotServo.position
             startTime = System.currentTimeMillis()
             pivotServo.position=position
         }
-        fun adjust(change: Double) {
-            adjustablePos+=change
-            set(adjustablePos)
+        fun set(state: PivotState) {
+            set(when (state) {
+                PivotState.UP -> DefaultPivotServoUpPosition
+                PivotState.DOWN -> DefaultPivotServoDownPosition
+                PivotState.MID -> DefaultPivotServoMidPosition
+            })
         }
+
+        fun adjust(change: Double) {
+            val pos=pivotServo.position+change
+            set(pos)
+        }
+
         fun isFinished(): Boolean {
             return hasServoFinished(
                 previousPosition,
@@ -75,23 +74,24 @@ class EndEffector(
     inner class Linear() {
         var startTime: Long = 0L
         var previousPosition: Double = linearServo.position
-        fun set(state: LinearState) {
-            previousPosition = linearServo.position
-            startTime = System.currentTimeMillis()
-            linearServo.position = when (state) {
-                LinearState.UP -> DefaultLinearServoUpPosition
-                LinearState.DOWN -> DefaultLinearServoDownPosition
-            }
-        }
+
         fun set(position: Double) {
             startTime = System.currentTimeMillis()
             previousPosition = linearServo.position
             linearServo.position=position
         }
+        fun set(state: LinearState) {
+            set(when (state) {
+                LinearState.UP -> DefaultLinearServoUpPosition
+                LinearState.DOWN -> DefaultLinearServoDownPosition
+            })
+        }
+
         fun toggle() {
             val target = if (linearServo.position == DefaultLinearServoUpPosition) LinearState.DOWN else LinearState.UP
             return set(target)
         }
+
         fun isFinished(): Boolean {
             return hasServoFinished(
                 previousPosition,
@@ -104,29 +104,30 @@ class EndEffector(
 
     inner class Wrist() {
         var startTime: Long = 0L
-        var adjustablePos = 0.0
         var previousPosition: Double = wristServo.position
-        fun set(state: WristState) {
-            previousPosition = wristServo.position
-            startTime = System.currentTimeMillis()
-            wristServo.position = when (state) {
-                WristState.VERTICAL -> DefaultWristServoVerticalPosition
-                WristState.HORIZONTAL -> DefaultWristServoHorizontalPosition
-            }
-        }
+
         fun set(position: Double) {
             previousPosition = wristServo.position
             startTime = System.currentTimeMillis()
             wristServo.position=position
         }
-        fun adjust(change: Double) {
-            adjustablePos+=change
-            set(adjustablePos)
+        fun set(state: WristState) {
+            set(when (state) {
+                WristState.VERTICAL -> DefaultWristServoVerticalPosition
+                WristState.HORIZONTAL -> DefaultWristServoHorizontalPosition
+            })
         }
+
+        fun adjust(change: Double) {
+            val pos = wristServo.position+change
+            set(pos)
+        }
+
         fun toggle() {
             val target = if (wristServo.position == DefaultWristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
             return set(target)
         }
+
         fun isFinished(): Boolean {
             return hasServoFinished(
                 previousPosition,
@@ -140,18 +141,23 @@ class EndEffector(
     inner class Claw() {
         var startTime: Long = 0L
         var previousPosition: Double = clawServo.position
-        fun set(state: ClawState) {
+
+        fun set(position: Double) {
             startTime = System.currentTimeMillis()
             previousPosition = clawServo.position
-            clawServo.position = when (state) {
+        }
+        fun set(state: ClawState) {
+            set(when (state) {
                 ClawState.CLOSED -> DefaultClawServoClosedPosition
                 ClawState.OPEN -> DefaultClawServoOpenPosition
-            }
+            })
         }
+
         fun toggle() {
             val target = if (clawServo.position == DefaultClawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
             return set(target)
         }
+
         fun isFinished(): Boolean {
             return hasServoFinished(
                 previousPosition,

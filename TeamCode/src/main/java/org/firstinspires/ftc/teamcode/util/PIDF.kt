@@ -28,6 +28,6 @@ class PIDF(
      * @return the calculated motor power
      */
     fun power(kp: Double, ki: Double, kd: Double, kf: Double): Double {
-        return super.power(kp,ki,kd)+(kf*cos(position))
+        return super.power(kp,ki,kd)+(kf*cos(Math.toRadians(position)))
     }
 }

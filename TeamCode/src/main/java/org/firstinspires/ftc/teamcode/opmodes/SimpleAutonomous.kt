@@ -15,7 +15,7 @@ open class SimpleAutonomous(val movement: Vector2D): TurtlesOpMode() {
     }
 
     override fun cycle() {
-        robot.drive.drive(movement, 0.0)
+        robot.drive.drive(movement, 0.0, 0.0)
     }
 }
 

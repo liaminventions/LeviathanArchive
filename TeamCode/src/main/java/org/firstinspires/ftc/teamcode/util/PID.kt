@@ -38,10 +38,10 @@ open class PID(
      * @param target the target position
      */
     fun setTarget(target: Double) {
-        timer.reset()
-        timer.update()
+        //timer.reset()
+        //timer.update()
         targetPos = target
-        lastError = calcError()
+        //lastError = calcError()
     }
 
     /**

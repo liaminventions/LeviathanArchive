@@ -4,6 +4,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
@@ -13,6 +14,9 @@ import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.hardware.configuration.LynxConstants
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
+import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDriveFieldCentric
@@ -42,7 +46,7 @@ class Leviathan(
     lateinit var backLeft: DcMotorEx
     lateinit var backRight: DcMotorEx
 
-    lateinit var otos: SensorSparkFunOTOS
+    lateinit var otos: SparkFunOTOS
     lateinit var drive: MecanumDriveFieldCentric
     lateinit var elbow: Elbow
     lateinit var telescope: Telescope
@@ -92,6 +96,7 @@ class Leviathan(
 
         // List of all the hubs
         var allModules = hardwareMap.getAll(LynxModule::class.java)
+        allHubs = allModules
 
         // look over each item of this list, and find certain attributes about it or set attributes
         for (module in allModules) {
@@ -106,8 +111,17 @@ class Leviathan(
                 CONTROL_HUB = module
             }
         }
-
         //endregion
+
+        otos = hardwareMap.get(SparkFunOTOS::class.java, "otos")
+        otos.linearUnit = DistanceUnit.INCH
+        otos.angularUnit = AngleUnit.RADIANS
+        otos.offset = SparkFunOTOS.Pose2D(0.0, 0.0, 0.0)
+        otos.linearScalar = 1.0
+        otos.angularScalar = 1.0
+        otos.calibrateImu()
+        otos.resetTracking()
+        otos.position = SparkFunOTOS.Pose2D(0.0, 0.0, if (alliance == Alliance.RED) 0.0 else Math.PI)
 
         frontLeft = motor("frontLeft")
         frontRight = motor("frontRight")
@@ -166,9 +180,9 @@ class Leviathan(
 
         // construct mecanum
 
-        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance)
-        elbow = Elbow(armMotor, armEncoder, rootTelemetry)
+        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
         telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+        elbow = Elbow(armMotor, armEncoder, rootTelemetry, telescope)
         endEffector = EndEffector(pivotServo,linearServo,wristServo,clawServo, rootTelemetry)
     }
 
@@ -193,6 +207,7 @@ class Leviathan(
      * We want all of our sensors, encoders, I2C, and digital to be on our control hub.
      */
     fun clearBulkCache() {
+        //allHubs.forEach { it.clearBulkCache() }
         CONTROL_HUB.clearBulkCache()
     }
 

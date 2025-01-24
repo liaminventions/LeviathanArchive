@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.subsystem
 
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.IMU
+import kotlinx.coroutines.yield
+import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.teamcode.interfaces.IDrive
 import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
+import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.LimelightManager
 import kotlin.math.abs
@@ -13,6 +17,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 class MecanumDriveFieldCentric(
     val frontLeft: DcMotorEx,
@@ -21,23 +26,43 @@ class MecanumDriveFieldCentric(
     val backRight: DcMotorEx,
     val imu: IMU,
     val ll: LimelightManager,
-    val alliance: Alliance?
-): IDrive {
+    val alliance: Alliance?,
+    val otos: SparkFunOTOS,
+    val telemetry: Telemetry,
+) {
 
     // 180 to hack around front of bot facing us at init
     private var trackedAngle = if (alliance == Alliance.RED) 0.0 else Math.PI
     private var lastIMUAngle = 0.0
     private var lastLLAngle = 0.0
+    private var maintainAngle = false
+    private var lastMaintainAngle = false
+    private var maintainedAngle = 0.0
 
     fun setOrientation(rotation: Double) { trackedAngle = rotation }
 
-    override fun drive(movement: Vector2D, turnSpeed: Double) {
+    fun drive(movement: Vector2D, turnSpeed: Double, brakeScalar: Double) {
+        val curVel = otos.velocity
+        val curPos = otos.position
+        telemetry.addData("otos pos", curPos)
+        telemetry.addData("otos vel", curVel)
+        telemetry.addData("otos vel x", curVel.x)
+        telemetry.addData("otos vel y", curVel.y)
+        telemetry.addData("forwards vel", curVel.x * cos(-trackedAngle) - curVel.y * sin(-trackedAngle))
+        telemetry.addData("side vel", curVel.x * sin(-trackedAngle) + curVel.y * cos(-trackedAngle))
+        telemetry.addData("rot", curPos.h)
+        maintainAngle = (abs(curVel.h) < ElbowTuning.DrivetrainRotVelThresh) && (abs(turnSpeed) < 0.02)
+        if (maintainAngle && !lastMaintainAngle) {
+            maintainedAngle = curPos.h
+        }
+        lastMaintainAngle = maintainAngle
         val robotOrientation: YawPitchRollAngles
         robotOrientation = imu.getRobotYawPitchRollAngles()
 
-        val imuAngle = robotOrientation.getYaw(AngleUnit.RADIANS)
+        /*val imuAngle = robotOrientation.getYaw(AngleUnit.RADIANS)
         trackedAngle += imuAngle - lastIMUAngle
-        lastIMUAngle = imuAngle
+        lastIMUAngle = imuAngle*/
+        trackedAngle = curPos.h
         /*val llAngle = ll.getLLYaw()
         if (llAngle != null && llAngle != lastLLAngle) {
             trackedAngle = llAngle
@@ -54,13 +79,53 @@ class MecanumDriveFieldCentric(
         val r = hypot(forwardPower, strafePower)
         //val robotAngle = atan2(strafePower, forwardPower) - trackedAngle + Math.PI / 4
         //val robotAngleNoPi4 = atan2(strafePower, forwardPower) - trackedAngle
-        val newForward = forwardPower * cos(-trackedAngle) - strafePower * sin(-trackedAngle)
-        val newStrafe = forwardPower * sin(-trackedAngle) + strafePower * cos(-trackedAngle)
+        var newForward = forwardPower * cos(-trackedAngle) - strafePower * sin(-trackedAngle)
+        var newStrafe = forwardPower * sin(-trackedAngle) + strafePower * cos(-trackedAngle)
+        val forwardVel = newForward * (10.4 / 2.54) * Math.PI * 100 * (1.0 / 13.7) * (24.0 / 25.0)
+        val strafeVel = newStrafe * (10.4 / 2.54) * Math.PI * 100 * (1.0 / 13.7) * (24.0 / 25.0)
 
-        var flP = newForward - newStrafe + turnSpeed
-        var blP = newForward + newStrafe + turnSpeed
-        var frP = newForward + newStrafe - turnSpeed
-        var brP = newForward - newStrafe - turnSpeed
+        var crossX = strafeVel
+        var crossY = -forwardVel
+        val mag = sqrt(crossX * crossX + crossY * crossY)
+        if (mag != 0.0) {
+            crossX /= mag
+            crossY /= mag
+        }
+        val maxVel = (10.4 / 2.54) * Math.PI * 100 * (1.0 / 13.7) * (24.0 / 25.0)
+        val normalizedVelX = (curVel.x * cos(-trackedAngle) - curVel.y * sin(-trackedAngle)) / maxVel
+        val normalizedVelY = (curVel.x * sin(-trackedAngle) + curVel.y * cos(-trackedAngle)) / maxVel
+        val wrong = normalizedVelX * crossX + normalizedVelY * crossY
+        val compX = brakeScalar * crossX * -wrong
+        val compY = brakeScalar * crossY * -wrong
+        telemetry.addData("comp x", compX)
+        telemetry.addData("comp y", compY)
+        newForward += compX
+        newStrafe += compY
+
+
+        telemetry.addData("forwards want", forwardVel)
+        telemetry.addData("side want", strafeVel)
+
+        var turnPow = turnSpeed
+        var turnErr = maintainedAngle - curPos.h
+        telemetry.addData("curPos.h", curPos.h)
+        telemetry.addData("maintAng", maintainedAngle)
+        telemetry.addData("doMaint", maintainAngle)
+        telemetry.addData("lastDoMaint", lastMaintainAngle)
+        telemetry.addData("rVel", curVel.h)
+        telemetry.addData("turnSp", turnSpeed)
+        while (turnErr > Math.PI) { turnErr -= 2.0 * Math.PI }
+        while (turnErr < -Math.PI) { turnErr += 2.0 * Math.PI }
+        if (maintainAngle) {
+            turnPow = -ElbowTuning.DrivetrainRotMaint * (maintainedAngle - curPos.h)
+        }
+        telemetry.addData("turnErr", turnErr)
+        telemetry.addData("turnPow", turnPow)
+
+        var flP = newForward - newStrafe + turnPow
+        var blP = newForward + newStrafe + turnPow
+        var frP = newForward + newStrafe - turnPow
+        var brP = newForward - newStrafe - turnPow
 
         if (true) {
             // me when i and the yeah

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode
 
 import com.arcrobotics.ftclib.command.CommandBase
 import com.arcrobotics.ftclib.gamepad.GamepadEx
+import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.util.Alliance
@@ -19,7 +20,6 @@ class DriveCommand(val gamepad: GamepadEx, val drivetrain: MecanumDriveFieldCent
 
         val turning = gamepad.rightX
 
-        drivetrain.drive(movement, turning)
+        drivetrain.drive(movement, turning, 1.0) // gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) * 2.5)
     }
-
 }

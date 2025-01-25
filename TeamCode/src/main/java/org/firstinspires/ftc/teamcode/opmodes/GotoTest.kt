@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 import com.acmerobotics.dashboard.config.Config
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
@@ -15,6 +16,7 @@ object GotoTestProps {
     @JvmField var h: Double = 0.0
 }
 
+@Autonomous(name = "goto testing!!!", group = "testing")
 class GotoTest: TurtlesOpMode() {
     lateinit var leviathan: Leviathan
 

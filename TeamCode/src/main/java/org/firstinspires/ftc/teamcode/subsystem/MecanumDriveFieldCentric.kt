@@ -3,12 +3,14 @@ package org.firstinspires.ftc.teamcode.subsystem
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.IMU
+import edu.wpi.first.math.geometry.Rotation2d
 import kotlinx.coroutines.yield
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.teamcode.interfaces.IDrive
 import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
+import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.LimelightManager
@@ -44,6 +46,9 @@ class MecanumDriveFieldCentric(
     fun drive(movement: Vector2D, turnSpeed: Double, brakeScalar: Double) {
         val curVel = otos.velocity
         val curPos = otos.position
+        Leviathan.instance.localizer.update(curPos)
+        Leviathan.instance.localizer.updateVelocity(curVel, curPos)
+        val pose = Leviathan.instance.localizer.estimatedPosition
         telemetry.addData("otos pos", curPos)
         telemetry.addData("otos vel", curVel)
         telemetry.addData("otos vel x", curVel.x)
@@ -62,7 +67,8 @@ class MecanumDriveFieldCentric(
         /*val imuAngle = robotOrientation.getYaw(AngleUnit.RADIANS)
         trackedAngle += imuAngle - lastIMUAngle
         lastIMUAngle = imuAngle*/
-        trackedAngle = curPos.h
+        //trackedAngle = curPos.h
+        trackedAngle = pose.rotation.radians
         /*val llAngle = ll.getLLYaw()
         if (llAngle != null && llAngle != lastLLAngle) {
             trackedAngle = llAngle
@@ -92,8 +98,9 @@ class MecanumDriveFieldCentric(
             crossY /= mag
         }
         val maxVel = (10.4 / 2.54) * Math.PI * 100 * (1.0 / 13.7) * (24.0 / 25.0)
-        val normalizedVelX = (curVel.x * cos(-trackedAngle) - curVel.y * sin(-trackedAngle)) / maxVel
-        val normalizedVelY = (curVel.x * sin(-trackedAngle) + curVel.y * cos(-trackedAngle)) / maxVel
+        val robotVel = Leviathan.instance.localizer.robotVelocity
+        val normalizedVelX = robotVel.vxMetersPerSecond / maxVel
+        val normalizedVelY = robotVel.vyMetersPerSecond / maxVel
         val wrong = normalizedVelX * crossX + normalizedVelY * crossY
         val compX = brakeScalar * crossX * -wrong
         val compY = brakeScalar * crossY * -wrong

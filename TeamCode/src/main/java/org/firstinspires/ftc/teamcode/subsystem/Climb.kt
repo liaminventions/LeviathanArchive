@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystem
 
+import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.Servo
@@ -18,6 +19,10 @@ class Climb(
 
     override fun periodic() {
         leftServo.power = state.power
-        rightServo.power = state.power
+        rightServo.power = -state.power
+    }
+
+    init {
+        setDefaultCommand(InstantCommand({ state = State.IDLE }, this).perpetually())
     }
 }

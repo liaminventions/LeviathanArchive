@@ -33,9 +33,9 @@ class GotoTest: TurtlesOpMode() {
     }
 
     override fun cycle() {
-        telemetry.addData("x", leviathan.localizer.getPose().x)
-        telemetry.addData("y", leviathan.localizer.getPose().y)
-        telemetry.addData("h", leviathan.localizer.getPose().heading)
+        telemetry.addData("x", leviathan.localizer.estimatedPosition.x)
+        telemetry.addData("y", leviathan.localizer.estimatedPosition.y)
+        telemetry.addData("h", leviathan.localizer.estimatedPosition.rotation.radians)
 
         telemetry.addData("tX", global.x)
         telemetry.addData("tY", global.y)

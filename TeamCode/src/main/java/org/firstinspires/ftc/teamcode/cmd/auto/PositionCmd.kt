@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.cmd.auto
 import com.acmerobotics.dashboard.config.Config
 import com.arcrobotics.ftclib.controller.PIDController
 import com.qualcomm.robotcore.hardware.PIDCoefficients
+import edu.wpi.first.math.geometry.Pose2d
+import edu.wpi.first.math.geometry.Rotation2d
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.math.Pose2D
@@ -35,6 +37,7 @@ object GotoProps {
 }
 
 fun goto(target: Pose2D, tangent: Boolean) = cmd {
+    val wpiTarget = Pose2d(target.x, target.y, Rotation2d(target.heading))
     val config = GotoProps
 
     val localizer = Leviathan.instance.localizer
@@ -67,15 +70,15 @@ fun goto(target: Pose2D, tangent: Boolean) = cmd {
 
         timer.update()
 
-        val pose = localizer.getPose()
-        val velocity = localizer.getVelocity()
-        val angle = localizer.getAngle()
+        val pose = localizer.estimatedPosition
+        val velocity = localizer.fieldVelocity
+        val angle = pose.rotation
 
-        val targetHeading = if (tangent) (atan2(velocity.y, velocity.x) - PI).normalizeAngle() else (target - pose).heading.normalizeAngle()
+        val targetHeading = if (tangent) (atan2(velocity.vyMetersPerSecond, velocity.vxMetersPerSecond) - PI - angle.radians).normalizeAngle() else (target - Pose2D(pose.x, pose.y, pose.rotation.radians)).heading.normalizeAngle()
 
         val xPower = xPID.calculate(pose.x, target.x)
         val yPower = yPID.calculate(pose.y, target.y)
-        var turnPower = hPID.calculate(angle, angle + targetHeading)
+        var turnPower = hPID.calculate(angle.radians, angle.radians + targetHeading)
 
         if (abs(turnPower) > 1.0) turnPower = sign(turnPower)
 
@@ -97,11 +100,11 @@ fun goto(target: Pose2D, tangent: Boolean) = cmd {
     }
 
     isFinished {
-        val pose = localizer.getPose()
-        val heading = localizer.getAngle()
+        val pose = localizer.estimatedPosition
+        val heading = pose.rotation
 
-        val linearTolerance = pose.distanceTo(target) < config.linearTolerance
-        val angularTolerance = inRange((target.heading - heading).normalizeAngle(), 0.0, config.angularTolerance)
+        val linearTolerance = (pose - wpiTarget).translation.norm < config.linearTolerance
+        val angularTolerance = inRange((target.heading - heading.radians).normalizeAngle(), 0.0, config.angularTolerance)
 
         if (config.shouldLog) {
             println("[P2P]: Linear Tolerance > $linearTolerance, Angular Tolerance > $angularTolerance")

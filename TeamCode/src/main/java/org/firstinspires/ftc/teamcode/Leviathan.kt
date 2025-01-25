@@ -19,6 +19,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.math.localization.OTOSLocalizer
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystem.Elbow
 import org.firstinspires.ftc.teamcode.subsystem.EndEffector
@@ -87,6 +88,8 @@ class Leviathan(
     lateinit var CONTROL_HUB: LynxModule
     private lateinit var allHubs: List<LynxModule>
 
+    lateinit var localizer: OTOSLocalizer
+
     //endregion
 
     override fun init() {
@@ -122,6 +125,8 @@ class Leviathan(
         otos.calibrateImu()
         otos.resetTracking()
         otos.position = SparkFunOTOS.Pose2D(0.0, 0.0, if (alliance == Alliance.RED) 0.0 else Math.PI)
+
+        localizer = OTOSLocalizer(otos)
 
         frontLeft = motor("frontLeft")
         frontRight = motor("frontRight")
@@ -191,6 +196,7 @@ class Leviathan(
     }
 
     override fun read() {
+        localizer.read()
     }
 
     override fun update() {
@@ -218,5 +224,4 @@ class Leviathan(
         lateinit var instance: Leviathan
             private set
     }
-
 }

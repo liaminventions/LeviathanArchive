@@ -5,6 +5,13 @@ import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.sign
 
+fun Double.normalizeAngle(): Double {
+    val PI2 = 2 * Math.PI
+    var angle = (this % PI2 + PI2) % PI2 // Normalize to [0, 2π)
+    if (angle > Math.PI) angle -= PI2   // Normalize to [-π, π)
+    return angle
+}
+
 fun angleWrap(radians: Double): Double {
     var radians = radians
     while (radians > Math.PI) {

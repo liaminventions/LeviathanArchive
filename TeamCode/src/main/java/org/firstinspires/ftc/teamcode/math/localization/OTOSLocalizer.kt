@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.math.localization
 
 import com.acmerobotics.dashboard.config.Config
+import com.acmerobotics.roadrunner.Vector2d
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.math.Pose2D
+import org.firstinspires.ftc.teamcode.math.Vector2D
 
 @Config
 object LocalizerConfig {
@@ -21,6 +23,7 @@ class OTOSLocalizer(val otos: SparkFunOTOS): Localizer, ISubsystem {
     private var currentAngle = lastSDKPose.h
 
     var currPose: Pose2D = Pose2D(0.0, 0.0 ,0.0)
+    var currVelocity = Vector2D(0.0, 0.0)
 
     companion object {
         val global = LocalizerConfig
@@ -29,6 +32,10 @@ class OTOSLocalizer(val otos: SparkFunOTOS): Localizer, ISubsystem {
 
     override fun getPose(): Pose2D {
         return currPose
+    }
+
+    fun getVelocity(): Vector2D {
+        return currVelocity
     }
 
     override fun getAngle(): Double {
@@ -53,6 +60,10 @@ class OTOSLocalizer(val otos: SparkFunOTOS): Localizer, ISubsystem {
             lastSDKPose.y,
             lastSDKPose.h
         )
+
+        val velocity = otos.velocity
+
+        currVelocity = Vector2D(velocity.x, velocity.y)
     }
 
     override fun update() {

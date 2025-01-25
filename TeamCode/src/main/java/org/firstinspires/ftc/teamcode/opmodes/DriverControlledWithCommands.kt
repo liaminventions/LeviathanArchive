@@ -58,6 +58,7 @@ open class DriverControlledWithCommands(
                     robot.telescope.high()
                     robot.endEffector.apply {
                         claw.close()
+                        pivot.mid()
                         wrist.horizontal()
                         linear.down()
                     }
@@ -72,6 +73,7 @@ open class DriverControlledWithCommands(
                     robot.endEffector.pivot.down()
                     robot.elbow.mid()
                 }),
+                // is this needed??
                 WaitUntilCommand { robot.telescope.isFinished },
                 InstantCommand({ robot.elbow.down() })
             )
@@ -90,11 +92,12 @@ open class DriverControlledWithCommands(
                 }
             }),
             SequentialCommandGroup(
-                InstantCommand({ robot.endEffector.pivot.down() }),
+                InstantCommand({ robot.endEffector.linear.down() }),
                 WaitCommand(500),
                 InstantCommand({ robot.endEffector.claw.close() }),
                 WaitCommand(500),
                 InstantCommand({
+                    robot.endEffector.pivot.up()
                     robot.endEffector.linear.up()
                     robot.telescope.compressed()
                 })

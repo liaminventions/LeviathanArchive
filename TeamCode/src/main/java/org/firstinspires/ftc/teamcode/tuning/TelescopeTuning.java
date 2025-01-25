@@ -7,7 +7,7 @@ public class TelescopeTuning {
     public static double TelescopeInPosition = 0.2;
     public static double TelescopeOutPosition = 22.3;
     public static double TelescopeLowPosition = 14.0;
-    public static double TelescopeHighPosition = 22.3;
+    public static double TelescopeHighPosition = TelescopeOutPosition;
     public static double TelescopeIntakePosition = 6.0;
     //Telescope PID
     public static double TelescopeKP = 0.5;

@@ -41,6 +41,10 @@ class EndEffector(
             this.state=state
         }
 
+        fun up() = set(PivotState.UP)
+        fun down() = set(PivotState.DOWN)
+        fun mid() = set(PivotState.MID)
+
         /**
          * manually adjust servo position
          *
@@ -88,6 +92,9 @@ class EndEffector(
             })
         }
 
+        fun up() = set(LinearState.UP)
+        fun down() = set(LinearState.DOWN)
+
         /**
          * toggle between up and down linear rail positions
          */
@@ -133,6 +140,9 @@ class EndEffector(
             })
             this.state=state
         }
+
+        fun vertical() = set(WristState.VERTICAL)
+        fun horizontal() = set(WristState.HORIZONTAL)
 
         /**
          * manually adjust servo position
@@ -189,6 +199,9 @@ class EndEffector(
             })
             this.state=state
         }
+
+        fun close() = set(ClawState.CLOSED)
+        fun open() = set(ClawState.OPEN)
 
         /**
          * toggle claw position

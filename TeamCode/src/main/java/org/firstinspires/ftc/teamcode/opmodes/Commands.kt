@@ -5,17 +5,12 @@ import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
-import com.arcrobotics.ftclib.kotlin.extensions.gamepad.cancelWhenActive
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.util.ElbowState
-import org.firstinspires.ftc.teamcode.util.EndEffectorState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.ClawState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.LinearState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.PivotState
-import org.firstinspires.ftc.teamcode.util.EndEffectorState.WristState
-import org.firstinspires.ftc.teamcode.util.TelescopeState
-import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning.*
 
 enum class Macro {
     Intake,
@@ -30,7 +25,9 @@ enum class HighLow {
     Low
 }
 
-class Macros(
+// this class needs some updating
+
+class Commands(
     private val robot: Leviathan,
     private val commandScheduler: CommandScheduler,
     private val driver: GamepadEx,
@@ -39,39 +36,6 @@ class Macros(
     var currentMacro: Macro? = null
     var intakeDone = false
 
-    fun invoke(macro: Macro) {
-        when (macro) {
-            Macro.Init -> {
-                commandScheduler.schedule(initCommand(robot))
-            }
-
-            Macro.Intake -> {
-                if (!intakeDone) {
-                    invoke(Macro.Init)
-                    commandScheduler.schedule(
-                        intakeCommand(robot),
-                        telescopeAdjustCommand(driver, robot, opMode.telescopeChangeAmount),
-                    )
-//                    enableWristControl()
-                    intakeDone = true
-                } else {
-                    commandScheduler.cancelAll() // Cancel all commands related to intake
-//                    disableWristControl()
-                    commandScheduler.schedule(
-                        grabCommand(robot)
-                    )
-                    intakeDone = false
-                    invoke(Macro.Travel)
-                }
-            }
-
-            Macro.Travel -> {
-                commandScheduler.schedule(travelCommand(robot))
-            }
-            else -> {}
-        }
-        currentMacro = macro
-    }
     fun invoke(macro: Macro, highLow: HighLow) {
         when (macro) {
             Macro.Basket -> {

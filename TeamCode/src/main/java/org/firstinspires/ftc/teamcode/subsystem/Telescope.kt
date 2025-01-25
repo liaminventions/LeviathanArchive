@@ -60,6 +60,12 @@ class Telescope(
         this.state = state
     }
 
+    fun compressed() = set(TelescopeState.IN)
+    fun out() = set(TelescopeState.OUT)
+    fun low() = set(TelescopeState.LOW)
+    fun high() = set(TelescopeState.HIGH)
+    fun intake() = set(TelescopeState.INTAKE)
+
     /**
      * adjust the telescope position
      *

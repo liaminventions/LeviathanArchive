@@ -5,7 +5,6 @@ import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
@@ -19,7 +18,7 @@ open class DriverControlled(
     private val alliance: Alliance
 ): TurtlesOpMode() {
     lateinit var robot: Leviathan
-    lateinit var macros: Macros
+    lateinit var commands: Commands
 
     override fun initialize() {
         // Initialize the robot first
@@ -47,8 +46,8 @@ open class DriverControlled(
         )
 
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
-        macros = Macros(robot, commandScheduler, driver, this)
-        macros.invoke(Macro.Init) // Ensure this doesn't run on INIT
+        commands = Commands(robot, commandScheduler, driver, this)
+        commandScheduler.schedule(commands.initCommand(robot))
 
         /*driver.getGamepadButton(CROSS).whenPressed(
             InstantCommand({
@@ -56,15 +55,15 @@ open class DriverControlled(
             })
         )*/
 
-        robot.telescope.defaultCommand = macros.telescopeAdjustCommand(driver, robot, telescopeChangeAmount)
+        robot.telescope.defaultCommand = commands.telescopeAdjustCommand(driver, robot, telescopeChangeAmount)
 
         driver.getGamepadButton(CROSS).toggleWhenActive(
-            macros.initCommand(robot).andThen(
+            commands.initCommand(robot).andThen(
 //                intakeCommand(robot)).andThen(
 //                telescopeAdjustCommand(driver, robot, telescopeChangeAmount)),
-                macros.intakeCommand(robot)),
-            macros.grabCommand(robot).alongWith(
-                macros.travelCommand(robot)))
+                commands.intakeCommand(robot)),
+            commands.grabCommand(robot).alongWith(
+                commands.travelCommand(robot)))
 
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand(robot.endEffector.claw::toggle, robot.endEffector))
@@ -115,8 +114,8 @@ open class DriverControlled(
     }
 }
 
-@TeleOp(name = "OppMode Red")
-class OppModeRed : DriverControlled(Alliance.RED)
+@TeleOp(name = "OpMode Red")
+class OpModeRed : DriverControlled(Alliance.RED)
 
 @TeleOp(name = "OppMode Blue")
-class OppModeBlue : DriverControlled(Alliance.BLUE)
+class OpModeBlue : DriverControlled(Alliance.BLUE)

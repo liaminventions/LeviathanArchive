@@ -1,0 +1,42 @@
+package org.firstinspires.ftc.teamcode.opmodes
+
+import com.acmerobotics.dashboard.config.Config
+import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.cmd.auto.goto
+import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.math.Pose2D
+import org.firstinspires.ftc.teamcode.util.Alliance
+import org.firstinspires.ftc.teamcode.util.OpModeType
+
+@Config
+object GotoTestProps {
+    @JvmField var x: Double = 0.0
+    @JvmField var y: Double = 0.0
+    @JvmField var h: Double = 0.0
+}
+
+class GotoTest: TurtlesOpMode() {
+    lateinit var leviathan: Leviathan
+
+    companion object {
+        val global = GotoTestProps
+    }
+
+    override fun initialize() {
+        leviathan = Leviathan(hardwareMap, telemetry, Alliance.RED, OpModeType.AUTO)
+
+        leviathan.init()
+
+        driver.getGamepadButton(SQUARE).whenPressed(goto(Pose2D(global.x, global.y, Math.toRadians(global.h)), false))
+    }
+
+    override fun cycle() {
+        telemetry.addData("x", leviathan.localizer.getPose().x)
+        telemetry.addData("y", leviathan.localizer.getPose().y)
+        telemetry.addData("h", leviathan.localizer.getPose().heading)
+
+        telemetry.addData("tX", global.x)
+        telemetry.addData("tY", global.y)
+        telemetry.addData("tH", global.h)
+    }
+}

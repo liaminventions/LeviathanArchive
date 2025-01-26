@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystem
 
+import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.IMU
@@ -31,7 +32,7 @@ class MecanumDriveFieldCentric(
     val alliance: Alliance?,
     val otos: SparkFunOTOS,
     val telemetry: Telemetry,
-) {
+): SubsystemBase() {
 
     // 180 to hack around front of bot facing us at init
     private var trackedAngle = if (alliance == Alliance.RED) 0.0 else Math.PI
@@ -43,7 +44,7 @@ class MecanumDriveFieldCentric(
 
     fun setOrientation(rotation: Double) { trackedAngle = rotation }
 
-    fun drive(movement: Vector2D, turnSpeed: Double, brakeScalar: Double) {
+    fun drive(movement: Vector2D, turnSpeed: Double, brakeScalar: Double, rotationControl: Boolean = false) {
         val curVel = otos.velocity
         val curPos = otos.position
         Leviathan.instance.localizer.update(curPos)
@@ -123,7 +124,7 @@ class MecanumDriveFieldCentric(
         telemetry.addData("turnSp", turnSpeed)
         while (turnErr > Math.PI) { turnErr -= 2.0 * Math.PI }
         while (turnErr < -Math.PI) { turnErr += 2.0 * Math.PI }
-        if (maintainAngle) {
+        if (maintainAngle && rotationControl) {
             turnPow = -ElbowTuning.DrivetrainRotMaint * (maintainedAngle - curPos.h)
         }
         telemetry.addData("turnErr", turnErr)

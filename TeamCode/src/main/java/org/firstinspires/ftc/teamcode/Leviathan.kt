@@ -179,10 +179,10 @@ class Leviathan(
         imu.resetYaw()
 
 
-        frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
-        frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
-        backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
-        backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
+        frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
         frontLeft.direction = DcMotorSimple.Direction.REVERSE
         backRight.direction = DcMotorSimple.Direction.REVERSE

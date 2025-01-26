@@ -1,15 +1,20 @@
 package org.firstinspires.ftc.teamcode.math
 
+import org.opencv.core.Mat
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.sign
 
 fun Double.normalizeAngle(): Double {
-    val PI2 = 2 * Math.PI
+    var res = this
+    while (res > Math.PI) res -= Math.PI * 2
+    while (res < -Math.PI) res += 2 * Math.PI
+    return res
+    /*val PI2 = 2 * Math.PI
     var angle = (this % PI2 + PI2) % PI2 // Normalize to [0, 2π)
     if (angle > Math.PI) angle -= PI2   // Normalize to [-π, π)
-    return angle
+    return angle*/
 }
 
 fun angleWrap(radians: Double): Double {

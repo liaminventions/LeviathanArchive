@@ -12,10 +12,16 @@
 // Custom definitions may go here
 
 // Include common definitions from above.
+
+plugins {
+    id "edu.wpi.first.GradleRIO" version "2024.3.2"
+}
+
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 
 apply plugin: 'org.jetbrains.kotlin.android'
+
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
@@ -68,8 +74,12 @@ dependencies {
     implementation "com.acmerobotics.roadrunner:actions:1.0.1"
     implementation "edu.wpi.first.wpimath:wpimath-java:2025.2.1"
     implementation "edu.wpi.first.wpiutil:wpiutil-java:2025.2.1"
+    runtimeOnly "edu.wpi.first.wpiutil:wpiutil-jni:2025.2.1"
+    runtimeOnly "edu.wpi.first.wpimath:wpimath-jni:2025.2.1"
     implementation "edu.wpi.first.wpiunits:wpiunits-java:2025.2.1"
     implementation "com.pedropathing:beta:1.0.7-beta4"
+    implementation "us.hebi.quickbuf:quickbuf-runtime:1.4"
+    implementation "org.ejml:ejml-simple:0.43.1"
 //    implementation("dev.frozenmilk.dairy:Core:1.0.0")
 //    implementation("dev.frozenmilk.mercurial:Mercurial:1.0.0")
 }

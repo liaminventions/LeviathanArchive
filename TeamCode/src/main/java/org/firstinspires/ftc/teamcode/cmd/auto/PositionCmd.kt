@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.teamcode.math.inRange
 import org.firstinspires.ftc.teamcode.math.normalizeAngle
+import org.firstinspires.ftc.teamcode.opmodes.GotoTestProps
 import org.firstinspires.ftc.teamcode.util.Timer
 import kotlin.math.PI
 import kotlin.math.abs
@@ -19,12 +20,12 @@ import kotlin.math.sign
 
 @Config
 object GotoProps {
-    @JvmField var xPIDCoeffs = PIDCoefficients()
-    @JvmField var yPIDCoeffs = PIDCoefficients()
-    @JvmField var hPIDCoeffs = PIDCoefficients()
+    @JvmField var xPIDCoeffs = PIDCoefficients(-0.1, -0.1, -0.01)
+    @JvmField var yPIDCoeffs = PIDCoefficients(0.1, 0.1, 0.01)
+    @JvmField var hPIDCoeffs = PIDCoefficients(-1.5, 0.0, 0.0)
 
     @JvmField var linearTolerance = 0.5 // inches
-    @JvmField var angularTolerance = Math.toRadians(0.5); // degrees
+    @JvmField var angularTolerance = Math.toRadians(1.5); // degrees
 
     @JvmField var maxSeconds = 10
 
@@ -75,10 +76,15 @@ fun goto(target: Pose2D, tangent: Boolean) = cmd {
         val angle = pose.rotation
 
         val targetHeading = if (tangent) (atan2(velocity.vyMetersPerSecond, velocity.vxMetersPerSecond) - PI - angle.radians).normalizeAngle() else (target - Pose2D(pose.x, pose.y, pose.rotation.radians)).heading.normalizeAngle()
+        println("ialjflkwajf: " + (target - Pose2D(pose.x, pose.y, pose.rotation.radians)))
+        println("targetHeading: " + targetHeading)
+        println("current angle: " + angle.radians)
 
         val xPower = xPID.calculate(pose.x, target.x)
         val yPower = yPID.calculate(pose.y, target.y)
         var turnPower = hPID.calculate(angle.radians, angle.radians + targetHeading)
+
+        println(Math.toDegrees(angle.radians + targetHeading))
 
         if (abs(turnPower) > 1.0) turnPower = sign(turnPower)
 
@@ -112,4 +118,7 @@ fun goto(target: Pose2D, tangent: Boolean) = cmd {
 
         linearTolerance && angularTolerance
     }
+
+
+    requires(Leviathan.instance.drive)
 }

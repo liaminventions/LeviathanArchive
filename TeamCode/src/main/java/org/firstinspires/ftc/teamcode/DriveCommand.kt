@@ -20,6 +20,6 @@ class DriveCommand(val gamepad: GamepadEx, val drivetrain: MecanumDriveFieldCent
 
         val turning = gamepad.rightX
 
-        drivetrain.drive(movement, turning, 1.0) // gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) * 2.5)
+        drivetrain.drive(movement, turning, 1.0, true) // gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) * 2.5)
     }
 }

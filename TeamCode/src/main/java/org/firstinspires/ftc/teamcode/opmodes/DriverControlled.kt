@@ -3,17 +3,20 @@ package org.firstinspires.ftc.teamcode.opmodes
 
 import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
+import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.cmd.smec.setArmPreset
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoDownPosition
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.ElbowState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState
+import org.firstinspires.ftc.teamcode.util.TelescopeState
 
 open class DriverControlled(
     private val alliance: Alliance
@@ -63,8 +66,11 @@ open class DriverControlled(
 //                intakeCommand(robot)).andThen(
 //                telescopeAdjustCommand(driver, robot, telescopeChangeAmount)),
                 macros.intakeCommand(robot)),
-            macros.grabCommand(robot).alongWith(
-                macros.travelCommand(robot)))
+            macros.grabCommand(robot).andThen(
+                macros.travelCommand(robot),
+                WaitCommand(2 * 1000),
+                setArmPreset(robot.telescope, TelescopeState.IN)
+                ))
 
         driver.getGamepadButton(CIRCLE).whenPressed(
             InstantCommand(robot.endEffector.claw::toggle, robot.endEffector))
@@ -112,6 +118,10 @@ open class DriverControlled(
     }
 
     override fun cycle() {
+    }
+
+    override fun runDuringInit() {
+
     }
 }
 

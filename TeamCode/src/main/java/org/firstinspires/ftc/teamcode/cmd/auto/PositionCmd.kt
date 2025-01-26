@@ -24,7 +24,7 @@ object GotoProps {
     @JvmField var yPIDCoeffs = PIDCoefficients(0.1, 0.1, 0.01)
     @JvmField var hPIDCoeffs = PIDCoefficients(-1.5, 0.0, 0.0)
 
-    @JvmField var linearTolerance = 0.5 // inches
+    @JvmField var linearTolerance = 1.0 // inches
     @JvmField var angularTolerance = Math.toRadians(1.5); // degrees
 
     @JvmField var maxSeconds = 10

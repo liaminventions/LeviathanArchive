@@ -46,4 +46,8 @@ class GotoTest: TurtlesOpMode() {
         telemetry.addData("tY", global.y)
         telemetry.addData("tH", global.h)
     }
+
+    override fun runDuringInit() {
+        TODO("Not yet implemented")
+    }
 }

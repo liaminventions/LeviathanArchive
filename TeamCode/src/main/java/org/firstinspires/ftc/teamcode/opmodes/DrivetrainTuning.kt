@@ -36,4 +36,8 @@ class DrivetrainTuning: TurtlesOpMode() {
         println("4:" + robot.drive.frontRight.getCurrent(CurrentUnit.AMPS))
         lastCurrentAverage = currentAverage
     }
+
+    override fun runDuringInit() {
+        TODO("Not yet implemented")
+    }
 }

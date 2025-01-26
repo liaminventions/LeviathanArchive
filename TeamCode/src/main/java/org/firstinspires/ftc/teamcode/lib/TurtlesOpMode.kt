@@ -56,11 +56,14 @@ abstract class TurtlesOpMode: OpMode() {
         telemetry.update()
     }
 
+    abstract fun runDuringInit()
+
     override fun init_loop() {
         Leviathan.instance.clearBulkCache()
         Leviathan.instance.read()
         Leviathan.instance.initLoop()
         Leviathan.instance.update()
+        runDuringInit()
         Leviathan.instance.write()
         val loop = System.nanoTime()
         telemetry.addData("hz (updates per/sec)", 1000000000 / (loop - loopTime))

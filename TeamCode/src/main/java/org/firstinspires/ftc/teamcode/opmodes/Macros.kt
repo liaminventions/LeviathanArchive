@@ -136,6 +136,7 @@ class Macros(
 
     fun travelCommand(robot: Leviathan) = InstantCommand({
         robot.elbow.set(ElbowState.READY)
+//        robot.telescope.set(TelescopeState.IN)
     }, robot.elbow)
 
     fun intakeCommand(robot: Leviathan) = InstantCommand({
@@ -145,7 +146,7 @@ class Macros(
     //    robot.telescope.set(TelescopeState.INTAKE)
     //    robot.telescope.wait()
         //robot.telescope.wait(target = TelescopeIntakePosition)
-//        robot.endEffector.pivot.set(PivotState.DOWN)
+        robot.endEffector.pivot.set(PivotState.DOWN)
     },robot.endEffector,robot.elbow //,robot.telescope)
     )
 

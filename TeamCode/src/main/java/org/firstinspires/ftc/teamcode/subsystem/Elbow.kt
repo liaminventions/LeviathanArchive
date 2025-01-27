@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.util.ElapsedTime
 import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
 import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.*
@@ -63,6 +64,11 @@ class Elbow(
         })
         this.state = state
     }
+
+    fun up() = cmd { set(ElbowState.UP) }
+    fun down() = cmd { set(ElbowState.DOWN) }
+    fun init() = cmd { set(ElbowState.INIT) }
+    fun ready() = cmd { set(ElbowState.READY) }
 
     /**
      * toggle between up and down positions

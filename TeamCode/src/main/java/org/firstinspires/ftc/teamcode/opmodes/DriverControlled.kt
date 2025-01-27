@@ -6,11 +6,11 @@ import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.smec.setArmPreset
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.subsystem.Climb
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoDownPosition
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.Alliance
@@ -22,7 +22,7 @@ open class DriverControlled(
     private val alliance: Alliance
 ): TurtlesOpMode() {
     lateinit var robot: Leviathan
-    lateinit var macros: Macros
+    lateinit var commands: Commands
 
     override fun initialize() {
         // Initialize the robot first
@@ -34,7 +34,7 @@ open class DriverControlled(
             InstantCommand({
                 robot.elbow.set(ElbowState.UP)
                 robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.OUT)
             }, robot.elbow)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
@@ -42,7 +42,7 @@ open class DriverControlled(
                 if ( robot.telescope.targetPos<=TelescopeTuning.TelescopeLowPosition ) {
                     robot.elbow.set(ElbowState.DOWN)
                     robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
-                    robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+                    robot.endEffector.pivot.set(EndEffectorState.PivotState.IN)
                 } else {
                     telemetry.addLine("Not moving elbow down because telescope is too high")
                 }
@@ -50,8 +50,8 @@ open class DriverControlled(
         )
 
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
-        macros = Macros(robot, commandScheduler, driver, this)
-        macros.invoke(Macro.Init) // Ensure this doesn't run on INIT
+        commands = Commands(robot, commandScheduler, driver, this)
+        commandScheduler.schedule(commands.initCommand()) // todo: ensure this doesn't run on init
 
         /*driver.getGamepadButton(CROSS).whenPressed(
             InstantCommand({
@@ -59,15 +59,15 @@ open class DriverControlled(
             })
         )*/
 
-        robot.telescope.defaultCommand = macros.telescopeAdjustCommand(driver, robot, telescopeChangeAmount)
+        robot.telescope.defaultCommand = commands.telescopeAdjustCommand(telescopeChangeAmount)
 
         driver.getGamepadButton(CROSS).toggleWhenActive(
-            macros.initCommand(robot).andThen(
-//                intakeCommand(robot)).andThen(
+            commands.initCommand().andThen(
+//                intakeCommand()).andThen(
 //                telescopeAdjustCommand(driver, robot, telescopeChangeAmount)),
-                macros.intakeCommand(robot)),
-            macros.grabCommand(robot).andThen(
-                macros.travelCommand(robot),
+                commands.intakeCommand()),
+            commands.grabCommand().andThen(
+                commands.travelCommand(),
                 WaitCommand(2 * 1000),
                 setArmPreset(robot.telescope, TelescopeState.IN)
                 ))
@@ -78,10 +78,10 @@ open class DriverControlled(
         driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
             if (robot.endEffector.pivotServo.position == DefaultPivotServoDownPosition) {
                 robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.IN)
             } else {
                 robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.OUT)
             }
         }, robot.endEffector))
 
@@ -106,15 +106,17 @@ open class DriverControlled(
         // Pivot controls
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
             InstantCommand({
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.OUT)
             }, robot.endEffector)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
             InstantCommand({
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.IN)
             }, robot.endEffector)
         )
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(InstantCommand({ robot.drive.setOrientation(180.0) }))
+        // driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(InstantCommand({ robot.drive.setOrientation(180.0) }))
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.LIFTING }, robot.climb).perpetually())
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.RETRACTING }, robot.climb).perpetually())
     }
 
     override fun cycle() {

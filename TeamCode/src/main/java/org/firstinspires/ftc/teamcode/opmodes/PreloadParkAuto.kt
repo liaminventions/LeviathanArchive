@@ -45,3 +45,7 @@ open class PreloadParkAuto(val alliance: Alliance): TurtlesOpMode() {
 
 @Autonomous(name = "RED 1+0 PARK")
 class RedAuto(): PreloadParkAuto(Alliance.RED)
+
+
+@Autonomous(name = "BLUE 1+0 PARK")
+class BlueAuto(): PreloadParkAuto(Alliance.RED)

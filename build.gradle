@@ -31,3 +31,18 @@ allprojects {
 repositories {
     mavenCentral()
 }
+
+
+/*model {
+    components {
+        leviathan(NativeExecutableSpec) {
+            targetBuildTypes 'debug'
+            binaries.all {
+                lib project: ':wpiutil', library: 'wpiutil', linkage: 'shared'
+                lib project: ':wpimath', library: 'wpimath', linkage: 'shared'
+                lib project: ':wpiutil', library: 'wpiutilJNIShared', linkage: 'shared'
+                lib project: ':wpimath', library: 'wpimathJNIShared', linkage: 'shared'
+            }
+        }
+    }
+}*/

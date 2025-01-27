@@ -5,6 +5,7 @@ import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
+import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
@@ -12,6 +13,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.IMU
 import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.hardware.configuration.LynxConstants
+import edu.wpi.first.math.geometry.Pose2d
+import edu.wpi.first.math.geometry.Rotation2d
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
@@ -19,6 +22,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.math.localization.OTOSLocalizer
+import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
+import org.firstinspires.ftc.teamcode.subsystem.Climb
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystem.Elbow
 import org.firstinspires.ftc.teamcode.subsystem.EndEffector
@@ -77,8 +83,10 @@ class Leviathan(
 
     //region Climb
 
-    //lateinit var ptoLeft: Servo
-    //lateinit var ptoRight: Servo
+    lateinit var ptoLeft: CRServo
+    lateinit var ptoRight: CRServo
+
+    lateinit var climb: Climb
 
     //endregion
 
@@ -86,6 +94,8 @@ class Leviathan(
 
     lateinit var CONTROL_HUB: LynxModule
     private lateinit var allHubs: List<LynxModule>
+
+    lateinit var localizer: OTOSPoseEstimator
 
     //endregion
 
@@ -121,7 +131,10 @@ class Leviathan(
         otos.angularScalar = 1.0
         otos.calibrateImu()
         otos.resetTracking()
-        otos.position = SparkFunOTOS.Pose2D(0.0, 0.0, if (alliance == Alliance.RED) 0.0 else Math.PI)
+        val initOTOSPose = SparkFunOTOS.Pose2D(0.0, 0.0, if (alliance == Alliance.RED) 0.0 else Math.PI)
+        otos.position = initOTOSPose
+
+        localizer = OTOSPoseEstimator(initOTOSPose, Pose2d(0.0, 0.0, Rotation2d(if (alliance == Alliance.RED) 0.0 else Math.PI)))
 
         frontLeft = motor("frontLeft")
         frontRight = motor("frontRight")
@@ -151,6 +164,11 @@ class Leviathan(
         pivotServo = servo("pivot")
         linearServo = servo("linear")
 
+        ptoLeft = crservo("leftClimb")
+        ptoRight = crservo("rightClimb")
+
+        climb = Climb(ptoLeft, ptoRight)
+
         imu = hardwareMap.get(IMU::class.java, "imu")
 
         val logo = RevHubOrientationOnRobot.LogoFacingDirection.LEFT
@@ -161,10 +179,10 @@ class Leviathan(
         imu.resetYaw()
 
 
-        frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
-        frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
-        backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
-        backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
+        frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
         frontLeft.direction = DcMotorSimple.Direction.REVERSE
         backRight.direction = DcMotorSimple.Direction.REVERSE
@@ -191,6 +209,7 @@ class Leviathan(
     }
 
     override fun read() {
+        //localizer.read()
     }
 
     override fun update() {
@@ -213,10 +232,10 @@ class Leviathan(
 
     fun motor(name: String): DcMotorEx = hardwareMap.get(DcMotorEx::class.java, name)
     fun servo(name: String): Servo = hardwareMap.get(Servo::class.java, name)
+    fun crservo(name: String): CRServo = hardwareMap.get(CRServo::class.java, name)
 
     companion object {
         lateinit var instance: Leviathan
             private set
     }
-
 }

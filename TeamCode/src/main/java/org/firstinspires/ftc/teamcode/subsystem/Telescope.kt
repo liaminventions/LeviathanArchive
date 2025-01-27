@@ -73,9 +73,9 @@ class Telescope(
      */
     fun adjust(change: Double) {
         val pos = pid.targetPos+change
-        if (pos in TelescopeInPosition..TelescopeOutPosition) {
+        if (pos in TelescopeInPosition..TelescopeOutPosition && state != TelescopeState.INTAKE) {
             set(pos)
-        } else {
+        } else if (state == TelescopeState.INTAKE && pos in TelescopeInPosition..TelescopeOutIntakePosition){
             telemetry.addLine("Cannot extend any further")
         }
     }

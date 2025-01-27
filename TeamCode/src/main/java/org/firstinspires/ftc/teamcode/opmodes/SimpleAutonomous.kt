@@ -17,6 +17,10 @@ open class SimpleAutonomous(val movement: Vector2D): TurtlesOpMode() {
     override fun cycle() {
         robot.drive.drive(movement, 0.0, 0.0)
     }
+
+    override fun runDuringInit() {
+        TODO("Not yet implemented")
+    }
 }
 
 @Autonomous(name = "Drive To Left", group = "Scrimmage")

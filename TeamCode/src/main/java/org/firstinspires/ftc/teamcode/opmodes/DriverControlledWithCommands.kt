@@ -155,6 +155,9 @@ open class DriverControlledWithCommands(
 
     override fun cycle() {
     }
+
+    override fun runDuringInit() {
+    }
 }
 
 @TeleOp(name = "OpMode Red Commands")

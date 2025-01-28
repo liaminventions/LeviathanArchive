@@ -29,6 +29,7 @@ class MecanumDriveFieldCentric(
     val otos: SparkFunOTOS,
     val telemetry: Telemetry,
 ): SubsystemBase() {
+    val config = DrivetrainTuning
 
     // 180 to hack around front of bot facing us at init
     private var trackedAngle = if (alliance == Alliance.RED) 0.0 else Math.PI
@@ -53,7 +54,7 @@ class MecanumDriveFieldCentric(
         telemetry.addData("forwards vel", curVel.x * cos(-trackedAngle) - curVel.y * sin(-trackedAngle))
         telemetry.addData("side vel", curVel.x * sin(-trackedAngle) + curVel.y * cos(-trackedAngle))
         telemetry.addData("rot", curPos.h)
-        maintainAngle = (abs(curVel.h) < DrivetrainTuning.DrivetrainRotVelThresh) && (abs(turnSpeed) < 0.02)
+        maintainAngle = (abs(curVel.h) < config.rotVelThresh) && (abs(turnSpeed) < 0.02)
         if (maintainAngle && !lastMaintainAngle) {
             maintainedAngle = curPos.h
         }
@@ -120,7 +121,7 @@ class MecanumDriveFieldCentric(
         while (turnErr > Math.PI) { turnErr -= 2.0 * Math.PI }
         while (turnErr < -Math.PI) { turnErr += 2.0 * Math.PI }
         if (maintainAngle && rotationControl) {
-            turnPow = -DrivetrainTuning.DrivetrainRotMaint * (maintainedAngle - curPos.h)
+            turnPow = -config.rotMaint * (maintainedAngle - curPos.h)
         }
         telemetry.addData("turnErr", turnErr)
         telemetry.addData("turnPow", turnPow)

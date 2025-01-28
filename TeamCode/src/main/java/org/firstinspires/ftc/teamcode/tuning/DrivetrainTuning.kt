@@ -4,6 +4,6 @@ import com.acmerobotics.dashboard.config.Config
 
 @Config
 object DrivetrainTuning {
-    @JvmField var DrivetrainRotMaint: Double = 1.0
-    @JvmField var DrivetrainRotVelThresh: Double = 2.0
+    @JvmField var rotMaint: Double = 1.0
+    @JvmField var rotVelThresh: Double = 2.0
 }

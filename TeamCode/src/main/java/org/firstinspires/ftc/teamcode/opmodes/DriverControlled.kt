@@ -34,7 +34,7 @@ open class DriverControlled(
             InstantCommand({
                 robot.elbow.set(ElbowState.UP)
                 robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.OUT)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
             }, robot.elbow)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
@@ -42,7 +42,7 @@ open class DriverControlled(
                 if ( robot.telescope.targetPos<=TelescopeTuning.TelescopeLowPosition ) {
                     robot.elbow.set(ElbowState.DOWN)
                     robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
-                    robot.endEffector.pivot.set(EndEffectorState.PivotState.IN)
+                    robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
                 } else {
                     telemetry.addLine("Not moving elbow down because telescope is too high")
                 }
@@ -78,10 +78,10 @@ open class DriverControlled(
         driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
             if (robot.endEffector.pivotServo.position == DefaultPivotServoDownPosition) {
                 robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.IN)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
             } else {
                 robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.OUT)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
             }
         }, robot.endEffector))
 
@@ -106,12 +106,12 @@ open class DriverControlled(
         // Pivot controls
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
             InstantCommand({
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.OUT)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
             }, robot.endEffector)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
             InstantCommand({
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.IN)
+                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
             }, robot.endEffector)
         )
         // driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(InstantCommand({ robot.drive.setOrientation(180.0) }))

@@ -46,9 +46,9 @@ open class DriverControlledWithCommands(
             }, robot.elbow, robot.endEffector)
         )
 
-        commandScheduler.schedule(commands.initCommand(robot))
+        commandScheduler.schedule(commands.initCommand())
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
-        robot.telescope.defaultCommand = commands.telescopeAdjustCommand(driver, robot, telescopeChangeAmount)
+        robot.telescope.defaultCommand = commands.telescopeAdjustCommand(telescopeChangeAmount)
 
         // high basket toggle
         driver.getGamepadButton(GamepadKeys.Button.A).toggleWhenActive(

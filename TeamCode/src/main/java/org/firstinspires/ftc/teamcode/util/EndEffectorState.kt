@@ -12,6 +12,6 @@ class EndEffectorState {
         HORIZONTAL, VERTICAL
     }
     enum class PivotState {
-        OUT, MID, IN
+        UP, MID, DOWN
     }
 }

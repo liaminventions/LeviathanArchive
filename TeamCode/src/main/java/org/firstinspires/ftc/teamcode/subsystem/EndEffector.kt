@@ -7,7 +7,6 @@ import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
 import org.firstinspires.ftc.teamcode.util.ServoUtils.Companion.hasServoFinished
-import org.openftc.easyopencv.OpenCvCamera.ViewportRenderer
 
 class EndEffector(
     val pivotServo: Servo,
@@ -36,15 +35,15 @@ class EndEffector(
          */
         fun set(state: PivotState) {
             set(when (state) {
-                PivotState.IN -> DefaultPivotServoUpPosition
-                PivotState.OUT -> DefaultPivotServoDownPosition
+                PivotState.UP -> DefaultPivotServoUpPosition
+                PivotState.DOWN -> DefaultPivotServoDownPosition
                 PivotState.MID -> DefaultPivotServoMidPosition
             })
             this.state=state
         }
 
-        fun compressed() = cmd { set(PivotState.IN) }
-        fun out() = cmd { set(PivotState.OUT) }
+        fun up() = cmd { set(PivotState.UP) }
+        fun down() = cmd { set(PivotState.DOWN) }
         fun mid() = cmd { set(PivotState.MID) }
 
         /**
@@ -237,7 +236,7 @@ class EndEffector(
      * is run on init
      */
     fun ready() {
-        pivot.set(PivotState.OUT)
+        pivot.set(PivotState.DOWN)
         linear.set(LinearState.UP)
         wrist.set(WristState.HORIZONTAL)
         claw.set(ClawState.OPEN)

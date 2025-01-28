@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.subsystem
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
-import com.qualcomm.robotcore.util.ElapsedTime
 import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
@@ -25,9 +24,9 @@ class Elbow(
     /**
      * current state
      */
-    var state: ElbowState = ElbowState.INIT
+    var state: ElbowState = ElbowState.MID
 
-    val pid = PID(elbowEncoder, ElbowInitPosition, 8192.0) { x -> x * 360.0 }
+    val pid = PID(elbowEncoder, ElbowMidPosition, 8192.0) { x -> x * 360.0 }
     val constraints = TrapezoidProfile.Constraints(ElbowMaxV, ElbowMaxA)
     var previousReference = TrapezoidProfile.State(0.0, 0.0)
     var profile = TrapezoidProfile(constraints)
@@ -37,7 +36,7 @@ class Elbow(
      * target position [deg]
      */
     // val targetPos = pid.targetPos
-    var targetPos = ElbowInitPosition
+    var targetPos = ElbowMidPosition
 
     /**
      * boolean that is true if the pid has reached the target
@@ -59,7 +58,7 @@ class Elbow(
         set(when (state) {
             ElbowState.UP -> ElbowUpPosition
             ElbowState.DOWN -> ElbowDownPosition
-            ElbowState.INIT -> ElbowInitPosition
+            ElbowState.MID -> ElbowMidPosition
             ElbowState.READY -> ElbowReadyPosition
         })
         this.state = state
@@ -67,7 +66,7 @@ class Elbow(
 
     fun up() = cmd { set(ElbowState.UP) }
     fun down() = cmd { set(ElbowState.DOWN) }
-    fun init() = cmd { set(ElbowState.INIT) }
+    fun mid() = cmd { set(ElbowState.MID) }
     fun ready() = cmd { set(ElbowState.READY) }
 
     /**

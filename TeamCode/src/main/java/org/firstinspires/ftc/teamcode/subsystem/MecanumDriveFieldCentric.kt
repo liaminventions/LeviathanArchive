@@ -62,8 +62,7 @@ class MecanumDriveFieldCentric(
             maintainedAngle = curPos.h
         }
         lastMaintainAngle = maintainAngle
-        val robotOrientation: YawPitchRollAngles
-        robotOrientation = imu.getRobotYawPitchRollAngles()
+        val robotOrientation: YawPitchRollAngles = imu.robotYawPitchRollAngles
 
         /*val imuAngle = robotOrientation.getYaw(AngleUnit.RADIANS)
         trackedAngle += imuAngle - lastIMUAngle

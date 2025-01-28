@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystem
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
 import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.util.TelescopeState
@@ -60,11 +61,11 @@ class Telescope(
         this.state = state
     }
 
-    fun compressed() = set(TelescopeState.IN)
-    fun out() = set(TelescopeState.OUT)
-    fun low() = set(TelescopeState.LOW)
-    fun high() = set(TelescopeState.HIGH)
-    fun intake() = set(TelescopeState.INTAKE)
+    fun compressed() = cmd { set(TelescopeState.IN) }
+    fun out() = cmd { set(TelescopeState.OUT) }
+    fun low() = cmd { set(TelescopeState.LOW) }
+    fun high() = cmd { set(TelescopeState.HIGH) }
+    fun intake() = cmd { set(TelescopeState.INTAKE) }
 
     /**
      * adjust the telescope position

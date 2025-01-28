@@ -101,23 +101,23 @@ class Commands(
     }, robot.elbow)
 
     fun intakeCommand() = InstantCommand({
-        robot.endEffector.pivot.set(PivotState.IN)
+        robot.endEffector.pivot.set(PivotState.UP)
         robot.endEffector.linear.set(LinearState.UP)
         robot.elbow.set(ElbowState.DOWN)
     //    robot.telescope.set(TelescopeState.INTAKE)
     //    robot.telescope.wait()
         //robot.telescope.wait(target = TelescopeIntakePosition)
-        robot.endEffector.pivot.set(PivotState.OUT)
+        robot.endEffector.pivot.set(PivotState.DOWN)
     },robot.endEffector,robot.elbow //,robot.telescope)
     )
 
     fun grabCommand() = InstantCommand({
         robot.endEffector.apply {
-            pivot.set(PivotState.OUT)
+            pivot.set(PivotState.DOWN)
             //pivot.wait()
             claw.set(ClawState.CLOSED)
             //claw.wait()
-            pivot.set(PivotState.IN)
+            pivot.set(PivotState.UP)
         }
     //    robot.telescope.set(TelescopeState.IN)
     //    robot.telescope.wait(target = TelescopeIntakePosition)
@@ -132,7 +132,7 @@ class Commands(
         robot.elbow.up(),
         robot.telescope.high(),
         WaitUntilCommand { robot.telescope.isFinished },
-        robot.endEffector.pivot.out(),
+        robot.endEffector.pivot.down(),
         WaitCommand(200),
         robot.endEffector.claw.open(),
         WaitCommand(200)
@@ -141,7 +141,7 @@ class Commands(
     fun getDownFromBasketCommand() = SequentialCommandGroup(
         robot.endEffector.claw.open(),
         WaitCommand(500),
-        robot.endEffector.pivot.compressed(),
+        robot.endEffector.pivot.up(),
         robot.telescope.compressed(),
         WaitUntilCommand { robot.telescope.isFinished },
         InstantCommand({ robot.elbow.set(ElbowState.DOWN) })

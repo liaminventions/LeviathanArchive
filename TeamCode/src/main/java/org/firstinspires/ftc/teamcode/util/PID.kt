@@ -30,6 +30,7 @@ open class PID(
     var timer = Timer()
 
     var ticks = 0
+    var rotations = 0.0
     var position = 0.0
 
     /**
@@ -51,7 +52,8 @@ open class PID(
      */
     fun calcError(target: Double): Double {
         ticks = -encoder.getCounts() // [ticks]
-        position = positionFormula(ticks/encoderResolution)
+        rotations = ticks/encoderResolution
+        position = positionFormula(rotations)
         return target - position
     }
     fun calcError(): Double = calcError(targetPos)

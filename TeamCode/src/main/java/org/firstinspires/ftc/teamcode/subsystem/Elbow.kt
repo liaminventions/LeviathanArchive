@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.util.ElbowState
+import kotlin.math.cos
 
 import kotlin.math.min
 
@@ -92,7 +93,7 @@ class Elbow(
         // to positive going up, and negative going down
         elbowMotor.power = -pid.power(config.PID.p, config.PID.i, config.PID.d) -
                 (previousReference.velocity / config.freeSpeed) +
-                min(0.0, Math.cos(2.0 * Math.PI * (pid.position / 360.0)) *
+                min(0.0, cos(2.0 * Math.PI * pid.rotations) *
                         (config.baseKG + ((config.farKG - config.baseKG) / config.farKGTelescopePosition)
                                 * telescope.pid.position))
 

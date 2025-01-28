@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.interfaces.IDrive
 import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
 import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.tuning.DrivetrainTuning
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.LimelightManager
@@ -57,7 +58,7 @@ class MecanumDriveFieldCentric(
         telemetry.addData("forwards vel", curVel.x * cos(-trackedAngle) - curVel.y * sin(-trackedAngle))
         telemetry.addData("side vel", curVel.x * sin(-trackedAngle) + curVel.y * cos(-trackedAngle))
         telemetry.addData("rot", curPos.h)
-        maintainAngle = (abs(curVel.h) < ElbowTuning.DrivetrainRotVelThresh) && (abs(turnSpeed) < 0.02)
+        maintainAngle = (abs(curVel.h) < DrivetrainTuning.DrivetrainRotVelThresh) && (abs(turnSpeed) < 0.02)
         if (maintainAngle && !lastMaintainAngle) {
             maintainedAngle = curPos.h
         }
@@ -124,7 +125,7 @@ class MecanumDriveFieldCentric(
         while (turnErr > Math.PI) { turnErr -= 2.0 * Math.PI }
         while (turnErr < -Math.PI) { turnErr += 2.0 * Math.PI }
         if (maintainAngle && rotationControl) {
-            turnPow = -ElbowTuning.DrivetrainRotMaint * (maintainedAngle - curPos.h)
+            turnPow = -DrivetrainTuning.DrivetrainRotMaint * (maintainedAngle - curPos.h)
         }
         telemetry.addData("turnErr", turnErr)
         telemetry.addData("turnPow", turnPow)

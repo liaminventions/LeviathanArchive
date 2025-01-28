@@ -28,6 +28,6 @@ class Climb(
     fun retracting() = cmd { state = State.RETRACTING }
 
     init {
-        setDefaultCommand(InstantCommand({ state = State.IDLE }, this).perpetually())
+        defaultCommand = InstantCommand({ state = State.IDLE }, this).perpetually()
     }
 }

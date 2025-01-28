@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.smec.setArmPreset
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.subsystem.Climb
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoDownPosition
+import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.pivotServoDownPosition
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.Alliance
 import org.firstinspires.ftc.teamcode.util.ElbowState
@@ -39,7 +39,7 @@ open class DriverControlled(
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
             InstantCommand({
-                if ( robot.telescope.targetPos<=TelescopeTuning.TelescopeLowPosition ) {
+                if ( robot.telescope.targetPos<=TelescopeTuning.lowPosition ) {
                     robot.elbow.set(ElbowState.DOWN)
                     robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
                     robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
@@ -76,7 +76,7 @@ open class DriverControlled(
             InstantCommand(robot.endEffector.claw::toggle, robot.endEffector))
 
         driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
-            if (robot.endEffector.pivotServo.position == DefaultPivotServoDownPosition) {
+            if (robot.endEffector.pivotServo.position == pivotServoDownPosition) {
                 robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
                 robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
             } else {

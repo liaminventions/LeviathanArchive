@@ -36,7 +36,7 @@ open class DriverControlledWithCommands(
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
             InstantCommand({
-                if ( robot.telescope.targetPos<=TelescopeTuning.TelescopeLowPosition ) {
+                if ( robot.telescope.targetPos<=TelescopeTuning.lowPosition ) {
                     robot.elbow.set(ElbowState.DOWN)
                     robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
                     robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)

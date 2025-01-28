@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
 import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.util.TelescopeState
-import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning.*
+import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import kotlin.math.PI
 
 class Telescope(
@@ -16,6 +16,8 @@ class Telescope(
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
+    val config = TelescopeTuning
+
     /**
      * current state
      */
@@ -26,7 +28,7 @@ class Telescope(
      */
     val spoolDiameter = 1.77165 // [inches]
 
-    val pid = PID(telescopeEncoder, TelescopeInPosition, 8192.0) {x -> x * spoolDiameter * PI}
+    val pid = PID(telescopeEncoder, config.inPosition, 8192.0) { x -> x * spoolDiameter * PI}
 
     /**
      * target position [in]
@@ -36,7 +38,7 @@ class Telescope(
     /**
      * boolean that is true if the pid has reached the target
      */
-    val isFinished = pid.isFinished(DefaultTelescopeTolerance)
+    val isFinished = pid.isFinished(config. tolerance)
 
     /**
      * set the position of the slide
@@ -51,12 +53,12 @@ class Telescope(
      */
     fun set(state: TelescopeState) {
         set(when (state) {
-            TelescopeState.IN -> TelescopeInPosition
-            TelescopeState.OUT -> TelescopeOutPosition
-            TelescopeState.LOW -> TelescopeLowPosition
-            TelescopeState.HIGH -> TelescopeHighPosition
-            TelescopeState.INTAKE -> TelescopeIntakePosition
-            else -> TelescopeInPosition
+            TelescopeState.IN -> config.inPosition
+            TelescopeState.OUT -> config.outPosition
+            TelescopeState.LOW -> config.lowPosition
+            TelescopeState.HIGH -> config.highPosition
+            TelescopeState.INTAKE -> config.intakePosition
+            else -> config.inPosition
         })
         this.state = state
     }
@@ -74,15 +76,15 @@ class Telescope(
      */
     fun adjust(change: Double) {
         val pos = pid.targetPos+change
-        if (pos in TelescopeInPosition..TelescopeOutPosition && state != TelescopeState.INTAKE) {
+        if (pos in config.inPosition..config.outPosition && state != TelescopeState.INTAKE) {
             set(pos)
-        } else if (state == TelescopeState.INTAKE && pos in TelescopeInPosition..TelescopeOutIntakePosition){
+        } else if (state == TelescopeState.INTAKE && pos in config.inPosition..config.intakeOutPosition){
             telemetry.addLine("Cannot extend any further")
         }
     }
 
     override fun periodic() {
-        val telescopeMotorPower = pid.power(TelescopeKP, TelescopeKI, TelescopeKD)
+        val telescopeMotorPower = pid.power(config.pidCoeff.p, config.pidCoeff.i, config.pidCoeff.d)
 
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower

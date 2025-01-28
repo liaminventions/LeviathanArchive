@@ -6,10 +6,10 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.PID
-import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.*
-
 import org.firstinspires.ftc.teamcode.util.ElbowState
+
 import kotlin.math.min
 
 /**
@@ -21,13 +21,15 @@ class Elbow(
     val telemetry: Telemetry,
     val telescope: Telescope,
 ) : SubsystemBase() {
+    val config = ElbowTuning
+
     /**
      * current state
      */
     var state: ElbowState = ElbowState.MID
 
-    val pid = PID(elbowEncoder, ElbowMidPosition, 8192.0) { x -> x * 360.0 }
-    val constraints = TrapezoidProfile.Constraints(ElbowMaxV, ElbowMaxA)
+    val pid = PID(elbowEncoder, config.midPosition, 8192.0) { x -> x * 360.0 }
+    val constraints = TrapezoidProfile.Constraints(config.maxV, config.maxA)
     var previousReference = TrapezoidProfile.State(0.0, 0.0)
     var profile = TrapezoidProfile(constraints)
     var time = System.nanoTime()
@@ -36,12 +38,12 @@ class Elbow(
      * target position [deg]
      */
     // val targetPos = pid.targetPos
-    var targetPos = ElbowMidPosition
+    var targetPos = config.midPosition
 
     /**
      * boolean that is true if the pid has reached the target
      */
-    val isFinished = pid.isFinished(DefaultElbowTolerance)
+    val isFinished = pid.isFinished(config.tolerance)
 
     /**
      * set the position of the elbow
@@ -56,10 +58,10 @@ class Elbow(
      */
     fun set(state: ElbowState) {
         set(when (state) {
-            ElbowState.UP -> ElbowUpPosition
-            ElbowState.DOWN -> ElbowDownPosition
-            ElbowState.MID -> ElbowMidPosition
-            ElbowState.READY -> ElbowReadyPosition
+            ElbowState.UP -> config.upPosition
+            ElbowState.DOWN -> config.downPosition
+            ElbowState.MID -> config.midPosition
+            ElbowState.READY -> config.readyPosition
         })
         this.state = state
     }
@@ -73,21 +75,28 @@ class Elbow(
      * toggle between up and down positions
      */
     fun toggle() {
-        pid.setTarget(if (state == ElbowState.DOWN) ElbowUpPosition else ElbowDownPosition)
+        pid.setTarget(if (state == ElbowState.DOWN) config.upPosition else config.downPosition)
     }
 
     override fun periodic() {
         val newTime = System.nanoTime()
-        profile = TrapezoidProfile(TrapezoidProfile.Constraints(ElbowMaxV, ElbowMaxA))
-        previousReference = profile.calculate((newTime - time) / 1000000000.0, previousReference, TrapezoidProfile.State(targetPos, 0.0))
+        profile = TrapezoidProfile(TrapezoidProfile.Constraints(config.maxV, config.maxA))
+        previousReference = profile.calculate((newTime - time) / 1000000000.0,
+            previousReference,
+            TrapezoidProfile.State(targetPos, 0.0))
+
         time = newTime
         pid.setTarget(previousReference.position)
+
         // Encoder is inverted- we negate the position to fix the range
         // to positive going up, and negative going down
-        elbowMotor.power = -pid.power(ElbowKP, ElbowKI, ElbowKD) - (previousReference.velocity / ElbowFreeSpeed) + min(0.0, Math.cos(2.0 * Math.PI * (pid.position / 360.0)) * (ElbowBaseKG + ((ElbowFarKG - ElbowBaseKG) / ElbowFarKGTelescopePosition) * telescope.pid.position))
+        elbowMotor.power = -pid.power(config.PID.p, config.PID.i, config.PID.d) -
+                (previousReference.velocity / config.freeSpeed) +
+                min(0.0, Math.cos(2.0 * Math.PI * (pid.position / 360.0)) *
+                        (config.baseKG + ((config.farKG - config.baseKG) / config.farKGTelescopePosition)
+                                * telescope.pid.position))
 
         // Telemetry for debugging
-
         telemetry.addData("elbow current", pid.position)
         telemetry.addData("elbow state", state)
         telemetry.addData("elbow target", pid.targetPos)

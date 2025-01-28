@@ -1,13 +1,7 @@
 package org.firstinspires.ftc.teamcode.samples
 
-import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
-import org.firstinspires.ftc.robotcore.external.Telemetry
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoDownPosition
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoMidPosition
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultPivotServoUpPosition
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.DefaultServoMovementTime
-import org.firstinspires.ftc.teamcode.util.EndEffectorState.PivotState
+import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.defaultServoMovementTime
 import org.firstinspires.ftc.teamcode.util.ServoUtils
 
 class ServoFinishSample(
@@ -29,7 +23,7 @@ class ServoFinishSample(
         ServoUtils.hasServoFinished(
             previousPosition,
             myServo.position,
-            DefaultServoMovementTime,
+            defaultServoMovementTime,
             startTime
         )
 }

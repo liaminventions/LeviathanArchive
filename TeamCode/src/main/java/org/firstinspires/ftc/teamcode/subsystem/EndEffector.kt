@@ -4,7 +4,7 @@ import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
+import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
 import org.firstinspires.ftc.teamcode.util.ServoUtils.Companion.hasServoFinished
 
@@ -15,6 +15,8 @@ class EndEffector(
     val clawServo: Servo,
     val telemetry: Telemetry
 ): SubsystemBase() {
+    val config = EndEffectorTuning
+
     inner class Pivot() {
         var startTime: Long = 0L
         var previousPosition: Double = pivotServo.position
@@ -35,9 +37,9 @@ class EndEffector(
          */
         fun set(state: PivotState) {
             set(when (state) {
-                PivotState.UP -> DefaultPivotServoUpPosition
-                PivotState.DOWN -> DefaultPivotServoDownPosition
-                PivotState.MID -> DefaultPivotServoMidPosition
+                PivotState.UP -> config.pivotServoUpPosition
+                PivotState.DOWN -> config.pivotServoDownPosition
+                PivotState.MID -> config.pivotServoMidPosition
             })
             this.state=state
         }
@@ -63,7 +65,7 @@ class EndEffector(
             hasServoFinished(
                 previousPosition,
                 pivotServo.position,
-                DefaultServoMovementTime,
+                config.defaultServoMovementTime,
                 startTime
         )
     }
@@ -88,8 +90,8 @@ class EndEffector(
          */
         fun set(state: LinearState) {
             set(when (state) {
-                LinearState.UP -> DefaultLinearServoUpPosition
-                LinearState.DOWN -> DefaultLinearServoDownPosition
+                LinearState.UP -> config.linearServoUpPosition
+                LinearState.DOWN -> config.linearServoDownPosition
             })
         }
 
@@ -100,7 +102,7 @@ class EndEffector(
          * toggle between up and down linear rail positions
          */
         fun toggle() {
-            val target = if (linearServo.position == DefaultLinearServoUpPosition) LinearState.DOWN else LinearState.UP
+            val target = if (linearServo.position == config.linearServoUpPosition) LinearState.DOWN else LinearState.UP
             return set(target)
         }
 
@@ -111,7 +113,7 @@ class EndEffector(
             hasServoFinished(
                 previousPosition,
                 linearServo.position,
-                DefaultServoMovementTime,
+                config.defaultServoMovementTime,
                 startTime
             )
     }
@@ -136,8 +138,8 @@ class EndEffector(
          */
         fun set(state: WristState) {
             set(when (state) {
-                WristState.VERTICAL -> DefaultWristServoVerticalPosition
-                WristState.HORIZONTAL -> DefaultWristServoHorizontalPosition
+                WristState.VERTICAL -> config.wristServoVerticalPosition
+                WristState.HORIZONTAL -> config.wristServoHorizontalPosition
             })
             this.state=state
         }
@@ -159,7 +161,7 @@ class EndEffector(
          * toggle wrist between horizontal and vertical
          */
         fun toggle() {
-            val target = if (wristServo.position == DefaultWristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
+            val target = if (wristServo.position == config.wristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
             return set(target)
         }
 
@@ -170,7 +172,7 @@ class EndEffector(
             hasServoFinished(
                 previousPosition,
                 wristServo.position,
-                DefaultServoMovementTime,
+                config.defaultServoMovementTime,
                 startTime
             )
     }
@@ -195,8 +197,8 @@ class EndEffector(
          */
         fun set(state: ClawState) {
             set(when (state) {
-                ClawState.CLOSED -> DefaultClawServoClosedPosition
-                ClawState.OPEN -> DefaultClawServoOpenPosition
+                ClawState.CLOSED -> config.clawServoClosedPosition
+                ClawState.OPEN -> config.clawServoOpenPosition
             })
             this.state=state
         }
@@ -209,7 +211,7 @@ class EndEffector(
          * toggle claw position
          */
         fun toggle() {
-            val target = if (clawServo.position == DefaultClawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
+            val target = if (clawServo.position == config.clawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
             return set(target)
         }
 
@@ -220,7 +222,7 @@ class EndEffector(
             hasServoFinished(
                 previousPosition,
                 clawServo.position,
-                DefaultServoMovementTime,
+                config.defaultServoMovementTime,
                 startTime
             )
     }

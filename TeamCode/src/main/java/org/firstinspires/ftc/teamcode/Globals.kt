@@ -27,4 +27,6 @@ object Globals {
     @JvmField var clawBounds = Bound(0.0 ,1.0)
 
     const val DRIVE_MOTOR_THRESHOLD = 0.005
+
+    const val REV_ENCODER_RES = 8192.0
 }

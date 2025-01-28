@@ -1,14 +1,15 @@
-package org.firstinspires.ftc.teamcode.subsystem
+package org.firstinspires.ftc.teamcode.subsystems
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
 import org.firstinspires.ftc.teamcode.builder.cmd
-import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.PID
-import org.firstinspires.ftc.teamcode.util.ElbowState
+import org.firstinspires.ftc.teamcode.states.ElbowState
 import kotlin.math.cos
 
 import kotlin.math.min
@@ -18,7 +19,7 @@ import kotlin.math.min
  */
 class Elbow(
     val elbowMotor: DcMotorEx,
-    val elbowEncoder: LeviathanEncoder,
+    elbowEncoder: Encoder,
     val telemetry: Telemetry,
     val telescope: Telescope,
 ) : SubsystemBase() {
@@ -29,7 +30,7 @@ class Elbow(
      */
     var state: ElbowState = ElbowState.MID
 
-    val pid = PID(elbowEncoder, config.midPosition, 8192.0) { x -> x * 360.0 }
+    val pid = PID(elbowEncoder, config.midPosition, REV_ENCODER_RES) { x -> x * 360.0 }
     val constraints = TrapezoidProfile.Constraints(config.maxV, config.maxA)
     var previousReference = TrapezoidProfile.State(0.0, 0.0)
     var profile = TrapezoidProfile(constraints)

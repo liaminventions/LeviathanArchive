@@ -3,16 +3,14 @@ package org.firstinspires.ftc.teamcode.opmodes
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
-import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Leviathan
-import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
-import org.firstinspires.ftc.teamcode.util.Alliance
+import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.util.EndEffectorState
-import org.firstinspires.ftc.teamcode.util.OpModeType
+import org.firstinspires.ftc.teamcode.states.OpModeType
 
 open class HighBasketAuto(val alliance: Alliance): TurtlesOpMode() {
     lateinit var robot: Leviathan

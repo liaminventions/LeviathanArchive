@@ -5,8 +5,6 @@ import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
-import com.arcrobotics.ftclib.command.WaitCommand
-import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.Leviathan
@@ -18,11 +16,10 @@ import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
 import org.firstinspires.ftc.teamcode.cmd.smec.setRail
 import org.firstinspires.ftc.teamcode.cmd.smec.setWrist
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
-import org.firstinspires.ftc.teamcode.subsystem.EndEffector
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
-import org.firstinspires.ftc.teamcode.util.ElbowState
+import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
-import org.firstinspires.ftc.teamcode.util.TelescopeState
+import org.firstinspires.ftc.teamcode.states.TelescopeState
 
 enum class Macro {
     Intake,

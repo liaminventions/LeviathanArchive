@@ -1,17 +1,19 @@
-package org.firstinspires.ftc.teamcode.subsystem
+package org.firstinspires.ftc.teamcode.subsystems
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
-import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.util.PID
-import org.firstinspires.ftc.teamcode.util.TelescopeState
+import org.firstinspires.ftc.teamcode.states.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
+import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
+
 import kotlin.math.PI
 
 class Telescope(
-    val telescopeEncoder: LeviathanEncoder,
+    telescopeEncoder: Encoder,
     val telescopeMotor1: DcMotorEx,
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
@@ -21,14 +23,14 @@ class Telescope(
     /**
      * current state
      */
-    var state = TelescopeState.IN
+    var state: TelescopeState? = TelescopeState.IN
 
     /**
      * Diameter of the spool [in]
      */
     val spoolDiameter = 1.77165 // [inches]
 
-    val pid = PID(telescopeEncoder, config.inPosition, 8192.0) { x -> x * spoolDiameter * PI}
+    val pid = PID(telescopeEncoder, config.inPosition, REV_ENCODER_RES) { x -> x * spoolDiameter * PI}
 
     /**
      * target position [in]
@@ -77,6 +79,7 @@ class Telescope(
     fun adjust(change: Double) {
         val pos = pid.targetPos+change
         if (pos in config.inPosition..config.outPosition && state != TelescopeState.INTAKE) {
+            state=null
             set(pos)
         } else if (state == TelescopeState.INTAKE && pos in config.inPosition..config.intakeOutPosition){
             telemetry.addLine("Cannot extend any further")

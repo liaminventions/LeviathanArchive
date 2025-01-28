@@ -1,15 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 import com.acmerobotics.dashboard.config.Config
-import com.acmerobotics.roadrunner.Pose2d
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
-import org.firstinspires.ftc.teamcode.util.Alliance
-import org.firstinspires.ftc.teamcode.util.OpModeType
+import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.OpModeType
 
 @Config
 object GotoTestProps {

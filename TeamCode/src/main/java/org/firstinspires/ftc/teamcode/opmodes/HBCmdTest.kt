@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.smec.closeClaw
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
-import org.firstinspires.ftc.teamcode.util.Alliance
+import org.firstinspires.ftc.teamcode.states.Alliance
 
 @TeleOp(name = "High Basket Cycle Test")
 class HBCmdTest(): TurtlesOpMode() {

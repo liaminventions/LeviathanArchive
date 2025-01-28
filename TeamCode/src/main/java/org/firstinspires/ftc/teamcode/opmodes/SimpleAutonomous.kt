@@ -4,8 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Vector2D
-import org.firstinspires.ftc.teamcode.util.Alliance
-import org.firstinspires.ftc.teamcode.util.OpModeType
+import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.OpModeType
 
 open class SimpleAutonomous(val movement: Vector2D): TurtlesOpMode() {
     lateinit var robot: Leviathan

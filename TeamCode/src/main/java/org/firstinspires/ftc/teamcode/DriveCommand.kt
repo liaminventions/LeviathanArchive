@@ -2,10 +2,9 @@ package org.firstinspires.ftc.teamcode
 
 import com.arcrobotics.ftclib.command.CommandBase
 import com.arcrobotics.ftclib.gamepad.GamepadEx
-import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.math.Vector2D
-import org.firstinspires.ftc.teamcode.subsystem.MecanumDriveFieldCentric
-import org.firstinspires.ftc.teamcode.util.Alliance
+import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
+import org.firstinspires.ftc.teamcode.states.Alliance
 
 class DriveCommand(val gamepad: GamepadEx, val drivetrain: MecanumDriveFieldCentric, val alliance: Alliance) :
     CommandBase() {

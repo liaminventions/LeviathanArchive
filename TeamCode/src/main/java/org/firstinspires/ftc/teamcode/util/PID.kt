@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.util
 
-import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.lib.Encoder
 import kotlin.math.abs
 
 /**
@@ -14,7 +14,7 @@ import kotlin.math.abs
  * @sample org.firstinspires.ftc.teamcode.samples.PIDSample
  */
 open class PID(
-    open val encoder: LeviathanEncoder,
+    open val encoder: Encoder,
     open var targetPos: Double,
     open val encoderResolution: Double,
     open val positionFormula: (Double) -> Double

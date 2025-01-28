@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.util
 
-import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.lib.Encoder
 import kotlin.math.cos
 
 /**
@@ -13,7 +13,7 @@ import kotlin.math.cos
  * todo: test
  */
 class PIDF(
-    override val encoder: LeviathanEncoder,
+    override val encoder: Encoder,
     override var targetPos: Double,
     override val encoderResolution: Double
 ) : PID(encoder,targetPos,encoderResolution,{x -> x * 360.0}) {

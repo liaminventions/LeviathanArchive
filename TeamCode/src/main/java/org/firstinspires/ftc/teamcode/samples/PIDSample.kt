@@ -1,12 +1,11 @@
 package org.firstinspires.ftc.teamcode.samples
 
-import org.firstinspires.ftc.robotcore.external.Telemetry
-import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
+import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.util.PID
 import kotlin.math.PI
 
 class PIDSample(
-    val myEncoder: LeviathanEncoder,
+    val myEncoder: Encoder,
     val startAngle: Double,
     val startPos: Double,
     val spoolDiameter: Double

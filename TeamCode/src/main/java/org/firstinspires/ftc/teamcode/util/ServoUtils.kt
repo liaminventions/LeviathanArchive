@@ -4,6 +4,9 @@ import kotlin.math.abs
 
 /**
  * some servo utilities
+ *
+ * !! DO NOT USE !!
+ * todo: make it work
  */
 class ServoUtils {
     companion object {

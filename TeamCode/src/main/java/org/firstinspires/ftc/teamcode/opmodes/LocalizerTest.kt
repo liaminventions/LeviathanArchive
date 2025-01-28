@@ -4,10 +4,9 @@ import android.os.Parcel
 import android.os.Parcelable
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
-import org.firstinspires.ftc.teamcode.math.localization.OTOSLocalizer
 import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
-import org.firstinspires.ftc.teamcode.util.Alliance
-import org.firstinspires.ftc.teamcode.util.OpModeType
+import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.OpModeType
 
 class LocalizerTest() : TurtlesOpMode(), Parcelable {
     lateinit var leviathan: Leviathan

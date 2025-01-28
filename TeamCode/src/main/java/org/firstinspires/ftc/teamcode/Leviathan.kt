@@ -15,23 +15,20 @@ import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.hardware.configuration.LynxConstants
 import edu.wpi.first.math.geometry.Pose2d
 import edu.wpi.first.math.geometry.Rotation2d
-import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
-import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
-import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
-import org.firstinspires.ftc.teamcode.math.localization.OTOSLocalizer
+import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
-import org.firstinspires.ftc.teamcode.subsystem.Climb
-import org.firstinspires.ftc.teamcode.subsystem.MecanumDriveFieldCentric
-import org.firstinspires.ftc.teamcode.subsystem.Elbow
-import org.firstinspires.ftc.teamcode.subsystem.EndEffector
-import org.firstinspires.ftc.teamcode.subsystem.Telescope
-import org.firstinspires.ftc.teamcode.util.Alliance
+import org.firstinspires.ftc.teamcode.subsystems.Climb
+import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
+import org.firstinspires.ftc.teamcode.subsystems.Elbow
+import org.firstinspires.ftc.teamcode.subsystems.EndEffector
+import org.firstinspires.ftc.teamcode.subsystems.Telescope
+import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.util.LimelightManager
-import org.firstinspires.ftc.teamcode.util.OpModeType
+import org.firstinspires.ftc.teamcode.states.OpModeType
 
 /**
  * 16461 Qualifications & States Robot
@@ -66,8 +63,8 @@ class Leviathan(
     lateinit var armMotor: DcMotorEx
 
     // TODO: Don't store our motors here!
-    lateinit var extensionEncoder: LeviathanEncoder
-    lateinit var armEncoder: LeviathanEncoder
+    lateinit var extensionEncoder: Encoder
+    lateinit var armEncoder: Encoder
 
     //endEffector servos
     lateinit var pivotServo: Servo
@@ -141,8 +138,8 @@ class Leviathan(
         backLeft = motor("backLeft")
         backRight = motor("backRight")
 
-        extensionEncoder = LeviathanEncoder(backLeft)
-        armEncoder = LeviathanEncoder(frontLeft)
+        extensionEncoder = Encoder(backLeft)
+        armEncoder = Encoder(frontLeft)
 
         backLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         frontLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER

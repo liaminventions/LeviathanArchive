@@ -3,9 +3,11 @@ package org.firstinspires.ftc.teamcode.subsystem
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.*
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
 import org.firstinspires.ftc.teamcode.util.ServoUtils.Companion.hasServoFinished
+import org.openftc.easyopencv.OpenCvCamera.ViewportRenderer
 
 class EndEffector(
     val pivotServo: Servo,
@@ -34,16 +36,16 @@ class EndEffector(
          */
         fun set(state: PivotState) {
             set(when (state) {
-                PivotState.UP -> DefaultPivotServoUpPosition
-                PivotState.DOWN -> DefaultPivotServoDownPosition
+                PivotState.IN -> DefaultPivotServoUpPosition
+                PivotState.OUT -> DefaultPivotServoDownPosition
                 PivotState.MID -> DefaultPivotServoMidPosition
             })
             this.state=state
         }
 
-        fun up() = set(PivotState.UP)
-        fun down() = set(PivotState.DOWN)
-        fun mid() = set(PivotState.MID)
+        fun compressed() = cmd { set(PivotState.IN) }
+        fun out() = cmd { set(PivotState.OUT) }
+        fun mid() = cmd { set(PivotState.MID) }
 
         /**
          * manually adjust servo position
@@ -92,8 +94,8 @@ class EndEffector(
             })
         }
 
-        fun up() = set(LinearState.UP)
-        fun down() = set(LinearState.DOWN)
+        fun up() = cmd { set(LinearState.UP) }
+        fun down() = cmd { set(LinearState.DOWN) }
 
         /**
          * toggle between up and down linear rail positions
@@ -141,8 +143,8 @@ class EndEffector(
             this.state=state
         }
 
-        fun vertical() = set(WristState.VERTICAL)
-        fun horizontal() = set(WristState.HORIZONTAL)
+        fun horizontal() = cmd {(WristState.HORIZONTAL)}
+        fun vertical() = cmd {(WristState.VERTICAL)}
 
         /**
          * manually adjust servo position
@@ -200,8 +202,9 @@ class EndEffector(
             this.state=state
         }
 
-        fun close() = set(ClawState.CLOSED)
-        fun open() = set(ClawState.OPEN)
+        fun open() = cmd {(ClawState.OPEN)}
+        fun close() = cmd {(ClawState.CLOSED)}
+
 
         /**
          * toggle claw position
@@ -234,7 +237,7 @@ class EndEffector(
      * is run on init
      */
     fun ready() {
-        pivot.set(PivotState.DOWN)
+        pivot.set(PivotState.OUT)
         linear.set(LinearState.UP)
         wrist.set(WristState.HORIZONTAL)
         claw.set(ClawState.OPEN)

@@ -2,8 +2,10 @@ package org.firstinspires.ftc.teamcode.subsystem
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
+import com.qualcomm.robotcore.util.ElapsedTime
 import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.LeviathanEncoder
 import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning.*
@@ -23,9 +25,9 @@ class Elbow(
     /**
      * current state
      */
-    var state: ElbowState = ElbowState.MID
+    var state: ElbowState = ElbowState.INIT
 
-    val pid = PID(elbowEncoder, ElbowMidPosition, 8192.0) { x -> x * 360.0 }
+    val pid = PID(elbowEncoder, ElbowInitPosition, 8192.0) { x -> x * 360.0 }
     val constraints = TrapezoidProfile.Constraints(ElbowMaxV, ElbowMaxA)
     var previousReference = TrapezoidProfile.State(0.0, 0.0)
     var profile = TrapezoidProfile(constraints)
@@ -35,7 +37,7 @@ class Elbow(
      * target position [deg]
      */
     // val targetPos = pid.targetPos
-    var targetPos = ElbowMidPosition
+    var targetPos = ElbowInitPosition
 
     /**
      * boolean that is true if the pid has reached the target
@@ -57,16 +59,16 @@ class Elbow(
         set(when (state) {
             ElbowState.UP -> ElbowUpPosition
             ElbowState.DOWN -> ElbowDownPosition
-            ElbowState.MID -> ElbowMidPosition
+            ElbowState.INIT -> ElbowInitPosition
             ElbowState.READY -> ElbowReadyPosition
         })
         this.state = state
     }
 
-    fun up() = set(ElbowState.UP)
-    fun down() = set(ElbowState.DOWN)
-    fun mid() = set(ElbowState.MID)
-    fun ready() = set(ElbowState.READY)
+    fun up() = cmd { set(ElbowState.UP) }
+    fun down() = cmd { set(ElbowState.DOWN) }
+    fun init() = cmd { set(ElbowState.INIT) }
+    fun ready() = cmd { set(ElbowState.READY) }
 
     /**
      * toggle between up and down positions

@@ -3,14 +3,16 @@ package org.firstinspires.ftc.teamcode.opmodes
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.RepeatCommand
+import com.arcrobotics.ftclib.command.SequentialCommandGroup
+import com.arcrobotics.ftclib.command.WaitCommand
+import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.ElbowState
-import org.firstinspires.ftc.teamcode.util.EndEffectorState.ClawState
-import org.firstinspires.ftc.teamcode.util.EndEffectorState.LinearState
-import org.firstinspires.ftc.teamcode.util.EndEffectorState.PivotState
+import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
 
 enum class Macro {
     Intake,
@@ -25,8 +27,6 @@ enum class HighLow {
     Low
 }
 
-// this class needs some updating
-
 class Commands(
     private val robot: Leviathan,
     private val commandScheduler: CommandScheduler,
@@ -34,15 +34,14 @@ class Commands(
     private val opMode: TurtlesOpMode
 ) {
     var currentMacro: Macro? = null
-    var intakeDone = false
 
     fun invoke(macro: Macro, highLow: HighLow) {
         when (macro) {
             Macro.Basket -> {
-                commandScheduler.schedule(basketCommand(robot,highLow))
+                commandScheduler.schedule(basketCommand(highLow))
             }
             Macro.Chamber -> {
-                commandScheduler.schedule(chamberCommand(robot,highLow))
+                commandScheduler.schedule(chamberCommand(highLow))
             }
             else -> {}
         }
@@ -50,18 +49,18 @@ class Commands(
     }
 //    fun enableWristControl() {
 //        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
-//            wristHorizontalCommand(robot)
+//            wristHorizontalCommand()
 //        )
 //        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
-//            wristVerticalCommand(robot)
+//            wristVerticalCommand()
 //        )
 //    }
 //    fun disableWristControl() {
 //        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).cancelWhenActive(
-//            wristHorizontalCommand(robot)
+//            wristHorizontalCommand()
 //        )
 //        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).cancelWhenActive(
-//            wristVerticalCommand(robot)
+//            wristVerticalCommand()
 //        )
 //    }
 //}
@@ -76,54 +75,75 @@ class Commands(
 //    robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
 //},robot.endEffector)
 
-    fun basketCommand(robot: Leviathan, highLow: HighLow) = InstantCommand({
+    fun basketCommand(highLow: HighLow) = InstantCommand({
         //TODO
     },robot.endEffector,robot.elbow,robot.telescope)
 
-    fun chamberCommand(robot: Leviathan, highLow: HighLow) = InstantCommand({
+    fun chamberCommand(highLow: HighLow) = InstantCommand({
         //TODO
     },robot.endEffector,robot.elbow,robot.telescope)
 
-    fun initCommand(robot: Leviathan) = InstantCommand({
+    fun initCommand() = InstantCommand({
         robot.endEffector.ready()
     }, robot.endEffector)
 
     fun telescopeAdjustCommand(
-        gamepad: GamepadEx,
-        robot: Leviathan,
         scale: Double
     ) = RepeatCommand(InstantCommand( {
             val vector =
-                gamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
+                driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - TelescopeTuning.TelescopeRetractMult * driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
             robot.telescope.adjust(vector * scale)
     }, robot.telescope))
 
-    fun travelCommand(robot: Leviathan) = InstantCommand({
+    fun travelCommand() = InstantCommand({
         robot.elbow.set(ElbowState.READY)
 //        robot.telescope.set(TelescopeState.IN)
     }, robot.elbow)
 
-    fun intakeCommand(robot: Leviathan) = InstantCommand({
-        robot.endEffector.pivot.set(PivotState.UP)
+    fun intakeCommand() = InstantCommand({
+        robot.endEffector.pivot.set(PivotState.IN)
         robot.endEffector.linear.set(LinearState.UP)
         robot.elbow.set(ElbowState.DOWN)
     //    robot.telescope.set(TelescopeState.INTAKE)
     //    robot.telescope.wait()
         //robot.telescope.wait(target = TelescopeIntakePosition)
-        robot.endEffector.pivot.set(PivotState.DOWN)
+        robot.endEffector.pivot.set(PivotState.OUT)
     },robot.endEffector,robot.elbow //,robot.telescope)
     )
 
-    fun grabCommand(robot: Leviathan) = InstantCommand({
+    fun grabCommand() = InstantCommand({
         robot.endEffector.apply {
-            pivot.set(PivotState.DOWN)
+            pivot.set(PivotState.OUT)
             //pivot.wait()
             claw.set(ClawState.CLOSED)
             //claw.wait()
-            pivot.set(PivotState.UP)
+            pivot.set(PivotState.IN)
         }
     //    robot.telescope.set(TelescopeState.IN)
     //    robot.telescope.wait(target = TelescopeIntakePosition)
     },robot.endEffector//,robot.telescope)
+    )
+
+    fun gotoHighBasketCommand() = SequentialCommandGroup(
+        robot.endEffector.claw.close(),
+        robot.endEffector.pivot.mid(),
+        robot.endEffector.linear.down(),
+        robot.endEffector.wrist.horizontal(),
+        robot.elbow.up(),
+        robot.telescope.high(),
+        WaitUntilCommand { robot.telescope.isFinished },
+        robot.endEffector.pivot.out(),
+        WaitCommand(200),
+        robot.endEffector.claw.open(),
+        WaitCommand(200)
+    )
+
+    fun getDownFromBasketCommand() = SequentialCommandGroup(
+        robot.endEffector.claw.open(),
+        WaitCommand(500),
+        robot.endEffector.pivot.compressed(),
+        robot.telescope.compressed(),
+        WaitUntilCommand { robot.telescope.isFinished },
+        InstantCommand({ robot.elbow.set(ElbowState.DOWN) })
     )
 }

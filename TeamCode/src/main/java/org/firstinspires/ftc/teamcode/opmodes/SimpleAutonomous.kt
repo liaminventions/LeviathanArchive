@@ -4,13 +4,15 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Vector2D
+import org.firstinspires.ftc.teamcode.util.Alliance
+import org.firstinspires.ftc.teamcode.util.OpModeType
 
 open class SimpleAutonomous(val movement: Vector2D): TurtlesOpMode() {
     lateinit var robot: Leviathan
 
     override fun initialize() {
         // Initialize the robot first
-        robot = Leviathan(hardwareMap, telemetry)
+        robot = Leviathan(hardwareMap, telemetry, alliance = Alliance.RED, OpModeType.AUTO)
         robot.init() // Initialize subsystems, including 'elbow'
     }
 

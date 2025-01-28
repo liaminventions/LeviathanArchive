@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class EndEffectorTuning {
 
-    public static double DefaultClawServoOpenPosition = 0.7;
+    public static double DefaultClawServoOpenPosition = 0.5;
     public static double DefaultClawServoClosedPosition = 0.0;
 
     public static double DefaultLinearServoUpPosition = 0.0;

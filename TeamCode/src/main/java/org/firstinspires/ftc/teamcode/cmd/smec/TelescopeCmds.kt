@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode.cmd.smec
 
+import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.subsystem.Telescope
 import org.firstinspires.ftc.teamcode.util.DelayedCmd
 import org.firstinspires.ftc.teamcode.util.TelescopeState
 
-fun setArmPreset(telescope: Telescope, preset: TelescopeState) = cmd {
+val telescope = Leviathan.instance.telescope
+
+fun setArmPreset(preset: TelescopeState) = cmd {
     onInitialize {
         telescope.set(preset)
     }
@@ -14,6 +17,6 @@ fun setArmPreset(telescope: Telescope, preset: TelescopeState) = cmd {
     }
 }
 
-fun adjustArm(telescope: Telescope, adjustment: Double) = DelayedCmd({
+fun adjustArm(adjustment: Double) = DelayedCmd({
     telescope.adjust(adjustment)
 }, 200)

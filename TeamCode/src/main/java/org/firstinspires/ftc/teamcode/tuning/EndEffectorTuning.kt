@@ -8,8 +8,8 @@ object EndEffectorTuning {
     @JvmField var clawServoOpenPosition: Double = 0.5
     @JvmField var clawServoClosedPosition: Double = 0.0
 
-    @JvmField var linearServoUpPosition: Double = 0.0
-    @JvmField var linearServoDownPosition: Double = 0.5
+    @JvmField var railServoUpPosition: Double = 0.0
+    @JvmField var railServoDownPosition: Double = 0.5
 
     @JvmField var wristServoHorizontalPosition: Double = 0.5
     @JvmField var wristServoVerticalPosition: Double = 0.0

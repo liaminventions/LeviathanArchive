@@ -5,7 +5,7 @@ class EndEffectorState {
     enum class ClawState {
         OPEN, CLOSED
     }
-    enum class LinearState {
+    enum class RailState {
         UP, DOWN
     }
     enum class WristState {

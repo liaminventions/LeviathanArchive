@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes
 
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.InstantCommand
+import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
@@ -9,10 +10,19 @@ import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.cmd.smec.closeClaw
+import org.firstinspires.ftc.teamcode.cmd.smec.openClaw
+import org.firstinspires.ftc.teamcode.cmd.smec.setArmPreset
+import org.firstinspires.ftc.teamcode.cmd.smec.setElbow
+import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
+import org.firstinspires.ftc.teamcode.cmd.smec.setRail
+import org.firstinspires.ftc.teamcode.cmd.smec.setWrist
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.subsystem.EndEffector
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.ElbowState
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
+import org.firstinspires.ftc.teamcode.util.TelescopeState
 
 enum class Macro {
     Intake,
@@ -83,9 +93,7 @@ class Commands(
         //TODO
     },robot.endEffector,robot.elbow,robot.telescope)
 
-    fun initCommand() = InstantCommand({
-        robot.endEffector.ready()
-    }, robot.endEffector)
+    fun initCommand() = robot.endEffector.ready()
 
     fun telescopeAdjustCommand(
         scale: Double
@@ -102,7 +110,7 @@ class Commands(
 
     fun intakeCommand() = InstantCommand({
         robot.endEffector.pivot.set(PivotState.UP)
-        robot.endEffector.linear.set(LinearState.UP)
+        robot.endEffector.rail.set(RailState.UP)
         robot.elbow.set(ElbowState.DOWN)
     //    robot.telescope.set(TelescopeState.INTAKE)
     //    robot.telescope.wait()
@@ -125,25 +133,23 @@ class Commands(
     )
 
     fun gotoHighBasketCommand() = SequentialCommandGroup(
-        robot.endEffector.claw.close(),
-        robot.endEffector.pivot.mid(),
-        robot.endEffector.linear.down(),
-        robot.endEffector.wrist.horizontal(),
-        robot.elbow.up(),
-        robot.telescope.high(),
-        WaitUntilCommand { robot.telescope.isFinished },
-        robot.endEffector.pivot.down(),
-        WaitCommand(200),
-        robot.endEffector.claw.open(),
-        WaitCommand(200)
+        ParallelCommandGroup(
+            closeClaw(),
+            setPivot(PivotState.MID),
+            setRail(RailState.DOWN),
+            setWrist(WristState.HORIZONTAL),
+            setElbow(ElbowState.UP),
+            setArmPreset(TelescopeState.HIGH)
+        ),
+        setPivot(PivotState.DOWN)
     )
 
     fun getDownFromBasketCommand() = SequentialCommandGroup(
-        robot.endEffector.claw.open(),
-        WaitCommand(500),
-        robot.endEffector.pivot.up(),
-        robot.telescope.compressed(),
-        WaitUntilCommand { robot.telescope.isFinished },
-        InstantCommand({ robot.elbow.set(ElbowState.DOWN) })
+        openClaw(),
+        ParallelCommandGroup(
+            setPivot(PivotState.UP),
+            setArmPreset(TelescopeState.IN),
+        ),
+        setElbow(ElbowState.DOWN)
     )
 }

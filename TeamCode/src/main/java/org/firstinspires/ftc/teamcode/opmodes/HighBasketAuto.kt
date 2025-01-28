@@ -18,10 +18,6 @@ open class HighBasketAuto(val alliance: Alliance): TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var commands: Commands
 
-    fun parkCmd() = cmd {
-        goto(Pose2D(22.0, -5.0, Math.toRadians(-45.0)), false)
-    }
-
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO)
         commands = Commands(robot, commandScheduler, driver, this)
@@ -33,11 +29,10 @@ open class HighBasketAuto(val alliance: Alliance): TurtlesOpMode() {
                 ParallelCommandGroup(
                     commands.gotoHighBasketCommand(),
                     SequentialCommandGroup(
-                        parkCmd(),
+                        goto(Pose2D(22.0, -5.0, Math.toRadians(-45.0)), false),
                         WaitCommand(200)
                     )
                 ),
-
                 commands.getDownFromBasketCommand(),
                 commands.initCommand(),
                 goto(Pose2D(-32.0,-52.0,Math.toRadians(45.0)), false),
@@ -61,9 +56,9 @@ open class HighBasketAuto(val alliance: Alliance): TurtlesOpMode() {
     }
 }
 
-@Autonomous(name = "RED 1+0 HB PARK")
+@Autonomous(name = "RED 1+0 HB PARK TEST")
 class RedAutoHB(): PreloadParkAuto(Alliance.RED)
 
 
-@Autonomous(name = "BLUE 1+0 HB PARK")
+@Autonomous(name = "BLUE 1+0 HB PARK TEST")
 class BlueAutoHB(): PreloadParkAuto(Alliance.RED)

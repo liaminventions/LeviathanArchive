@@ -30,7 +30,7 @@ open class DriverControlledWithCommands(
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
             InstantCommand({
                 robot.elbow.set(ElbowState.UP)
-                robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
+                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
                 robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
             }, robot.elbow)
         )
@@ -38,7 +38,7 @@ open class DriverControlledWithCommands(
             InstantCommand({
                 if ( robot.telescope.targetPos<=TelescopeTuning.lowPosition ) {
                     robot.elbow.set(ElbowState.DOWN)
-                    robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
+                    robot.endEffector.rail.set(EndEffectorState.RailState.UP)
                     robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
                 } else {
                     telemetry.addLine("Not moving elbow down because telescope is too high")
@@ -60,7 +60,7 @@ open class DriverControlledWithCommands(
                         claw.close()
                         pivot.mid()
                         wrist.horizontal()
-                        linear.down()
+                        rail.down()
                     }
                 }),
                 WaitUntilCommand { robot.telescope.isFinished },
@@ -88,17 +88,17 @@ open class DriverControlledWithCommands(
                     claw.open()
                     wrist.horizontal()
                     pivot.down()
-                    linear.up()
+                    rail.up()
                 }
             }),
             SequentialCommandGroup(
-                InstantCommand({ robot.endEffector.linear.down() }),
+                InstantCommand({ robot.endEffector.rail.down() }),
                 WaitCommand(500),
                 InstantCommand({ robot.endEffector.claw.close() }),
                 WaitCommand(500),
                 InstantCommand({
                     robot.endEffector.pivot.up()
-                    robot.endEffector.linear.up()
+                    robot.endEffector.rail.up()
                     robot.telescope.compressed()
                 })
             )
@@ -128,12 +128,12 @@ open class DriverControlledWithCommands(
         // SHARE AND OPTION - for linear
         driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
             InstantCommand({
-                robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
+                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
             }, robot.endEffector)
         )
         driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(
             InstantCommand({
-                robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
+                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
             }, robot.endEffector)
         )
 

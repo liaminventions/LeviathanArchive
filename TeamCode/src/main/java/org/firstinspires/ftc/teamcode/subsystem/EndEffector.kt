@@ -1,9 +1,14 @@
 package org.firstinspires.ftc.teamcode.subsystem
 
+import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
+import org.firstinspires.ftc.teamcode.cmd.smec.openClaw
+import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
+import org.firstinspires.ftc.teamcode.cmd.smec.setRail
+import org.firstinspires.ftc.teamcode.cmd.smec.setWrist
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
 import org.firstinspires.ftc.teamcode.util.ServoUtils.Companion.hasServoFinished
@@ -70,10 +75,10 @@ class EndEffector(
         )
     }
 
-    inner class Linear() {
+    inner class Rail() {
         var startTime: Long = 0L
         var previousPosition: Double = linearServo.position
-        var state: LinearState? = null
+        var state: RailState? = null
 
         /**
          * set position
@@ -88,21 +93,21 @@ class EndEffector(
          * set position
          * @param state the desired state
          */
-        fun set(state: LinearState) {
+        fun set(state: RailState) {
             set(when (state) {
-                LinearState.UP -> config.linearServoUpPosition
-                LinearState.DOWN -> config.linearServoDownPosition
+                RailState.UP -> config.railServoUpPosition
+                RailState.DOWN -> config.railServoDownPosition
             })
         }
 
-        fun up() = cmd { set(LinearState.UP) }
-        fun down() = cmd { set(LinearState.DOWN) }
+        fun up() = cmd { set(RailState.UP) }
+        fun down() = cmd { set(RailState.DOWN) }
 
         /**
          * toggle between up and down linear rail positions
          */
         fun toggle() {
-            val target = if (linearServo.position == config.linearServoUpPosition) LinearState.DOWN else LinearState.UP
+            val target = if (linearServo.position == config.railServoUpPosition) RailState.DOWN else RailState.UP
             return set(target)
         }
 
@@ -228,7 +233,7 @@ class EndEffector(
     }
 
     var pivot: Pivot = Pivot()
-    var linear: Linear = Linear()
+    var rail: Rail = Rail()
     var wrist: Wrist = Wrist()
     var claw: Claw = Claw()
 
@@ -237,18 +242,20 @@ class EndEffector(
      *
      * is run on init
      */
-    fun ready() {
-        pivot.set(PivotState.DOWN)
-        linear.set(LinearState.UP)
-        wrist.set(WristState.HORIZONTAL)
-        claw.set(ClawState.OPEN)
+    fun ready() = cmd {
+        SequentialCommandGroup(
+            setPivot(PivotState.DOWN),
+            setRail(RailState.UP),
+            setWrist(WristState.HORIZONTAL),
+            openClaw()
+        )
     }
 
     init { ready() }
 
     override fun periodic() {
         telemetry.addData("pivot", pivot.state)
-        telemetry.addData("linear", linear.state)
+        telemetry.addData("linear", rail.state)
         telemetry.addData("wrist", wrist.state)
         telemetry.addData("claw", claw.state)
     }

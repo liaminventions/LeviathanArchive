@@ -1,17 +1,12 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
-import com.arcrobotics.ftclib.command.SequentialCommandGroup
+import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
-import org.firstinspires.ftc.teamcode.cmd.smec.openClaw
-import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
-import org.firstinspires.ftc.teamcode.cmd.smec.setRail
-import org.firstinspires.ftc.teamcode.cmd.smec.setWrist
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
-import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
-import org.firstinspires.ftc.teamcode.util.ServoUtils.Companion.hasServoFinished
+import org.firstinspires.ftc.teamcode.states.EndEffectorState.*
 
 class EndEffector(
     val pivotServo: Servo,
@@ -23,9 +18,11 @@ class EndEffector(
     val config = EndEffectorTuning
 
     inner class Pivot() {
-        var startTime: Long = 0L
+        var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = pivotServo.position
         var state: PivotState? = null
+        var previousState: PivotState? = state
+        var isFinished = false
 
         /**
          * set position
@@ -46,12 +43,22 @@ class EndEffector(
                 PivotState.DOWN -> config.pivotServoDownPosition
                 PivotState.MID -> config.pivotServoMidPosition
             })
+            previousState = this.state
             this.state=state
         }
 
-        fun up() = cmd { set(PivotState.UP) }
-        fun down() = cmd { set(PivotState.DOWN) }
-        fun mid() = cmd { set(PivotState.MID) }
+        fun up() = cmd {
+            onInitialize { set(PivotState.UP) }
+            isFinished { isFinished }
+        }
+        fun down() = cmd {
+            onInitialize{ set(PivotState.DOWN) }
+            isFinished { isFinished }
+        }
+        fun mid() = cmd {
+            onInitialize { set(PivotState.MID) }
+            isFinished { isFinished }
+        }
 
         /**
          * manually adjust servo position
@@ -63,22 +70,23 @@ class EndEffector(
             set(pos)
         }
 
-        /**
-         * check if the servo has finished moving
-         */
-        fun isFinished(): Boolean =
-            hasServoFinished(
-                previousPosition,
-                pivotServo.position,
-                config.defaultServoMovementTime,
-                startTime
-        )
+        fun update() {
+            // calculate servo movement time based on last state
+            isFinished =
+                System.currentTimeMillis()-startTime >=
+                    if (state == PivotState.MID &&
+                        (previousState == PivotState.UP ||
+                                previousState == PivotState.DOWN))
+                        config.pivotMidTime else config.pivotToggleTime
+        }
+
     }
 
     inner class Rail() {
-        var startTime: Long = 0L
+        var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = linearServo.position
         var state: RailState? = null
+        var isFinished = false
 
         /**
          * set position
@@ -100,8 +108,14 @@ class EndEffector(
             })
         }
 
-        fun up() = cmd { set(RailState.UP) }
-        fun down() = cmd { set(RailState.DOWN) }
+        fun up() = cmd {
+            onInitialize { set(RailState.UP) }
+            isFinished { isFinished }
+        }
+        fun down() = cmd {
+            onInitialize { set(RailState.DOWN) }
+            isFinished { isFinished }
+        }
 
         /**
          * toggle between up and down linear rail positions
@@ -111,22 +125,16 @@ class EndEffector(
             return set(target)
         }
 
-        /**
-         * check if the servo has finished moving
-         */
-        fun isFinished(): Boolean =
-            hasServoFinished(
-                previousPosition,
-                linearServo.position,
-                config.defaultServoMovementTime,
-                startTime
-            )
+        fun update() {
+            isFinished = System.currentTimeMillis()-startTime >= config.railToggleTime
+        }
     }
 
     inner class Wrist() {
-        var startTime: Long = 0L
+        var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = wristServo.position
         var state: WristState? = null
+        var isFinished = false
 
         /**
          * set position
@@ -149,8 +157,14 @@ class EndEffector(
             this.state=state
         }
 
-        fun horizontal() = cmd {(WristState.HORIZONTAL)}
-        fun vertical() = cmd {(WristState.VERTICAL)}
+        fun horizontal() = cmd {
+            onInitialize { set(WristState.HORIZONTAL) }
+            isFinished { isFinished }
+        }
+        fun vertical() = cmd {
+            onInitialize { set(WristState.VERTICAL) }
+            isFinished { isFinished }
+        }
 
         /**
          * manually adjust servo position
@@ -170,22 +184,16 @@ class EndEffector(
             return set(target)
         }
 
-        /**
-         * check if the servo has finished moving
-         */
-        fun isFinished(): Boolean =
-            hasServoFinished(
-                previousPosition,
-                wristServo.position,
-                config.defaultServoMovementTime,
-                startTime
-            )
+        fun update() {
+            isFinished = System.currentTimeMillis()-startTime >= config.wristToggleTime
+        }
     }
 
     inner class Claw() {
-        var startTime: Long = 0L
+        var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = clawServo.position
         var state: ClawState? = null
+        var isFinished = false
 
         /**
          * set position
@@ -208,9 +216,14 @@ class EndEffector(
             this.state=state
         }
 
-        fun open() = cmd {(ClawState.OPEN)}
-        fun close() = cmd {(ClawState.CLOSED)}
-
+        fun open() = cmd {
+            onInitialize { set(ClawState.OPEN) }
+            isFinished { isFinished }
+        }
+        fun close() = cmd {
+            onInitialize { set(ClawState.CLOSED) }
+            isFinished { isFinished }
+        }
 
         /**
          * toggle claw position
@@ -220,16 +233,9 @@ class EndEffector(
             return set(target)
         }
 
-        /**
-         * check if the servo has finished moving
-         */
-        fun isFinished(): Boolean =
-            hasServoFinished(
-                previousPosition,
-                clawServo.position,
-                config.defaultServoMovementTime,
-                startTime
-            )
+        fun update() {
+            isFinished = System.currentTimeMillis()-startTime >= config.clawToggleTime
+        }
     }
 
     var pivot: Pivot = Pivot()
@@ -243,20 +249,32 @@ class EndEffector(
      * is run on init
      */
     fun ready() = cmd {
-        SequentialCommandGroup(
-            setPivot(PivotState.DOWN),
-            setRail(RailState.UP),
-            setWrist(WristState.HORIZONTAL),
-            openClaw()
+        ParallelCommandGroup(
+            pivot.down(),
+            rail.up(),
+            wrist.horizontal(),
+            claw.open()
         )
     }
 
     init { ready() }
 
+    fun updateAll() {
+        pivot.update()
+        rail.update()
+        wrist.update()
+        claw.update()
+    }
+
     override fun periodic() {
+        updateAll()
         telemetry.addData("pivot", pivot.state)
-        telemetry.addData("linear", rail.state)
+        telemetry.addData("rail", rail.state)
         telemetry.addData("wrist", wrist.state)
         telemetry.addData("claw", claw.state)
+        telemetry.addData("pivot isFinished", pivot.isFinished)
+        telemetry.addData("rail isFinished", rail.isFinished)
+        telemetry.addData("wrist isFinished", wrist.isFinished)
+        telemetry.addData("claw isFinished", claw.isFinished)
     }
 }

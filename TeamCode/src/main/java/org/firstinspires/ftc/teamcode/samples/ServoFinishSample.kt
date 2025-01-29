@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.samples
 
 import com.qualcomm.robotcore.hardware.Servo
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.defaultServoMovementTime
 import org.firstinspires.ftc.teamcode.util.ServoUtils
 
 class ServoFinishSample(
@@ -23,7 +22,7 @@ class ServoFinishSample(
         ServoUtils.hasServoFinished(
             previousPosition,
             myServo.position,
-            defaultServoMovementTime,
+            90.0 / 60.0, // approx. time for axon mini to move 60 deg in [ms/deg]
             startTime
         )
 }

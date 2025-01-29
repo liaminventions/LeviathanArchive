@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.Alliance
-import org.firstinspires.ftc.teamcode.util.EndEffectorState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.OpModeType
 
 open class HighBasketAuto(val alliance: Alliance): TurtlesOpMode() {

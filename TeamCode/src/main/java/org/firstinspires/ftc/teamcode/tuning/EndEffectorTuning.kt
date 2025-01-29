@@ -5,19 +5,25 @@ import com.acmerobotics.dashboard.config.Config
 @Config
 object EndEffectorTuning {
 
-    @JvmField var clawServoOpenPosition: Double = 0.5
-    @JvmField var clawServoClosedPosition: Double = 0.0
+    @JvmField var clawServoOpenPosition = 0.5
+    @JvmField var clawServoClosedPosition = 0.0
 
-    @JvmField var railServoUpPosition: Double = 0.0
-    @JvmField var railServoDownPosition: Double = 0.5
+    @JvmField var railServoUpPosition = 0.0
+    @JvmField var railServoDownPosition = 0.5
 
-    @JvmField var wristServoHorizontalPosition: Double = 0.5
-    @JvmField var wristServoVerticalPosition: Double = 0.0
+    @JvmField var wristServoHorizontalPosition = 0.5
+    @JvmField var wristServoVerticalPosition = 0.0
 
-    @JvmField var pivotServoUpPosition: Double = 0.1
-    @JvmField var pivotServoDownPosition: Double = 1.0
-    @JvmField var pivotServoMidPosition: Double = 0.5
+    @JvmField var pivotServoUpPosition = 0.1
+    @JvmField var pivotServoDownPosition = 1.0
+    @JvmField var pivotServoMidPosition = 0.5
 
-    @JvmField var defaultServoMovementTime: Double =
-        90.0 / 60.0 // approx. time for axon mini to move 60 deg in [ms/deg]
+    @JvmField var railToggleTime = 120L
+    @JvmField var clawToggleTime = 150L
+    @JvmField var wristToggleTime = 120L
+    @JvmField var pivotToggleTime = 150L
+    @JvmField var pivotMidTime = 120L
+
+    @JvmField var diffToggleTime = 150L
+    @JvmField var diffMidTime = 120L
 }

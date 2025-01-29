@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
-import org.firstinspires.ftc.teamcode.util.EndEffectorState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState
 
 open class DriverControlledWithCommands(
     private val alliance: Alliance

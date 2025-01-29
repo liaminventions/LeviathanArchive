@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.cmd.smec.setWrist
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.states.ElbowState
-import org.firstinspires.ftc.teamcode.util.EndEffectorState.*
+import org.firstinspires.ftc.teamcode.states.EndEffectorState.*
 import org.firstinspires.ftc.teamcode.states.TelescopeState
 
 enum class Macro {

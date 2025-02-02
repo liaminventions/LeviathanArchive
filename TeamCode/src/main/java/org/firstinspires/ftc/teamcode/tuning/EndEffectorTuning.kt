@@ -28,9 +28,10 @@ object EndEffectorTuning {
     @JvmField var diffToggleTime = 150L
     @JvmField var diffMidTime = 120L
 
-    @JvmField var diffUpPos = Vector2D(0.0,0.0)
-    @JvmField var diffDownPos = Vector2D(0.0,0.0)
-    @JvmField var diffMidPos = Vector2D(0.0,0.0)
-    @JvmField var diffHorizontalPos = Vector2D(0.0,0.0)
-    @JvmField var diffVerticalPos = Vector2D(0.0,0.0)
+    @JvmField var skewUp = 0.0
+    @JvmField var skewMid = 0.0
+    @JvmField var skewDown = 0.0
+
+    @JvmField var twistHorizontal = 0.0
+    @JvmField var twistVertical = 0.0
 }

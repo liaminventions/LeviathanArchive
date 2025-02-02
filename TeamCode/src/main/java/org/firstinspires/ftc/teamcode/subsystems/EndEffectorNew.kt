@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
+import android.os.strictmode.DiskWriteViolation
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
+import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.teamcode.states.DiffState
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.*
@@ -45,22 +47,21 @@ class EndEffectorNew(
             })
         }
 
-        fun up() = cmd {
-            onInitialize { set(RailState.UP) }
+        fun setCmd(state: RailState) = cmd {
+            onInitialize { set(state) }
             isFinished { isFinished }
         }
-        fun down() = cmd {
-            onInitialize { set(RailState.DOWN) }
-            isFinished { isFinished }
-        }
+
+        fun up() = setCmd(RailState.UP)
+        fun down() = setCmd(RailState.DOWN)
+
+        fun getToggleTarget() = if (linearServo.position == config.railServoUpPosition) RailState.DOWN else RailState.UP
 
         /**
          * toggle between up and down linear rail positions
          */
-        fun toggle() {
-            val target = if (linearServo.position == config.railServoUpPosition) RailState.DOWN else RailState.UP
-            return set(target)
-        }
+        fun toggle() = set(getToggleTarget())
+        fun toggleCmd() = setCmd(getToggleTarget())
 
         fun update() {
             isFinished = System.currentTimeMillis()-startTime >= config.railToggleTime
@@ -68,62 +69,51 @@ class EndEffectorNew(
     }
 
     // virtual wrapper classes for diffy
-    inner class Pivot(val diff: Diff) {
+    inner class Pivot(private val diff: Diff) {
         var state: PivotState? = null
         var isFinished = false
 
         fun set(state: PivotState) {
             this.state=state
             when(state) {
-                PivotState.UP -> diff.set(DiffState.UP)
-                PivotState.MID -> diff.set(DiffState.MID)
-                PivotState.DOWN -> diff.set(DiffState.DOWN)
+                PivotState.UP -> diff.set(PivotState.UP)
+                PivotState.MID -> diff.set(PivotState.MID)
+                PivotState.DOWN -> diff.set(PivotState.DOWN)
             }
         }
 
-        fun up() = cmd {
-            onInitialize { set(PivotState.UP) }
-            isFinished { isFinished }
-        }
-        fun down() = cmd {
-            onInitialize{ set(PivotState.DOWN) }
-            isFinished { isFinished }
-        }
-        fun mid() = cmd {
-            onInitialize { set(PivotState.MID) }
-            isFinished { isFinished }
-        }
+        fun setCmd(state: PivotState) = diff.setCmd(state)
+
+        fun up() = setCmd(PivotState.UP)
+        fun down() = setCmd(PivotState.DOWN)
+        fun mid() = setCmd(PivotState.MID)
 
         fun update() {
             isFinished=diff.isFinished
         }
     }
 
-    inner class Wrist(val diff: Diff) {
+    inner class Wrist(private val diff: Diff) {
         var state: WristState? = null
         var isFinished = false
 
         fun set(state: WristState) {
             this.state=state
             when (state) {
-                WristState.VERTICAL -> diff.set(DiffState.VERTICAL)
-                WristState.HORIZONTAL -> diff.set(DiffState.HORIZONTAL)
+                WristState.VERTICAL -> diff.set(WristState.VERTICAL)
+                WristState.HORIZONTAL -> diff.set(WristState.HORIZONTAL)
             }
         }
 
-        fun horizontal() = cmd {
-            onInitialize { set(WristState.HORIZONTAL) }
-            isFinished { isFinished }
-        }
-        fun vertical() = cmd {
-            onInitialize { set(WristState.VERTICAL) }
-            isFinished { isFinished }
-        }
+        fun setCmd(state: WristState) = diff.setCmd(state)
 
-        fun toggle() {
-            val target = if (state==WristState.VERTICAL) WristState.HORIZONTAL else WristState.VERTICAL
-            set(target)
-        }
+        fun horizontal() = setCmd(WristState.HORIZONTAL)
+        fun vertical() = setCmd(WristState.VERTICAL)
+
+        fun getToggleState() = if (state==WristState.VERTICAL) WristState.HORIZONTAL else WristState.VERTICAL
+
+        fun toggle() = set(getToggleState())
+        fun toggleCmd() = setCmd(getToggleState())
 
         fun update() {
             isFinished=diff.isFinished
@@ -131,13 +121,15 @@ class EndEffectorNew(
     }
 
     inner class Diff {
-        var state: DiffState? = null
-        var previousState: DiffState? = null
+        var skewState: PivotState? = null
+        var twistState: WristState? = null
+        var pSkewState = skewState
+        var pTwistState = twistState
         var leftStartTime: Long = System.currentTimeMillis()
         var rightStartTime: Long = System.currentTimeMillis()
-        var leftIsFinished = false
-        var rightIsFinished = false
-        var isFinished = false
+        var leftIsFinished = true
+        var rightIsFinished = true
+        var isFinished = true
 
         fun setLeft(position: Double) {
             leftIsFinished=false
@@ -150,40 +142,71 @@ class EndEffectorNew(
             rightDiff.position = position
         }
 
-        fun set(state: DiffState) {
-            previousState=this.state
-            this.state=state
+        fun setDiff(skew: Double, twist: Double) {
             isFinished=false
-            when(state) {
-                DiffState.UP -> {
-                    setLeft(config.diffUpPos.x)
-                    setRight(config.diffUpPos.y)
-                }
-                DiffState.DOWN -> {
-                    setLeft(config.diffDownPos.x)
-                    setRight(config.diffDownPos.y)
-                }
-                DiffState.MID -> {
-                    setLeft(config.diffMidPos.x)
-                    setRight(config.diffMidPos.y)
-                }
-                DiffState.HORIZONTAL -> {
-                    setLeft(config.diffHorizontalPos.x)
-                    setRight(config.diffHorizontalPos.y)
-                }
-                DiffState.VERTICAL -> {
-                    setLeft(config.diffVerticalPos.x)
-                    setRight(config.diffVerticalPos.y)
-                }
-            }
+            setLeft(skew+twist)
+            setRight(skew-twist)
         }
 
+        fun getSkew(skewState: PivotState) = when(skewState) {
+            PivotState.UP -> config.skewUp
+            PivotState.MID -> config.skewMid
+            PivotState.DOWN -> config.skewDown
+        }
+
+        fun getTwist(twistState: WristState) = when(twistState) {
+            WristState.HORIZONTAL -> config.twistHorizontal
+            WristState.VERTICAL -> config.twistVertical
+        }
+
+        fun set(skewState: PivotState) {
+            pSkewState = this.skewState
+            this.skewState = skewState
+            val targetSkew = getSkew(skewState)
+            val targetTwist = getTwist(this.twistState ?: WristState.HORIZONTAL)
+            setDiff(targetSkew, targetTwist)
+        }
+        fun set(twistState: WristState) {
+            pTwistState = this.twistState
+            this.twistState = twistState
+            val targetSkew = getSkew(this.skewState ?: PivotState.UP)
+            val targetTwist = getTwist(twistState)
+            setDiff(targetSkew, targetTwist)
+        }
+        fun set(skewState: PivotState, twistState: WristState) {
+            pSkewState = this.skewState
+            pTwistState = this.twistState
+            this.skewState = skewState
+            this.twistState = twistState
+            setDiff(getSkew(skewState), getTwist(twistState))
+        }
+
+        fun setCmd(skewState: PivotState) = cmd {
+            onInitialize { set(skewState) }
+            isFinished { isFinished }
+        }
+        fun setCmd(twistState: WristState) = cmd {
+            onInitialize { set(twistState) }
+            isFinished { isFinished }
+        }
+
+        fun setCmd(skewState: PivotState, twistState: WristState) = cmd {
+            onInitialize { set(skewState,twistState) }
+            isFinished { isFinished }
+        }
+
+        fun up() = setCmd(PivotState.UP)
+        fun down() = setCmd(PivotState.DOWN)
+        fun mid() = setCmd(PivotState.MID)
+        fun horizontal() = setCmd(WristState.HORIZONTAL)
+        fun vertical() = setCmd(WristState.VERTICAL)
+
         fun update() {
-            val moveTime = if (state == DiffState.MID &&
-                (previousState == DiffState.UP
-                        || previousState == DiffState.DOWN
-                        || previousState == DiffState.HORIZONTAL
-                        || previousState == DiffState.VERTICAL))
+            val moveTime = if (skewState == PivotState.MID &&
+                (pSkewState == PivotState.UP
+                        || pSkewState == PivotState.DOWN
+                        || pTwistState == WristState.HORIZONTAL
+                        || pTwistState == WristState.VERTICAL))
                 config.diffMidTime else config.diffToggleTime
             leftIsFinished = System.currentTimeMillis()-leftStartTime >= moveTime
             rightIsFinished = System.currentTimeMillis()-rightStartTime >= moveTime
@@ -218,22 +241,15 @@ class EndEffectorNew(
             this.state=state
         }
 
-        fun open() = cmd {
-            onInitialize { set(ClawState.OPEN) }
-            isFinished { isFinished }
-        }
-        fun close() = cmd {
-            onInitialize { set(ClawState.CLOSED) }
+        fun setCmd(state: ClawState) = cmd {
+            onInitialize { set(state) }
             isFinished { isFinished }
         }
 
-        /**
-         * toggle claw position
-         */
-        fun toggle() {
-            val target = if (clawServo.position == config.clawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
-            return set(target)
-        }
+        fun open() = setCmd(ClawState.OPEN)
+        fun close() = setCmd(ClawState.CLOSED)
+
+        fun toggle() = setCmd(if (clawServo.position == config.clawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED)
 
         fun update() {
             isFinished = System.currentTimeMillis()-startTime >= config.clawToggleTime
@@ -273,7 +289,8 @@ class EndEffectorNew(
         telemetry.addData("claw", claw.state)
         telemetry.addData("virtual pivot", pivot.state)
         telemetry.addData("virtual wrist", wrist.state)
-        telemetry.addData("diffy", diff.state)
+        telemetry.addData("diffy skew", diff.skewState)
+        telemetry.addData("diffy twist", diff.twistState)
         telemetry.addData("rail isFinished", rail.isFinished)
         telemetry.addData("claw isFinished", claw.isFinished)
         telemetry.addData("virtual pivot isFinished", pivot.isFinished)

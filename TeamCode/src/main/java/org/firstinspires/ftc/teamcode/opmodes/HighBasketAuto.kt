@@ -55,8 +55,8 @@ open class HighBasketAuto(val alliance: Alliance): TurtlesOpMode() {
 }
 
 @Autonomous(name = "RED 1+0 HB PARK TEST")
-class RedAutoHB(): PreloadParkAuto(Alliance.RED)
+class RedAutoHB : PreloadParkAuto(Alliance.RED)
 
 
 @Autonomous(name = "BLUE 1+0 HB PARK TEST")
-class BlueAutoHB(): PreloadParkAuto(Alliance.RED)
+class BlueAutoHB : PreloadParkAuto(Alliance.RED)

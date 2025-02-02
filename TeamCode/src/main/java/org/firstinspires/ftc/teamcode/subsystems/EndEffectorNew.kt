@@ -27,7 +27,7 @@ class EndEffectorNew(
 ): SubsystemBase() {
     val config = EndEffectorTuning
 
-    inner class Rail() {
+    inner class Rail {
         var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = linearServo.position
         var state: RailState? = null
@@ -138,7 +138,7 @@ class EndEffectorNew(
         }
     }
 
-    inner class Diff() {
+    inner class Diff {
         var state: DiffState? = null
         var previousState: DiffState? = null
         var leftStartTime: Long = System.currentTimeMillis()
@@ -179,7 +179,7 @@ class EndEffectorNew(
         }
     }
 
-    inner class Claw() {
+    inner class Claw {
         var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = clawServo.position
         var state: ClawState? = null

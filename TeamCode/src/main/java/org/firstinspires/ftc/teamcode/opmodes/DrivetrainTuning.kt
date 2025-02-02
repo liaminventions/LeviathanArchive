@@ -28,8 +28,8 @@ class DrivetrainTuning: TurtlesOpMode() {
         val currentAverage = currentSum / 4.0
         telemetry.addData("Drivetrain Power", power)
         telemetry.addData("Average Current", currentAverage)
-        println("pow: " + power)
-        println("current: " + currentAverage)
+        println("pow: $power")
+        println("current: $currentAverage")
         println("1:" + robot.drive.backLeft.getCurrent(CurrentUnit.AMPS))
         println("2:" + robot.drive.backRight.getCurrent(CurrentUnit.AMPS))
         println("3:" + robot.drive.frontLeft.getCurrent(CurrentUnit.AMPS))

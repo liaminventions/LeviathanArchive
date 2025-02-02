@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.states.Alliance
 
 @TeleOp(name = "High Basket Cycle Test")
-class HBCmdTest(): TurtlesOpMode() {
+class HBCmdTest : TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var commands: Commands
     override fun initialize() {

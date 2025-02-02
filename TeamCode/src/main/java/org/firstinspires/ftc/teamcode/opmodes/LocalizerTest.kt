@@ -12,9 +12,7 @@ class LocalizerTest() : TurtlesOpMode(), Parcelable {
     lateinit var leviathan: Leviathan
     lateinit var otosLocalizer: OTOSPoseEstimator
 
-    constructor(parcel: Parcel) : this() {
-
-    }
+    constructor(parcel: Parcel) : this()
 
     override fun initialize() {
         leviathan = Leviathan(hardwareMap, telemetry, Alliance.RED, OpModeType.AUTO)

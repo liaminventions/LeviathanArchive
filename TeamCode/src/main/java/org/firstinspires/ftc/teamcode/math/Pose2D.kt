@@ -44,7 +44,7 @@ open class Pose2D(val position: Vector2D, val heading: Double) {
 
     fun lerp(other: Pose2D, alpha: Double) = this + (other - this) * alpha
 
-    fun distanceTo(other: Pose2D) = Math.sqrt((x - other.x) * (x - other.x) + (y - other.y) * (y - other.y))
+    fun distanceTo(other: Pose2D) = sqrt((x - other.x) * (x - other.x) + (y - other.y) * (y - other.y))
 
     infix fun epsilonEquals(other: Pose2D) = x epsilonEquals other.x && y epsilonEquals other.y && heading epsilonEquals other.heading
 
@@ -61,4 +61,11 @@ open class Pose2D(val position: Vector2D, val heading: Double) {
     fun rotate(theta: Double) = Pose2D(position.rotate(theta), heading)
 
     override fun toString() = "Pose2D(x = $x, y = $y, heading = $heading)"
+    override fun hashCode(): Int {
+        var result = position.hashCode()
+        result = 31 * result + heading.hashCode()
+        result = 31 * result + x.hashCode()
+        result = 31 * result + y.hashCode()
+        return result
+    }
 }

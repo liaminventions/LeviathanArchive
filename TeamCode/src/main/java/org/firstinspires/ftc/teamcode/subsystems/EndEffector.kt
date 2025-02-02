@@ -17,7 +17,7 @@ class EndEffector(
 ): SubsystemBase() {
     val config = EndEffectorTuning
 
-    inner class Pivot() {
+    inner class Pivot {
         var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = pivotServo.position
         var state: PivotState? = null
@@ -82,7 +82,7 @@ class EndEffector(
 
     }
 
-    inner class Rail() {
+    inner class Rail {
         var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = linearServo.position
         var state: RailState? = null
@@ -130,7 +130,7 @@ class EndEffector(
         }
     }
 
-    inner class Wrist() {
+    inner class Wrist {
         var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = wristServo.position
         var state: WristState? = null
@@ -189,7 +189,7 @@ class EndEffector(
         }
     }
 
-    inner class Claw() {
+    inner class Claw {
         var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = clawServo.position
         var state: ClawState? = null

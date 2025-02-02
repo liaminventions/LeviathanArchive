@@ -45,8 +45,8 @@ class CommandBuilder {
     fun build(): CommandBase {
         return object : CommandBase() {
             init {
-                setName(name)
-                setSubsystem(subsystem)
+                name = name
+                subsystem = subsystem
                 addRequirements(*requirements.toTypedArray())
             }
 

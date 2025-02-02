@@ -25,7 +25,7 @@ object GotoProps {
     @JvmField var hPIDCoeffs = PIDCoefficients(-1.5, 0.0, 0.0)
 
     @JvmField var linearTolerance = 1.0 // inches
-    @JvmField var angularTolerance = Math.toRadians(1.5); // degrees
+    @JvmField var angularTolerance = Math.toRadians(1.5) // degrees
 
     @JvmField var maxSeconds = 10
 
@@ -77,7 +77,7 @@ fun goto(target: Pose2D, tangent: Boolean) = cmd {
 
         val targetHeading = if (tangent) (atan2(velocity.vyMetersPerSecond, velocity.vxMetersPerSecond) - PI - angle.radians).normalizeAngle() else (target - Pose2D(pose.x, pose.y, pose.rotation.radians)).heading.normalizeAngle()
         println("ialjflkwajf: " + (target - Pose2D(pose.x, pose.y, pose.rotation.radians)))
-        println("targetHeading: " + targetHeading)
+        println("targetHeading: $targetHeading")
         println("current angle: " + angle.radians)
 
         val xPower = xPID.calculate(pose.x, target.x)

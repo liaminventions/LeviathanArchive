@@ -5,9 +5,9 @@ import org.firstinspires.ftc.teamcode.util.PID
 import kotlin.math.PI
 
 class PIDSample(
-    val myEncoder: Encoder,
-    val startAngle: Double,
-    val startPos: Double,
+    myEncoder: Encoder,
+    startAngle: Double,
+    startPos: Double,
     val spoolDiameter: Double
 ) {
     val encoderResolution = 8192.0 // example for REV DUO Through-Bore encoder

@@ -265,10 +265,9 @@ class EndEffector(
      */
     fun ready() = cmd {
         ParallelCommandGroup(
-            pivot.down(),
             rail.up(),
-            wrist.horizontal(),
-            claw.open()
+            claw.open(),
+            diff.setCmd(PivotState.DOWN, WristState.HORIZONTAL)
         )
     }
 

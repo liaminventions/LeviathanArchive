@@ -28,10 +28,6 @@ fun setWrist(state: EndEffectorState.WristState) = DelayedCmd({
     ee.wrist.set(state)
 }, config.wristToggleTime)
 
-fun setPivot(position: Double) = DelayedCmd({
-    ee.pivot.set(position)
-}, 120)
-
 fun setPivot(state: EndEffectorState.PivotState) = DelayedCmd({
     ee.pivot.set(state)
 }, config.pivotToggleTime)

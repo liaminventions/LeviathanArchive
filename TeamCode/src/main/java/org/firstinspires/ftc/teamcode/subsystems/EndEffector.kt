@@ -9,82 +9,13 @@ import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.*
 
 class EndEffector(
-    val pivotServo: Servo,
     val linearServo: Servo,
-    val wristServo: Servo,
     val clawServo: Servo,
+    val rightDiff: Servo,
+    val leftDiff: Servo,
     val telemetry: Telemetry
 ): SubsystemBase() {
     val config = EndEffectorTuning
-
-    // note: only use isFinished from here once it is tested
-    // using the DriverControlledWithCommandsIsFinishedTest opmode
-    // (a long name i know lol
-
-    inner class Pivot {
-        var startTime: Long = System.currentTimeMillis()
-        var previousPosition: Double = pivotServo.position
-        var state: PivotState? = null
-        var previousState: PivotState? = state
-        var isFinished = false
-
-        /**
-         * set position
-         * @param position target angle
-         */
-        fun set(position: Double) {
-            previousPosition = pivotServo.position
-            startTime = System.currentTimeMillis()
-            pivotServo.position=position
-        }
-        /**
-         * set position
-         * @param state the desired state
-         */
-        fun set(state: PivotState) {
-            set(when (state) {
-                PivotState.UP -> config.pivotServoUpPosition
-                PivotState.DOWN -> config.pivotServoDownPosition
-                PivotState.MID -> config.pivotServoMidPosition
-            })
-            previousState = this.state
-            this.state=state
-        }
-
-        fun up() = cmd {
-            onInitialize { set(PivotState.UP) }
-            isFinished { isFinished }
-        }
-        fun down() = cmd {
-            onInitialize{ set(PivotState.DOWN) }
-            isFinished { isFinished }
-        }
-        fun mid() = cmd {
-            onInitialize { set(PivotState.MID) }
-            isFinished { isFinished }
-        }
-
-        /**
-         * manually adjust servo position
-         *
-         * @param change amount to change current position by
-         */
-        fun adjust(change: Double) {
-            val pos=pivotServo.position+change
-            set(pos)
-        }
-
-        fun update() {
-            // calculate servo movement time based on last state
-            isFinished =
-                System.currentTimeMillis()-startTime >=
-                    if (state == PivotState.MID &&
-                        (previousState == PivotState.UP ||
-                                previousState == PivotState.DOWN))
-                        config.pivotMidTime else config.pivotToggleTime
-        }
-
-    }
 
     inner class Rail {
         var startTime: Long = System.currentTimeMillis()
@@ -112,84 +43,170 @@ class EndEffector(
             })
         }
 
-        fun up() = cmd {
-            onInitialize { set(RailState.UP) }
+        fun setCmd(state: RailState) = cmd {
+            onInitialize { set(state) }
             isFinished { isFinished }
         }
-        fun down() = cmd {
-            onInitialize { set(RailState.DOWN) }
-            isFinished { isFinished }
-        }
+
+        fun up() = setCmd(RailState.UP)
+        fun down() = setCmd(RailState.DOWN)
+
+        fun getToggleTarget() = if (linearServo.position == config.railServoUpPosition) RailState.DOWN else RailState.UP
 
         /**
          * toggle between up and down linear rail positions
          */
-        fun toggle() {
-            val target = if (linearServo.position == config.railServoUpPosition) RailState.DOWN else RailState.UP
-            return set(target)
-        }
+        fun toggle() = set(getToggleTarget())
+        fun toggleCmd() = setCmd(getToggleTarget())
 
         fun update() {
             isFinished = System.currentTimeMillis()-startTime >= config.railToggleTime
         }
     }
 
-    inner class Wrist {
-        var startTime: Long = System.currentTimeMillis()
-        var previousPosition: Double = wristServo.position
+    // virtual wrapper classes for diffy
+    inner class Pivot(private val diff: Diff) {
+        var state: PivotState? = null
+        var isFinished = false
+
+        fun set(state: PivotState) {
+            this.state=state
+            when(state) {
+                PivotState.UP -> diff.set(PivotState.UP)
+                PivotState.MID -> diff.set(PivotState.MID)
+                PivotState.DOWN -> diff.set(PivotState.DOWN)
+            }
+        }
+
+        fun setCmd(state: PivotState) = diff.setCmd(state)
+
+        fun up() = setCmd(PivotState.UP)
+        fun down() = setCmd(PivotState.DOWN)
+        fun mid() = setCmd(PivotState.MID)
+
+        fun update() {
+            isFinished=diff.isFinished
+        }
+    }
+
+    inner class Wrist(private val diff: Diff) {
         var state: WristState? = null
         var isFinished = false
 
-        /**
-         * set position
-         * @param position target angle
-         */
-        fun set(position: Double) {
-            previousPosition = wristServo.position
-            startTime = System.currentTimeMillis()
-            wristServo.position=position
-        }
-        /**
-         * set position
-         * @param state the desired state
-         */
         fun set(state: WristState) {
-            set(when (state) {
-                WristState.VERTICAL -> config.wristServoVerticalPosition
-                WristState.HORIZONTAL -> config.wristServoHorizontalPosition
-            })
             this.state=state
+            when (state) {
+                WristState.VERTICAL -> diff.set(WristState.VERTICAL)
+                WristState.HORIZONTAL -> diff.set(WristState.HORIZONTAL)
+            }
         }
 
-        fun horizontal() = cmd {
-            onInitialize { set(WristState.HORIZONTAL) }
-            isFinished { isFinished }
-        }
-        fun vertical() = cmd {
-            onInitialize { set(WristState.VERTICAL) }
-            isFinished { isFinished }
-        }
+        fun setCmd(state: WristState) = diff.setCmd(state)
 
-        /**
-         * manually adjust servo position
-         *
-         * @param change amount to change current position by
-         */
-        fun adjust(change: Double) {
-            val pos = wristServo.position+change
-            set(pos)
-        }
+        fun horizontal() = setCmd(WristState.HORIZONTAL)
+        fun vertical() = setCmd(WristState.VERTICAL)
 
-        /**
-         * toggle wrist between horizontal and vertical
-         */
-        fun toggle() {
-            val target = if (wristServo.position == config.wristServoVerticalPosition) WristState.HORIZONTAL else WristState.VERTICAL
-            return set(target)
-        }
+        fun getToggleState() = if (state==WristState.VERTICAL) WristState.HORIZONTAL else WristState.VERTICAL
+
+        fun toggle() = set(getToggleState())
+        fun toggleCmd() = setCmd(getToggleState())
 
         fun update() {
-            isFinished = System.currentTimeMillis()-startTime >= config.wristToggleTime
+            isFinished=diff.isFinished
+        }
+    }
+
+    inner class Diff {
+        var skewState: PivotState? = null
+        var twistState: WristState? = null
+        var pSkewState = skewState
+        var pTwistState = twistState
+        var leftStartTime: Long = System.currentTimeMillis()
+        var rightStartTime: Long = System.currentTimeMillis()
+        var leftIsFinished = true
+        var rightIsFinished = true
+        var isFinished = true
+
+        fun setLeft(position: Double) {
+            leftIsFinished=false
+            leftStartTime = System.currentTimeMillis()
+            leftDiff.position = position
+        }
+        fun setRight(position: Double) {
+            rightIsFinished=false
+            rightStartTime = System.currentTimeMillis()
+            rightDiff.position = position
+        }
+
+        fun setDiff(skew: Double, twist: Double) {
+            isFinished=false
+            setLeft(skew+twist)
+            setRight(skew-twist)
+        }
+
+        fun getSkew(skewState: PivotState) = when(skewState) {
+            PivotState.UP -> config.skewUp
+            PivotState.MID -> config.skewMid
+            PivotState.DOWN -> config.skewDown
+        }
+
+        fun getTwist(twistState: WristState) = when(twistState) {
+            WristState.HORIZONTAL -> config.twistHorizontal
+            WristState.VERTICAL -> config.twistVertical
+        }
+
+        fun set(skewState: PivotState) {
+            pSkewState = this.skewState
+            this.skewState = skewState
+            val targetSkew = getSkew(skewState)
+            val targetTwist = getTwist(this.twistState ?: WristState.HORIZONTAL)
+            setDiff(targetSkew, targetTwist)
+        }
+        fun set(twistState: WristState) {
+            pTwistState = this.twistState
+            this.twistState = twistState
+            val targetSkew = getSkew(this.skewState ?: PivotState.UP)
+            val targetTwist = getTwist(twistState)
+            setDiff(targetSkew, targetTwist)
+        }
+        fun set(skewState: PivotState, twistState: WristState) {
+            pSkewState = this.skewState
+            pTwistState = this.twistState
+            this.skewState = skewState
+            this.twistState = twistState
+            setDiff(getSkew(skewState), getTwist(twistState))
+        }
+
+        fun setCmd(skewState: PivotState) = cmd {
+            onInitialize { set(skewState) }
+            isFinished { isFinished }
+        }
+        fun setCmd(twistState: WristState) = cmd {
+            onInitialize { set(twistState) }
+            isFinished { isFinished }
+        }
+
+        fun setCmd(skewState: PivotState, twistState: WristState) = cmd {
+            onInitialize { set(skewState,twistState) }
+            isFinished { isFinished }
+        }
+
+        fun up() = setCmd(PivotState.UP)
+        fun down() = setCmd(PivotState.DOWN)
+        fun mid() = setCmd(PivotState.MID)
+        fun horizontal() = setCmd(WristState.HORIZONTAL)
+        fun vertical() = setCmd(WristState.VERTICAL)
+
+        fun update() {
+            val moveTime = if (skewState == PivotState.MID &&
+                (pSkewState == PivotState.UP
+                        || pSkewState == PivotState.DOWN
+                        || pTwistState == WristState.HORIZONTAL
+                        || pTwistState == WristState.VERTICAL))
+                config.diffMidTime else config.diffToggleTime
+            leftIsFinished = System.currentTimeMillis()-leftStartTime >= moveTime
+            rightIsFinished = System.currentTimeMillis()-rightStartTime >= moveTime
+            isFinished = leftIsFinished && rightIsFinished
         }
     }
 
@@ -220,32 +237,26 @@ class EndEffector(
             this.state=state
         }
 
-        fun open() = cmd {
-            onInitialize { set(ClawState.OPEN) }
-            isFinished { isFinished }
-        }
-        fun close() = cmd {
-            onInitialize { set(ClawState.CLOSED) }
+        fun setCmd(state: ClawState) = cmd {
+            onInitialize { set(state) }
             isFinished { isFinished }
         }
 
-        /**
-         * toggle claw position
-         */
-        fun toggle() {
-            val target = if (clawServo.position == config.clawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED
-            return set(target)
-        }
+        fun open() = setCmd(ClawState.OPEN)
+        fun close() = setCmd(ClawState.CLOSED)
+
+        fun toggle() = setCmd(if (clawServo.position == config.clawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED)
 
         fun update() {
             isFinished = System.currentTimeMillis()-startTime >= config.clawToggleTime
         }
     }
 
-    var pivot: Pivot = Pivot()
-    var rail: Rail = Rail()
-    var wrist: Wrist = Wrist()
-    var claw: Claw = Claw()
+    var rail = Rail()
+    var claw = Claw()
+    var diff = Diff()
+    var pivot = Pivot(diff)
+    var wrist = Wrist(diff)
 
     /**
      * get the end effector ready to pick up samples from the ground
@@ -261,24 +272,27 @@ class EndEffector(
         )
     }
 
-    init { ready() }
-
     fun updateAll() {
-        pivot.update()
         rail.update()
-        wrist.update()
         claw.update()
+        diff.update()
+        pivot.update()
+        wrist.update()
     }
 
     override fun periodic() {
-        updateAll()
-        telemetry.addData("pivot", pivot.state)
         telemetry.addData("rail", rail.state)
-        telemetry.addData("wrist", wrist.state)
         telemetry.addData("claw", claw.state)
-        telemetry.addData("pivot isFinished", pivot.isFinished)
+        telemetry.addData("virtual pivot", pivot.state)
+        telemetry.addData("virtual wrist", wrist.state)
+        telemetry.addData("diffy skew", diff.skewState)
+        telemetry.addData("diffy twist", diff.twistState)
         telemetry.addData("rail isFinished", rail.isFinished)
-        telemetry.addData("wrist isFinished", wrist.isFinished)
         telemetry.addData("claw isFinished", claw.isFinished)
+        telemetry.addData("virtual pivot isFinished", pivot.isFinished)
+        telemetry.addData("virtual wrist isFinished", wrist.isFinished)
+        telemetry.addData("left diffy isFinished", diff.leftIsFinished)
+        telemetry.addData("right diffy isFinished", diff.rightIsFinished)
+        telemetry.addData("diffy isFinished", diff.isFinished)
     }
 }

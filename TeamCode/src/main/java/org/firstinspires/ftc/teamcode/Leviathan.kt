@@ -67,10 +67,10 @@ class Leviathan(
     lateinit var armEncoder: Encoder
 
     //endEffector servos
-    lateinit var pivotServo: Servo
-    lateinit var linearServo: Servo
-    lateinit var wristServo: Servo
     lateinit var clawServo: Servo
+    lateinit var linearServo: Servo
+    lateinit var leftDiffServo: Servo
+    lateinit var rightDiffServo: Servo
 
     // control hub
     lateinit var imu: IMU
@@ -157,9 +157,9 @@ class Leviathan(
         armMotor = motor("arm")
 
         clawServo = servo("claw")
-        wristServo = servo("wrist")
-        pivotServo = servo("pivot")
         linearServo = servo("linear")
+        leftDiffServo = servo("leftDiff")
+        rightDiffServo = servo("rightDiff")
 
         ptoLeft = crservo("leftClimb")
         ptoRight = crservo("rightClimb")
@@ -198,7 +198,7 @@ class Leviathan(
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
         telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, telescope)
-        endEffector = EndEffector(pivotServo,linearServo,wristServo,clawServo, rootTelemetry)
+        endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
     }
 
     fun initLoop() {

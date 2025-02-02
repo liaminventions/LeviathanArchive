@@ -76,7 +76,7 @@ open class DriverControlled(
             InstantCommand(robot.endEffector.claw::toggle, robot.endEffector))
 
         driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
-            if (robot.endEffector.pivotServo.position == pivotServoDownPosition) {
+            if (robot.endEffector.diff.skewState == EndEffectorState.PivotState.DOWN) {
                 robot.endEffector.rail.set(EndEffectorState.RailState.UP)
                 robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
             } else {

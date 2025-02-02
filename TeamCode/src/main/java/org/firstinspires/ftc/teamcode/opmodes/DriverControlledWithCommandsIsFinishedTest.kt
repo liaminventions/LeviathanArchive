@@ -158,3 +158,6 @@ open class DriverControlledWithCommandsIsFinishedTest(
     override fun runDuringInit() {
     }
 }
+
+@TeleOp(name = "Commands Test")
+class OpModeCommandsTest : DriverControlledWithCommandsIsFinishedTest(null)

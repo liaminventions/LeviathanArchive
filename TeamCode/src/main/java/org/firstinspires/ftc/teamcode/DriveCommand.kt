@@ -6,10 +6,12 @@ import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.states.Alliance
 
-class DriveCommand(val gamepad: GamepadEx, val drivetrain: MecanumDriveFieldCentric, val alliance: Alliance) :
+class DriveCommand(val gamepad: GamepadEx, val drivetrain: MecanumDriveFieldCentric, var alliance: Alliance?) :
     CommandBase() {
 
     override fun execute() {
+        // if alliance is null default to red
+        alliance ?: Alliance.RED
         // Movement is in field-relative WPI non-always-blue-origin, NOT robot relative
         var movement: Vector2D = if (alliance == Alliance.RED) {
             Vector2D(gamepad.leftY, gamepad.leftX)

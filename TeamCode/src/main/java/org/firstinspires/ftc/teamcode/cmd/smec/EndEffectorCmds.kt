@@ -35,3 +35,11 @@ fun setPivot(position: Double) = DelayedCmd({
 fun setPivot(state: EndEffectorState.PivotState) = DelayedCmd({
     ee.pivot.set(state)
 }, config.pivotToggleTime)
+
+fun railUp() = setRail(EndEffectorState.RailState.UP)
+fun railDown() = setRail(EndEffectorState.RailState.DOWN)
+fun wristHorizontal() = setWrist(EndEffectorState.WristState.HORIZONTAL)
+fun wristVertical() = setWrist(EndEffectorState.WristState.VERTICAL)
+fun pivotDown() = setPivot(EndEffectorState.PivotState.DOWN)
+fun pivotMid() = setPivot(EndEffectorState.PivotState.MID)
+fun pivotUp() = setPivot(EndEffectorState.PivotState.UP)

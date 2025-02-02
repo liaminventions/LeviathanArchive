@@ -52,56 +52,14 @@ open class DriverControlledWithCommands(
 
         // high basket toggle
         driver.getGamepadButton(GamepadKeys.Button.A).toggleWhenActive(
-            SequentialCommandGroup(
-                InstantCommand({
-                    robot.elbow.up()
-                    robot.telescope.high()
-                    robot.endEffector.apply {
-                        claw.close()
-                        pivot.mid()
-                        wrist.horizontal()
-                        rail.down()
-                    }
-                }),
-                WaitUntilCommand { robot.telescope.isFinished },
-                InstantCommand({ robot.endEffector.pivot.up() })
-            ),
-            SequentialCommandGroup(
-                InstantCommand({ robot.endEffector.claw.open() }),
-                WaitCommand(500),
-                InstantCommand({
-                    robot.endEffector.pivot.down()
-                    robot.elbow.mid()
-                }),
-                // is this needed??
-                WaitUntilCommand { robot.telescope.isFinished },
-                InstantCommand({ robot.elbow.down() })
-            )
+            commands.gotoHighBasketCommand(),
+            commands.getDownFromBasketCommand()
         )
 
         // intake from sub or ground toggle
         driver.getGamepadButton(GamepadKeys.Button.B).toggleWhenActive(
-            InstantCommand({
-                robot.elbow.down()
-                robot.telescope.compressed()
-                robot.endEffector.apply {
-                    claw.open()
-                    wrist.horizontal()
-                    pivot.down()
-                    rail.up()
-                }
-            }),
-            SequentialCommandGroup(
-                InstantCommand({ robot.endEffector.rail.down() }),
-                WaitCommand(500),
-                InstantCommand({ robot.endEffector.claw.close() }),
-                WaitCommand(500),
-                InstantCommand({
-                    robot.endEffector.pivot.up()
-                    robot.endEffector.rail.up()
-                    robot.telescope.compressed()
-                })
-            )
+            commands.intake(),
+            commands.getBackFromSub()
         )
 
         // todo

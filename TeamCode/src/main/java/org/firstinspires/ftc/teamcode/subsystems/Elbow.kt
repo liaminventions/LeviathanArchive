@@ -6,6 +6,7 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
 import org.firstinspires.ftc.teamcode.builder.cmd
+import org.firstinspires.ftc.teamcode.cmd.smec.elbow
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.PID
@@ -68,10 +69,19 @@ class Elbow(
         this.state = state
     }
 
-    fun up() = cmd { set(ElbowState.UP) }
-    fun down() = cmd { set(ElbowState.DOWN) }
-    fun mid() = cmd { set(ElbowState.MID) }
-    fun ready() = cmd { set(ElbowState.READY) }
+    fun setCmd(position: Double) = cmd {
+        onInitialize { set(position) }
+        isFinished { isFinished }
+    }
+    fun setCmd(state: ElbowState) = cmd {
+        onInitialize { set(state) }
+        isFinished { isFinished }
+    }
+
+    fun up() = setCmd(ElbowState.UP)
+    fun down() = setCmd(ElbowState.DOWN)
+    fun mid() = setCmd(ElbowState.MID)
+    fun ready() = setCmd(ElbowState.READY)
 
     /**
      * toggle between up and down positions

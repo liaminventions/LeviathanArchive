@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.states.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
+import org.firstinspires.ftc.teamcode.states.ElbowState
 
 import kotlin.math.PI
 
@@ -65,11 +66,20 @@ class Telescope(
         this.state = state
     }
 
-    fun compressed() = cmd { set(TelescopeState.IN) }
-    fun out() = cmd { set(TelescopeState.OUT) }
-    fun low() = cmd { set(TelescopeState.LOW) }
-    fun high() = cmd { set(TelescopeState.HIGH) }
-    fun intake() = cmd { set(TelescopeState.INTAKE) }
+    fun setCmd(position: Double) = cmd {
+        onInitialize { set(position) }
+        isFinished { isFinished }
+    }
+    fun setCmd(state: TelescopeState) = cmd {
+        onInitialize { set(state) }
+        isFinished { isFinished }
+    }
+
+    fun compressed() = setCmd(TelescopeState.IN)
+    fun out() = setCmd(TelescopeState.OUT)
+    fun low() = setCmd(TelescopeState.LOW)
+    fun high() = setCmd(TelescopeState.HIGH)
+    fun intake() = setCmd(TelescopeState.INTAKE)
 
     /**
      * adjust the telescope position

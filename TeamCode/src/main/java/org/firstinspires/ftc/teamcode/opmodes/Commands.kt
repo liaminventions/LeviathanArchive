@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
+import com.arcrobotics.ftclib.command.ParallelRaceGroup
 import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.gamepad.GamepadEx
@@ -10,11 +11,16 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.smec.closeClaw
 import org.firstinspires.ftc.teamcode.cmd.smec.openClaw
-import org.firstinspires.ftc.teamcode.cmd.smec.setArmPreset
+import org.firstinspires.ftc.teamcode.cmd.smec.pivotDown
+import org.firstinspires.ftc.teamcode.cmd.smec.pivotMid
+import org.firstinspires.ftc.teamcode.cmd.smec.pivotUp
+import org.firstinspires.ftc.teamcode.cmd.smec.railDown
+import org.firstinspires.ftc.teamcode.cmd.smec.railUp
+import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
 import org.firstinspires.ftc.teamcode.cmd.smec.setElbow
 import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
-import org.firstinspires.ftc.teamcode.cmd.smec.setRail
 import org.firstinspires.ftc.teamcode.cmd.smec.setWrist
+import org.firstinspires.ftc.teamcode.cmd.smec.wristHorizontal
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.states.ElbowState
@@ -129,24 +135,48 @@ class Commands(
     },robot.endEffector//,robot.telescope)
     )
 
-    fun gotoHighBasketCommand() = SequentialCommandGroup(
-        ParallelCommandGroup(
+    fun gotoHighBasketCommand() = ParallelCommandGroup(
             closeClaw(),
-            setPivot(PivotState.MID),
-            setRail(RailState.DOWN),
-            setWrist(WristState.HORIZONTAL),
+            pivotMid(),
+            railDown(),
+            wristHorizontal(),
             setElbow(ElbowState.UP),
-            setArmPreset(TelescopeState.HIGH)
-        ),
-        setPivot(PivotState.DOWN)
+            setTelescope(TelescopeState.HIGH)
     )
 
     fun getDownFromBasketCommand() = SequentialCommandGroup(
+        setPivot(PivotState.DOWN),
         openClaw(),
         ParallelCommandGroup(
-            setPivot(PivotState.UP),
-            setArmPreset(TelescopeState.IN),
+            pivotUp(),
+            setElbow(ElbowState.MID), // todo: test if this is needed
+            setTelescope(TelescopeState.IN),
         ),
-        setElbow(ElbowState.DOWN)
+        ParallelCommandGroup(
+            pivotUp(),
+            setElbow(ElbowState.DOWN)
+        ),
+        pivotDown()
+    )
+
+    fun intake() = SequentialCommandGroup(
+        setTelescope(TelescopeState.IN),
+        ParallelCommandGroup(
+            setElbow(ElbowState.DOWN),
+            openClaw(),
+            wristHorizontal(),
+            pivotDown(),
+            railUp()
+        )
+    )
+
+    fun getBackFromSub() = SequentialCommandGroup(
+        railDown(),
+        closeClaw(),
+        ParallelRaceGroup(
+            pivotUp(),
+            railUp(),
+            setTelescope(TelescopeState.IN)
+        )
     )
 }

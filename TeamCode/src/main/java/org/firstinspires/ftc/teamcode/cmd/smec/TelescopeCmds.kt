@@ -7,15 +7,14 @@ import org.firstinspires.ftc.teamcode.states.TelescopeState
 
 val telescope = Leviathan.instance.telescope
 
-fun setArmPreset(preset: TelescopeState) = cmd {
+fun setTelescope(position: Double) = telescope.setCmd(position)
+fun setTelescope(preset: TelescopeState) = telescope.setCmd(preset)
+
+fun adjustArm(adjustment: Double) = cmd {
     onInitialize {
-        telescope.set(preset)
+        telescope.adjust(adjustment)
     }
     isFinished {
         telescope.isFinished
     }
 }
-
-fun adjustArm(adjustment: Double) = DelayedCmd({
-    telescope.adjust(adjustment)
-}, 200)

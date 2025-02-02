@@ -6,11 +6,5 @@ import org.firstinspires.ftc.teamcode.states.ElbowState
 
 val elbow = Leviathan.instance.elbow
 
-fun setElbow(preset: ElbowState) = cmd {
-    onInitialize {
-        elbow.set(preset)
-    }
-    isFinished {
-        elbow.isFinished
-    }
-}
+fun setElbow(position: Double) = elbow.setCmd(position)
+fun setElbow(preset: ElbowState) = elbow.setCmd(preset)

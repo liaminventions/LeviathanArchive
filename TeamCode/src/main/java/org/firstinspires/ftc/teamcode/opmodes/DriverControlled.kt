@@ -8,7 +8,7 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
-import org.firstinspires.ftc.teamcode.cmd.smec.setArmPreset
+import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.subsystems.Climb
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.pivotServoDownPosition
@@ -69,7 +69,7 @@ open class DriverControlled(
             commands.grabCommand().andThen(
                 commands.travelCommand(),
                 WaitCommand(2 * 1000),
-                setArmPreset(TelescopeState.IN)
+                setTelescope(TelescopeState.IN)
                 ))
 
         driver.getGamepadButton(CIRCLE).whenPressed(

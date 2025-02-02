@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.tuning
 
 import com.acmerobotics.dashboard.config.Config
+import org.firstinspires.ftc.teamcode.math.Vector2D
 
 @Config
 object EndEffectorTuning {
@@ -26,4 +27,10 @@ object EndEffectorTuning {
 
     @JvmField var diffToggleTime = 150L
     @JvmField var diffMidTime = 120L
+
+    @JvmField var diffUpPos = Vector2D(0.0,0.0)
+    @JvmField var diffDownPos = Vector2D(0.0,0.0)
+    @JvmField var diffMidPos = Vector2D(0.0,0.0)
+    @JvmField var diffHorizontalPos = Vector2D(0.0,0.0)
+    @JvmField var diffVerticalPos = Vector2D(0.0,0.0)
 }

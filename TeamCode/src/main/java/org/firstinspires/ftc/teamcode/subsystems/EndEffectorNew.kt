@@ -5,19 +5,11 @@ import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
+import org.firstinspires.ftc.teamcode.states.DiffState
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.*
 
 // a backwards-compatible endEffector class for the rebuild with a diffy
-// todo: move this config to tuning so that it is configurable
-enum class DiffState(val leftPosition: Double, val rightPosition: Double) {
-    @JvmField UP(0.0,0.0),
-    @JvmField DOWN(0.0,0.0),
-    @JvmField MID(0.0,0.0),
-    @JvmField HORIZONTAL(0.0,0.0),
-    @JvmField VERTICAL(0.0,0.0)
-}
-
 class EndEffectorNew(
     val linearServo: Servo,
     val clawServo: Servo,
@@ -162,8 +154,28 @@ class EndEffectorNew(
             previousState=this.state
             this.state=state
             isFinished=false
-            setLeft(state.leftPosition)
-            setRight(state.rightPosition)
+            when(state) {
+                DiffState.UP -> {
+                    setLeft(config.diffUpPos.x)
+                    setRight(config.diffUpPos.y)
+                }
+                DiffState.DOWN -> {
+                    setLeft(config.diffDownPos.x)
+                    setRight(config.diffDownPos.y)
+                }
+                DiffState.MID -> {
+                    setLeft(config.diffMidPos.x)
+                    setRight(config.diffMidPos.y)
+                }
+                DiffState.HORIZONTAL -> {
+                    setLeft(config.diffHorizontalPos.x)
+                    setRight(config.diffHorizontalPos.y)
+                }
+                DiffState.VERTICAL -> {
+                    setLeft(config.diffVerticalPos.x)
+                    setRight(config.diffVerticalPos.y)
+                }
+            }
         }
 
         fun update() {

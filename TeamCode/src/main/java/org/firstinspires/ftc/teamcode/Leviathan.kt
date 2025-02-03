@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
+import com.qualcomm.robotcore.hardware.DigitalChannel
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.IMU
 import com.qualcomm.robotcore.hardware.Servo
@@ -76,6 +77,8 @@ class Leviathan(
     // control hub
     lateinit var imu: IMU
     lateinit var colorSensor: RevColorSensorV3
+    lateinit var pin0: DigitalChannel
+    lateinit var pin1: DigitalChannel
 
     //endregion
 
@@ -197,6 +200,10 @@ class Leviathan(
         colorSensor = hardwareMap.get(RevColorSensorV3::class.java, "color")
         // set speed to fast
         (colorSensor.deviceClient as LynxI2cDeviceSynch).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K)
+
+        // get pins too
+        pin0 = hardwareMap.digitalChannel.get("digital0")
+        pin1 = hardwareMap.digitalChannel.get("digital1")
 
         // construct mecanum
 

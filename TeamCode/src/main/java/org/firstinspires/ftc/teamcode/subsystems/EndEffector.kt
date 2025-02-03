@@ -85,6 +85,7 @@ class EndEffector(
         fun mid() = setCmd(PivotState.MID)
 
         fun update() {
+            state=diff.skewState
             isFinished=diff.isFinished
         }
     }
@@ -112,6 +113,7 @@ class EndEffector(
         fun toggleCmd() = setCmd(getToggleState())
 
         fun update() {
+            state=diff.twistState
             isFinished=diff.isFinished
         }
     }

@@ -15,7 +15,7 @@ class ConfigureColorRangefinder : LinearOpMode() {
     @Throws(InterruptedException::class)
     override fun runOpMode() {
         val crf =
-            ColorRangefinder(hardwareMap.get(RevColorSensorV3::class.java, "Color"))
+            ColorRangefinder(hardwareMap.get(RevColorSensorV3::class.java, "color"))
 
         /*
         Using this example configuration, you can detect all three sample colors based on which pin is reading true:

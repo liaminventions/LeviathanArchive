@@ -6,6 +6,7 @@ import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
+import com.qualcomm.robotcore.hardware.AnalogInput
 import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
@@ -30,6 +31,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Elbow
 import org.firstinspires.ftc.teamcode.subsystems.EndEffector
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystems.Telescope
+import org.firstinspires.ftc.teamcode.util.AbsoluteAnalogEncoder
 import org.firstinspires.ftc.teamcode.util.LimelightManager
 
 /**
@@ -73,6 +75,10 @@ class Leviathan(
     lateinit var linearServo: Servo
     lateinit var leftDiffServo: Servo
     lateinit var rightDiffServo: Servo
+
+    // axon analog feedback
+    lateinit var clawAnalog: AnalogInput
+    lateinit var clawEncoder: AbsoluteAnalogEncoder
 
     // control hub
     lateinit var imu: IMU
@@ -165,6 +171,9 @@ class Leviathan(
         leftDiffServo = servo("leftDiff")
         rightDiffServo = servo("rightDiff")
 
+        clawAnalog = hardwareMap.get(AnalogInput::class.java, "clawAnalog")
+        clawEncoder = AbsoluteAnalogEncoder(clawAnalog) // todo: check range
+
         ptoLeft = crservo("leftClimb")
         ptoRight = crservo("rightClimb")
 
@@ -205,8 +214,7 @@ class Leviathan(
         pin0 = hardwareMap.digitalChannel.get("digital0")
         pin1 = hardwareMap.digitalChannel.get("digital1")
 
-        // construct mecanum
-
+        // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
         telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, telescope)

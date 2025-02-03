@@ -71,11 +71,7 @@ class EndEffector(
 
         fun set(state: PivotState) {
             this.state=state
-            when(state) {
-                PivotState.UP -> diff.set(PivotState.UP)
-                PivotState.MID -> diff.set(PivotState.MID)
-                PivotState.DOWN -> diff.set(PivotState.DOWN)
-            }
+            diff.set(state)
         }
 
         fun setCmd(state: PivotState) = diff.setCmd(state)
@@ -96,10 +92,7 @@ class EndEffector(
 
         fun set(state: WristState) {
             this.state=state
-            when (state) {
-                WristState.VERTICAL -> diff.set(WristState.VERTICAL)
-                WristState.HORIZONTAL -> diff.set(WristState.HORIZONTAL)
-            }
+            diff.set(state)
         }
 
         fun setCmd(state: WristState) = diff.setCmd(state)

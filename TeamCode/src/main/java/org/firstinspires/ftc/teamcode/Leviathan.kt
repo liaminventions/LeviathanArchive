@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode
 
 import com.qualcomm.hardware.limelightvision.Limelight3A
+import com.qualcomm.hardware.lynx.LynxI2cDeviceSynch
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevColorSensorV3
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
@@ -21,14 +22,14 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
+import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.subsystems.Climb
-import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystems.Elbow
 import org.firstinspires.ftc.teamcode.subsystems.EndEffector
+import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystems.Telescope
-import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.util.LimelightManager
-import org.firstinspires.ftc.teamcode.states.OpModeType
 
 /**
  * 16461 Qualifications & States Robot
@@ -192,6 +193,10 @@ class Leviathan(
         frontLeft.direction = DcMotorSimple.Direction.REVERSE
         backRight.direction = DcMotorSimple.Direction.REVERSE
 
+        // get color sensor
+        colorSensor = hardwareMap.get(RevColorSensorV3::class.java, "color")
+        // set speed to fast
+        (colorSensor.deviceClient as LynxI2cDeviceSynch).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K)
 
         // construct mecanum
 

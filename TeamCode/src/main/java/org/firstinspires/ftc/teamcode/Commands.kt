@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes
+package org.firstinspires.ftc.teamcode
 
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.InstantCommand
@@ -8,7 +8,6 @@ import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
-import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.smec.closeClaw
 import org.firstinspires.ftc.teamcode.cmd.smec.openClaw
 import org.firstinspires.ftc.teamcode.cmd.smec.pivotDown
@@ -19,7 +18,6 @@ import org.firstinspires.ftc.teamcode.cmd.smec.railUp
 import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
 import org.firstinspires.ftc.teamcode.cmd.smec.setElbow
 import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
-import org.firstinspires.ftc.teamcode.cmd.smec.setWrist
 import org.firstinspires.ftc.teamcode.cmd.smec.wristHorizontal
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning

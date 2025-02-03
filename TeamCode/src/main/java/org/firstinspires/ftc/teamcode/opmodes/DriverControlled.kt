@@ -6,12 +6,12 @@ import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
+import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.subsystems.Climb
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning.pivotServoDownPosition
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
@@ -25,9 +25,8 @@ open class DriverControlled(
     lateinit var commands: Commands
 
     override fun initialize() {
-        // Initialize the robot first
         robot = Leviathan(hardwareMap, telemetry)
-        robot.init() // Initialize subsystems, including 'elbow'
+        robot.init()
 
         // Elbow toggle (UP and DOWN)
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(

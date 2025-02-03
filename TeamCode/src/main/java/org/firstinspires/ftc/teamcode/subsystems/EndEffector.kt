@@ -17,6 +17,10 @@ class EndEffector(
 ): SubsystemBase() {
     val config = EndEffectorTuning
 
+    // note: only use isFinished booleans from here once it is tested
+    // using the DriverControlledWithCommandsIsFinishedTest opmode
+    // (a long name i know lol)
+
     inner class Rail {
         var startTime: Long = System.currentTimeMillis()
         var previousPosition: Double = linearServo.position

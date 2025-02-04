@@ -1,32 +1,25 @@
 package org.firstinspires.ftc.teamcode.tuning
 
 import com.acmerobotics.dashboard.config.Config
-import org.firstinspires.ftc.teamcode.math.Vector2D
 
 @Config
 object EndEffectorTuning {
 
-    @JvmField var clawServoOpenPosition = 0.5
-    @JvmField var clawServoClosedPosition = 0.0
+    @JvmField var clawOpenPosition = 0.5
+    @JvmField var clawClosedPosition = 0.0
 
-    @JvmField var railServoUpPosition = 0.0
-    @JvmField var railServoDownPosition = 0.5
-
-    @JvmField var wristServoHorizontalPosition = 0.5
-    @JvmField var wristServoVerticalPosition = 0.0
-
-    @JvmField var pivotServoUpPosition = 0.1
-    @JvmField var pivotServoDownPosition = 1.0
-    @JvmField var pivotServoMidPosition = 0.5
+    @JvmField var railUpPosition = 0.0
+    @JvmField var railDownPosition = 0.5
 
     @JvmField var railToggleTime = 120L
     @JvmField var clawToggleTime = 150L
-    @JvmField var wristToggleTime = 120L
-    @JvmField var pivotToggleTime = 150L
-    @JvmField var pivotMidTime = 120L
 
     @JvmField var diffToggleTime = 150L
     @JvmField var diffMidTime = 120L
+
+    val pivotToggleTime = diffToggleTime
+    val pivotMidTime = diffMidTime
+    val wristToggleTime = diffMidTime
 
     @JvmField var skewUp = 0.0
     @JvmField var skewMid = 0.0
@@ -34,4 +27,6 @@ object EndEffectorTuning {
 
     @JvmField var twistHorizontal = 0.0
     @JvmField var twistVertical = 0.0
+
+    @JvmField var closedMargin = 0.01
 }

@@ -42,8 +42,8 @@ class EndEffector(
          */
         fun set(state: RailState) {
             set(when (state) {
-                RailState.UP -> config.railServoUpPosition
-                RailState.DOWN -> config.railServoDownPosition
+                RailState.UP -> config.railUpPosition
+                RailState.DOWN -> config.railDownPosition
             })
         }
 
@@ -55,7 +55,7 @@ class EndEffector(
         fun up() = setCmd(RailState.UP)
         fun down() = setCmd(RailState.DOWN)
 
-        fun getToggleTarget() = if (linearServo.position == config.railServoUpPosition) RailState.DOWN else RailState.UP
+        fun getToggleTarget() = if (linearServo.position == config.railUpPosition) RailState.DOWN else RailState.UP
 
         /**
          * toggle between up and down linear rail positions
@@ -230,8 +230,8 @@ class EndEffector(
          */
         fun set(state: ClawState) {
             set(when (state) {
-                ClawState.CLOSED -> config.clawServoClosedPosition
-                ClawState.OPEN -> config.clawServoOpenPosition
+                ClawState.CLOSED -> config.clawClosedPosition
+                ClawState.OPEN -> config.clawOpenPosition
             })
             this.state=state
         }
@@ -244,7 +244,7 @@ class EndEffector(
         fun open() = setCmd(ClawState.OPEN)
         fun close() = setCmd(ClawState.CLOSED)
 
-        fun toggle() = setCmd(if (clawServo.position == config.clawServoClosedPosition) ClawState.OPEN else ClawState.CLOSED)
+        fun toggle() = setCmd(if (clawServo.position == config.clawClosedPosition) ClawState.OPEN else ClawState.CLOSED)
 
         fun update() {
             isFinished = System.currentTimeMillis()-startTime >= config.clawToggleTime

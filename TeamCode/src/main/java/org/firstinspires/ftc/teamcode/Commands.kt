@@ -54,8 +54,8 @@ class Commands(
     private val opMode: TurtlesOpMode,
     private val alliance: Alliance?
 ) {
-    var intakeSuccess = false
-    var clawHasSample = false
+    var intakeSuccess = true
+    var clawHasSample = true
     lateinit var color: BLColor.Color
     var colorSensorEnabled = true
 
@@ -168,8 +168,8 @@ class Commands(
         }
 
     fun runIntake() = ConditionalCommand(
-        intake(), grabFromSub()
-    ) { !intakeSuccess }
+            intake(), grabFromSub()
+    ) { intakeSuccess }
 
     fun intakeReady() = SequentialCommandGroup(
         railUp(),
@@ -187,7 +187,7 @@ class Commands(
         InstantCommand({ intakeSuccess=false })
     )
 
-    fun getBackFromSub() = ParallelCommandGroup( // this was a race group before..??
+    fun getBackFromSub() = ParallelCommandGroup(
         pivotUp(),
         railUp(),
         setTelescope(TelescopeState.IN)

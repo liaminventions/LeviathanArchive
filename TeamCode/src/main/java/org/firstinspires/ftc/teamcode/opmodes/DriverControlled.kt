@@ -49,7 +49,7 @@ open class DriverControlled(
         )
 
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
-        commands = Commands(robot, commandScheduler, driver, this)
+        commands = Commands(robot, commandScheduler, driver, this, alliance)
         commandScheduler.schedule(commands.initCommand()) // todo: ensure this doesn't run on init
 
         /*driver.getGamepadButton(CROSS).whenPressed(

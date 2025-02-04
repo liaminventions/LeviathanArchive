@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode
 
 import com.arcrobotics.ftclib.command.CommandScheduler
+import com.arcrobotics.ftclib.command.ConditionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.ParallelRaceGroup
 import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
+import com.arcrobotics.ftclib.command.WaitCommand
+import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.cmd.smec.closeClaw
@@ -15,15 +18,21 @@ import org.firstinspires.ftc.teamcode.cmd.smec.pivotMid
 import org.firstinspires.ftc.teamcode.cmd.smec.pivotUp
 import org.firstinspires.ftc.teamcode.cmd.smec.railDown
 import org.firstinspires.ftc.teamcode.cmd.smec.railUp
-import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
 import org.firstinspires.ftc.teamcode.cmd.smec.setElbow
 import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
+import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
 import org.firstinspires.ftc.teamcode.cmd.smec.wristHorizontal
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
-import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
+import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
-import org.firstinspires.ftc.teamcode.states.EndEffectorState.*
+import org.firstinspires.ftc.teamcode.states.EndEffectorState.ClawState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState.PivotState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState.RailState
 import org.firstinspires.ftc.teamcode.states.TelescopeState
+import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
+import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
+import org.firstinspires.ftc.teamcode.util.BLColor
+
 
 enum class Macro {
     Intake,
@@ -42,22 +51,14 @@ class Commands(
     private val robot: Leviathan,
     private val commandScheduler: CommandScheduler,
     private val driver: GamepadEx,
-    private val opMode: TurtlesOpMode
+    private val opMode: TurtlesOpMode,
+    private val alliance: Alliance?
 ) {
-    var currentMacro: Macro? = null
+    var intakeSuccess = false
+    var clawHasSample = false
+    lateinit var color: BLColor.Color
+    var colorSensorEnabled = true
 
-    fun invoke(macro: Macro, highLow: HighLow) {
-        when (macro) {
-            Macro.Basket -> {
-                commandScheduler.schedule(basketCommand(highLow))
-            }
-            Macro.Chamber -> {
-                commandScheduler.schedule(chamberCommand(highLow))
-            }
-            else -> {}
-        }
-        currentMacro = macro
-    }
 //    fun enableWristControl() {
 //        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
 //            wristHorizontalCommand()
@@ -157,24 +158,69 @@ class Commands(
         pivotDown()
     )
 
+    fun updateColor() = InstantCommand({ color = BLColor(robot.pin0,robot.pin1).color })
+
+    fun rightColor(): Boolean =
+        when(alliance) {
+            Alliance.RED -> color != BLColor.Color.BLUE
+            Alliance.BLUE -> color != BLColor.Color.RED
+            null -> true
+        }
+
+    fun runIntake() = ConditionalCommand(
+        intake(), grabFromSub()
+    ) { !intakeSuccess }
+
+    fun intakeReady() = SequentialCommandGroup(
+        railUp(),
+        openClaw(),
+        pivotDown()
+    )
+
     fun intake() = SequentialCommandGroup(
         setTelescope(TelescopeState.IN),
         ParallelCommandGroup(
             setElbow(ElbowState.DOWN),
-            openClaw(),
             wristHorizontal(),
-            pivotDown(),
-            railUp()
-        )
+        ),
+        intakeReady(),
+        InstantCommand({ intakeSuccess=false })
     )
 
-    fun getBackFromSub() = SequentialCommandGroup(
+    fun getBackFromSub() = ParallelCommandGroup( // this was a race group before..??
+        pivotUp(),
+        railUp(),
+        setTelescope(TelescopeState.IN)
+    )
+
+    // wait until the claw has closed
+    // (without a sample)
+    fun waitClaw() = WaitUntilCommand {
+        robot.clawEncoder.position in
+                EndEffectorTuning.clawClosedPosition - EndEffectorTuning.closedMargin..
+                EndEffectorTuning.clawClosedPosition + EndEffectorTuning.closedMargin
+    }
+
+    fun disableColorSensor() = InstantCommand({ colorSensorEnabled = false })
+
+    // attempt to grab a sample
+    // if it was the wrong color or if it was not grabbed,
+    // this will reset back to the intake ready pos
+    // otherwise it'll come back from the sub
+    fun grabFromSub() = SequentialCommandGroup(
+        InstantCommand({ clawHasSample=false }),
         railDown(),
-        closeClaw(),
-        ParallelRaceGroup(
-            pivotUp(),
-            railUp(),
-            setTelescope(TelescopeState.IN)
-        )
+        ParallelCommandGroup(
+            closeClaw(),
+            ParallelRaceGroup(
+                waitClaw(),
+                WaitCommand(EndEffectorTuning.clawToggleTime).andThen(InstantCommand({ clawHasSample=true }))
+            ),
+        ),
+        updateColor(),
+        ConditionalCommand(
+            getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
+            intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
+        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) && clawHasSample }
     )
 }

@@ -19,7 +19,7 @@ open class HighBasketAuto(val alliance: Alliance): TurtlesOpMode() {
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO)
-        commands = Commands(robot, commandScheduler, driver, this)
+        commands = Commands(robot, commandScheduler, driver, this, alliance)
 
         robot.init()
         commandScheduler.schedule(

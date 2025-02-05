@@ -77,8 +77,8 @@ class Leviathan(
     lateinit var rightDiffServo: Servo
 
     // axon analog feedback
-    lateinit var clawAnalog: AnalogInput
-    lateinit var clawEncoder: AbsoluteAnalogEncoder
+//    lateinit var clawAnalog: AnalogInput
+//    lateinit var clawEncoder: AbsoluteAnalogEncoder
 
     // control hub
     lateinit var imu: IMU
@@ -171,8 +171,8 @@ class Leviathan(
         leftDiffServo = servo("leftDiff")
         rightDiffServo = servo("rightDiff")
 
-        clawAnalog = hardwareMap.get(AnalogInput::class.java, "clawAnalog")
-        clawEncoder = AbsoluteAnalogEncoder(clawAnalog) // todo: check range
+//        clawAnalog = hardwareMap.get(AnalogInput::class.java, "clawAnalog")
+//        clawEncoder = AbsoluteAnalogEncoder(clawAnalog) // todo: check range
 
         ptoLeft = crservo("leftClimb")
         ptoRight = crservo("rightClimb")

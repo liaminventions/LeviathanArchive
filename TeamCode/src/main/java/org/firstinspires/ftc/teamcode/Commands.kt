@@ -46,7 +46,7 @@ class Commands(
     private val alliance: Alliance?
 ) {
     var intakeSuccess = true
-    var clawHasSample = false
+//    var clawHasSample = false
     lateinit var color: BLColor.Color
     var colorSensorEnabled = true
 
@@ -186,11 +186,11 @@ class Commands(
 
     // wait until the claw has closed
     // (without a sample)
-    fun waitClaw() = WaitUntilCommand {
-        robot.clawEncoder.position in
-                EndEffectorTuning.clawClosedPosition - EndEffectorTuning.closedMargin..
-                EndEffectorTuning.clawClosedPosition + EndEffectorTuning.closedMargin
-    }
+//    fun waitClaw() = WaitUntilCommand {
+//        robot.clawEncoder.position in
+//                EndEffectorTuning.clawClosedPosition - EndEffectorTuning.closedMargin..
+//                EndEffectorTuning.clawClosedPosition + EndEffectorTuning.closedMargin
+//    }
 
     fun disableColorSensor() = InstantCommand({ colorSensorEnabled = false })
 
@@ -199,19 +199,20 @@ class Commands(
     // this will reset back to the intake ready pos
     // otherwise it'll come back from the sub
     fun grabFromSub() = SequentialCommandGroup(
-        InstantCommand({ clawHasSample=false }),
+//        InstantCommand({ clawHasSample=false }),
         railDown(),
-        ParallelCommandGroup(
-            closeClaw(),
-            ParallelRaceGroup(
-                waitClaw(),
-                WaitCommand(EndEffectorTuning.clawToggleTime).andThen(InstantCommand({ clawHasSample=true }))
-            ),
-        ),
+//        ParallelCommandGroup(
+//            closeClaw(),
+//            ParallelRaceGroup(
+//                waitClaw(),
+//                WaitCommand(EndEffectorTuning.clawToggleTime).andThen(InstantCommand({ clawHasSample=true }))
+//            ),
+//        ),
+        closeClaw(),
         updateColor(),
         ConditionalCommand(
             getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
             intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
-        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) && clawHasSample }
+        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) } // && clawHasSample }
     )
 }

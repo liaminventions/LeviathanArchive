@@ -55,7 +55,7 @@ class Commands(
     private val alliance: Alliance?
 ) {
     var intakeSuccess = true
-    var clawHasSample = true
+    var clawHasSample = false
     lateinit var color: BLColor.Color
     var colorSensorEnabled = true
 

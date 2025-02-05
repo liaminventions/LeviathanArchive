@@ -33,15 +33,6 @@ import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.BLColor
 
-
-enum class Macro {
-    Intake,
-    Travel,
-    Basket,
-    Chamber,
-    Init
-}
-
 enum class HighLow {
     High,
     Low

@@ -41,7 +41,7 @@ class Telescope(
     /**
      * boolean that is true if the pid has reached the target
      */
-    val isFinished = pid.isFinished(config. tolerance)
+    val isFinished = pid.isFinished(config.tolerance)
 
     /**
      * set the position of the slide
@@ -105,6 +105,6 @@ class Telescope(
         telemetry.addData("telescope current", pid.position)
         telemetry.addData("telescope state", state)
         telemetry.addData("telescope target", pid.targetPos)
-        telemetry.addData("elbow error", pid.error)
+        telemetry.addData("telescope error", pid.error)
     }
 }

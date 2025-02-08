@@ -64,10 +64,12 @@ class Leviathan(
     //region Scoring Mechanism
     lateinit var extensionMotor1: DcMotorEx
     lateinit var extensionMotor2: DcMotorEx
+    lateinit var extensionMotor3: DcMotorEx
     lateinit var armServo: CRServo
 
     // TODO: Don't store our motors here!
     lateinit var extensionEncoder: Encoder
+    lateinit var arm: DcMotorEx // note: not a motor: just an encoder
     lateinit var armEncoder: Encoder
 
     //endEffector servos
@@ -82,7 +84,7 @@ class Leviathan(
 
     // control hub
     lateinit var imu: IMU
-    lateinit var colorSensor: RevColorSensorV3
+//    lateinit var colorSensor: RevColorSensorV3
     lateinit var pin0: DigitalChannel
     lateinit var pin1: DigitalChannel
 
@@ -148,8 +150,10 @@ class Leviathan(
         backLeft = motor("backLeft")
         backRight = motor("backRight")
 
+        arm = motor("arm")
+
         extensionEncoder = Encoder(backLeft)
-        armEncoder = Encoder(frontLeft)
+        armEncoder = Encoder(arm)
 
         backLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         frontLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
@@ -164,6 +168,8 @@ class Leviathan(
 
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
+        extensionMotor3 = motor("extension3")
+
         armServo = crservo("armServo")
 
         clawServo = servo("claw")
@@ -205,17 +211,17 @@ class Leviathan(
         backRight.direction = DcMotorSimple.Direction.REVERSE
 
         // get color sensor
-        colorSensor = hardwareMap.get(RevColorSensorV3::class.java, "color")
+//        colorSensor = hardwareMap.get(RevColorSensorV3::class.java, "color")
         // set speed to fast
-        (colorSensor.deviceClient as LynxI2cDeviceSynch).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K)
+//        (colorSensor.deviceClient as LynxI2cDeviceSynch).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K)
 
         // get pins too
-        pin0 = hardwareMap.digitalChannel.get("digital0")
-        pin1 = hardwareMap.digitalChannel.get("digital1")
+//        pin0 = hardwareMap.digitalChannel.get("digital0")
+//        pin1 = hardwareMap.digitalChannel.get("digital1")
 
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
-        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, extensionMotor3, rootTelemetry)
         elbow = Elbow(armServo, armEncoder, rootTelemetry, telescope)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
     }

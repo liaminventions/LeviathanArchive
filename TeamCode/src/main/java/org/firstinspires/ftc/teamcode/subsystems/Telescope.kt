@@ -17,6 +17,7 @@ class Telescope(
     telescopeEncoder: Encoder,
     val telescopeMotor1: DcMotorEx,
     val telescopeMotor2: DcMotorEx,
+    val telescopeMotor3: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
     val config = TelescopeTuning
@@ -101,6 +102,7 @@ class Telescope(
 
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower
+        telescopeMotor3.power = telescopeMotorPower
 
         telemetry.addData("telescope current", pid.position)
         telemetry.addData("telescope state", state)

@@ -103,8 +103,8 @@ class Elbow(
 
         // Encoder is inverted- we negate the position to fix the range
         // to positive going up, and negative going down
-        elbowServo.power = -pid.power(config.PID.p, config.PID.i, config.PID.d) -
-                (previousReference.velocity / config.freeSpeed) +
+        elbowServo.power = pid.power(config.PID.p, config.PID.i, config.PID.d) +
+                (previousReference.velocity / config.freeSpeed) -
                 min(0.0, cos(2.0 * Math.PI * pid.rotations) *
                         (config.baseKG + ((config.farKG - config.baseKG) / config.farKGTelescopePosition)
                                 * telescope.pid.position))

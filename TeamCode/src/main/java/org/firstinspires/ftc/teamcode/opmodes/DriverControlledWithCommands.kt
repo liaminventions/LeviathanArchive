@@ -58,7 +58,7 @@ open class DriverControlledWithCommands(
         driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(commands.runIntake())
 
         // disable color sensor
-        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
+//        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
 
         // todo
 //        driver.getGamepadButton(CIRCLE).whenPressed(

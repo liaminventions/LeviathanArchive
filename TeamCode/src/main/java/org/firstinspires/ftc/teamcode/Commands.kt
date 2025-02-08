@@ -47,8 +47,8 @@ class Commands(
 ) {
     var intakeSuccess = true
 //    var clawHasSample = false
-    lateinit var color: BLColor.Color
-    var colorSensorEnabled = true
+//    lateinit var color: BLColor.Color
+//    var colorSensorEnabled = true
 
 //    fun enableWristControl() {
 //        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(
@@ -149,14 +149,14 @@ class Commands(
         pivotDown()
     )
 
-    fun updateColor() = InstantCommand({ color = BLColor(robot.pin0,robot.pin1).color })
+//    fun updateColor() = InstantCommand({ color = BLColor(robot.pin0,robot.pin1).color })
 
-    fun rightColor(): Boolean =
-        when(alliance) {
-            Alliance.RED -> color != BLColor.Color.BLUE
-            Alliance.BLUE -> color != BLColor.Color.RED
-            null -> true
-        }
+//    fun rightColor(): Boolean =
+//        when(alliance) {
+//            Alliance.RED -> color != BLColor.Color.BLUE
+//            Alliance.BLUE -> color != BLColor.Color.RED
+//            null -> true
+//        }
 
     fun runIntake() = ConditionalCommand(
             intake(), grabFromSub()
@@ -192,7 +192,7 @@ class Commands(
 //                EndEffectorTuning.clawClosedPosition + EndEffectorTuning.closedMargin
 //    }
 
-    fun disableColorSensor() = InstantCommand({ colorSensorEnabled = false })
+//    fun disableColorSensor() = InstantCommand({ colorSensorEnabled = false })
 
     // attempt to grab a sample
     // if it was the wrong color or if it was not grabbed,
@@ -209,10 +209,11 @@ class Commands(
 //            ),
 //        ),
         closeClaw(),
-        updateColor(),
-        ConditionalCommand(
-            getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
-            intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
-        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) } // && clawHasSample }
+        getBackFromSub()
+//        updateColor(),
+//        ConditionalCommand(
+//            getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
+//            intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
+//        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) } // && clawHasSample }
     )
 }

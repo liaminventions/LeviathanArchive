@@ -197,7 +197,6 @@ class Leviathan(
         frontLeft.direction = DcMotorSimple.Direction.REVERSE
         backRight.direction = DcMotorSimple.Direction.REVERSE
 
-        armMotor.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         extensionMotor1.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         extensionMotor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 

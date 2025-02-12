@@ -71,8 +71,9 @@ open class DriverControlled(
                 setTelescope(TelescopeState.IN)
                 ))
 
-        driver.getGamepadButton(CIRCLE).whenPressed(
-            InstantCommand(robot.endEffector.claw::toggle, robot.endEffector))
+        driver.getGamepadButton(CIRCLE).toggleWhenActive(
+            robot.endEffector.claw.close(), robot.endEffector.claw.open()
+        )
 
         driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
             if (robot.endEffector.diff.skewState == EndEffectorState.PivotState.DOWN) {
@@ -92,16 +93,8 @@ open class DriverControlled(
             { false }))
 
         // SHARE AND OPTION - for linear
-        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
-            InstantCommand({
-                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
-            }, robot.endEffector)
-        )
-        driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(
-            InstantCommand({
-                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
-            }, robot.endEffector)
-        )
+        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(robot.endEffector.rail.up())
+        driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(robot.endEffector.rail.down())
         // Pivot controls
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
             InstantCommand({

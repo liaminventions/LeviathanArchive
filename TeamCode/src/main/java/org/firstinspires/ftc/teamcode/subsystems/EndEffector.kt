@@ -139,8 +139,8 @@ class EndEffector(
 
         fun setDiff(skew: Double, twist: Double) {
             isFinished=false
-            setLeft(skew+twist)
-            setRight(skew-twist)
+            setLeft((twist + config.twistCenter) - (skew + config.skewCenter) + 0.5)
+            setRight((twist + config.twistCenter) + (skew + config.skewCenter) + 0.5)
         }
 
         fun getSkew(skewState: PivotState) = when(skewState) {
@@ -229,11 +229,11 @@ class EndEffector(
          * @param state the desired state
          */
         fun set(state: ClawState) {
+            this.state=state
             set(when (state) {
                 ClawState.CLOSED -> config.clawClosedPosition
                 ClawState.OPEN -> config.clawOpenPosition
             })
-            this.state=state
         }
 
         fun setCmd(state: ClawState) = cmd {
@@ -279,6 +279,7 @@ class EndEffector(
     }
 
     override fun periodic() {
+        updateAll()
         telemetry.addData("rail", rail.state)
         telemetry.addData("claw", claw.state)
         telemetry.addData("virtual pivot", pivot.state)

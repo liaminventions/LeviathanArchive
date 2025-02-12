@@ -29,6 +29,8 @@ open class DriverControlledWithCommandsIsFinishedTest(
         robot = Leviathan(hardwareMap, telemetry)
         robot.init() // Initialize subsystems, including 'elbow'
 
+        commands = Commands(robot, commandScheduler, driver, this, null)
+
         // Elbow toggle (UP and DOWN)
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
             InstantCommand({

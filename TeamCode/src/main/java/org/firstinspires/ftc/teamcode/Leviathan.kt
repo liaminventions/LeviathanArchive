@@ -69,7 +69,7 @@ class Leviathan(
 
     // TODO: Don't store our motors here!
     lateinit var extensionEncoder: Encoder
-    lateinit var arm: DcMotorEx // note: not a motor: just an encoder
+    // lateinit var arm: DcMotorEx // note: not a motor: just an encoder
     lateinit var armEncoder: Encoder
 
     //endEffector servos
@@ -150,25 +150,29 @@ class Leviathan(
         backLeft = motor("backLeft")
         backRight = motor("backRight")
 
-        arm = motor("arm")
+        //arm = motor("arm")
 
-        extensionEncoder = Encoder(backLeft)
-        armEncoder = Encoder(arm)
-
-        backLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
-        frontLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
+        //backLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
+        //frontLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
 
         backRight.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         backLeft.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         frontRight.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         frontLeft.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
 
-        extensionEncoder.reset()
-        armEncoder.reset()
 
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
         extensionMotor3 = motor("extension3")
+        extensionEncoder = Encoder(extensionMotor1)
+        armEncoder = Encoder(motor("arm"))
+        extensionMotor1.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
+        extensionMotor3.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
+        extensionMotor1.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
+        extensionMotor3.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
+        extensionEncoder.reset()
+        armEncoder.reset()
+
 
         armServo = crservo("armServo")
 
@@ -200,15 +204,19 @@ class Leviathan(
         backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
-        frontLeft.direction = DcMotorSimple.Direction.REVERSE
-        backRight.direction = DcMotorSimple.Direction.REVERSE
-
         extensionMotor1.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         extensionMotor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        extensionMotor3.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+
+        extensionMotor1.direction = DcMotorSimple.Direction.FORWARD
+        extensionMotor2.direction = DcMotorSimple.Direction.REVERSE
+        extensionMotor3.direction = DcMotorSimple.Direction.REVERSE
 
         // reverse our motors here
         frontLeft.direction = DcMotorSimple.Direction.REVERSE
-        backRight.direction = DcMotorSimple.Direction.REVERSE
+        frontRight.direction = DcMotorSimple.Direction.REVERSE
+        backLeft.direction = DcMotorSimple.Direction.REVERSE
+        backRight.direction = DcMotorSimple.Direction.FORWARD
 
         // get color sensor
 //        colorSensor = hardwareMap.get(RevColorSensorV3::class.java, "color")
@@ -248,8 +256,8 @@ class Leviathan(
      * We want all of our sensors, encoders, I2C, and digital to be on our control hub.
      */
     fun clearBulkCache() {
-        //allHubs.forEach { it.clearBulkCache() }
-        CONTROL_HUB.clearBulkCache()
+        allHubs.forEach { it.clearBulkCache() }
+        //CONTROL_HUB.clearBulkCache()
     }
 
     fun motor(name: String): DcMotorEx = hardwareMap.get(DcMotorEx::class.java, name)

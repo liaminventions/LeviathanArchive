@@ -64,7 +64,6 @@ class Leviathan(
     //region Scoring Mechanism
     lateinit var extensionMotor1: DcMotorEx
     lateinit var extensionMotor2: DcMotorEx
-    lateinit var extensionMotor3: DcMotorEx
     lateinit var armServo: CRServo
 
     // TODO: Don't store our motors here!
@@ -163,13 +162,11 @@ class Leviathan(
 
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
-        extensionMotor3 = motor("extension3")
         extensionEncoder = Encoder(extensionMotor1)
         armEncoder = Encoder(motor("arm"))
         extensionMotor1.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         extensionMotor3.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         extensionMotor1.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
-        extensionMotor3.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         extensionEncoder.reset()
         armEncoder.reset()
 
@@ -206,11 +203,9 @@ class Leviathan(
 
         extensionMotor1.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         extensionMotor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        extensionMotor3.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
         extensionMotor1.direction = DcMotorSimple.Direction.FORWARD
         extensionMotor2.direction = DcMotorSimple.Direction.REVERSE
-        extensionMotor3.direction = DcMotorSimple.Direction.REVERSE
 
         // reverse our motors here
         frontLeft.direction = DcMotorSimple.Direction.REVERSE
@@ -229,7 +224,7 @@ class Leviathan(
 
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
-        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, extensionMotor3, rootTelemetry)
+        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         elbow = Elbow(armServo, armEncoder, rootTelemetry, telescope)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
     }

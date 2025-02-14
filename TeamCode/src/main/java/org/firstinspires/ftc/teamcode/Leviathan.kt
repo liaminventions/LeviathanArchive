@@ -165,7 +165,6 @@ class Leviathan(
         extensionEncoder = Encoder(extensionMotor1)
         armEncoder = Encoder(motor("arm"))
         extensionMotor1.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
-        extensionMotor3.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         extensionMotor1.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         extensionEncoder.reset()
         armEncoder.reset()

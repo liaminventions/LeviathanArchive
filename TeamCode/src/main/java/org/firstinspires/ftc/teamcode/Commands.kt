@@ -11,20 +11,11 @@ import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
-import org.firstinspires.ftc.teamcode.cmd.smec.closeClaw
-import org.firstinspires.ftc.teamcode.cmd.smec.openClaw
-import org.firstinspires.ftc.teamcode.cmd.smec.pivotDown
-import org.firstinspires.ftc.teamcode.cmd.smec.pivotMid
-import org.firstinspires.ftc.teamcode.cmd.smec.pivotUp
-import org.firstinspires.ftc.teamcode.cmd.smec.railDown
-import org.firstinspires.ftc.teamcode.cmd.smec.railUp
-import org.firstinspires.ftc.teamcode.cmd.smec.setElbow
-import org.firstinspires.ftc.teamcode.cmd.smec.setPivot
-import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
-import org.firstinspires.ftc.teamcode.cmd.smec.wristHorizontal
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.ClawState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.PivotState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.RailState
@@ -32,6 +23,7 @@ import org.firstinspires.ftc.teamcode.states.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.BLColor
+import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
 enum class HighLow {
     High,
@@ -46,6 +38,58 @@ class Commands(
     private val alliance: Alliance?
 ) {
     var intakeSuccess = true
+
+    val elbow = robot.elbow
+    val ee = robot.endEffector
+    val telescope = robot.telescope
+    val eeconfig = EndEffectorTuning
+
+    fun setElbow(position: Double) = elbow.setCmd(position)
+    fun setElbow(preset: ElbowState) = elbow.setCmd(preset)
+
+    fun openClaw() = DelayedCmd({
+        ee.claw.set(EndEffectorState.ClawState.OPEN)
+    }, eeconfig.clawToggleTime)
+
+    fun closeClaw() = DelayedCmd({
+        ee.claw.set(EndEffectorState.ClawState.CLOSED)
+    }, eeconfig.clawToggleTime)
+
+    fun setRail(position: Double) = DelayedCmd({
+        ee.rail.set(position)
+    }, eeconfig.railToggleTime)
+
+    fun setRail(linearState: EndEffectorState.RailState) = DelayedCmd({
+        ee.rail.set(linearState)
+    }, eeconfig.railToggleTime)
+
+    fun setWrist(state: EndEffectorState.WristState) = DelayedCmd({
+        ee.wrist.set(state)
+    }, eeconfig.wristToggleTime)
+
+    fun setPivot(state: EndEffectorState.PivotState) = DelayedCmd({
+        ee.pivot.set(state)
+    }, eeconfig.pivotToggleTime)
+
+    fun railUp() = setRail(EndEffectorState.RailState.UP)
+    fun railDown() = setRail(EndEffectorState.RailState.DOWN)
+    fun wristHorizontal() = setWrist(EndEffectorState.WristState.HORIZONTAL)
+    fun wristVertical() = setWrist(EndEffectorState.WristState.VERTICAL)
+    fun pivotDown() = setPivot(EndEffectorState.PivotState.DOWN)
+    fun pivotMid() = setPivot(EndEffectorState.PivotState.MID)
+    fun pivotUp() = setPivot(EndEffectorState.PivotState.UP)
+
+    fun setTelescope(position: Double) = telescope.setCmd(position)
+    fun setTelescope(preset: TelescopeState) = telescope.setCmd(preset)
+
+    fun adjustArm(adjustment: Double) = cmd {
+        onInitialize {
+            telescope.adjust(adjustment)
+        }
+        isFinished {
+            telescope.isFinished
+        }
+    }
 //    var clawHasSample = false
 //    lateinit var color: BLColor.Color
 //    var colorSensorEnabled = true

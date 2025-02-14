@@ -17,12 +17,13 @@ open class DriverControlledWithCommands(
     private val alliance: Alliance
 ): TurtlesOpMode() {
     lateinit var robot: Leviathan
-    lateinit var commands: Commands
+    lateinit var cmds: Commands
 
     override fun initialize() {
         // Initialize the robot first
         robot = Leviathan(hardwareMap, telemetry)
         robot.init() // Initialize subsystems, including 'elbow'
+        cmds = Commands(robot, commandScheduler, driver, this, alliance)
 
         // Elbow toggle (UP and DOWN)
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
@@ -44,18 +45,18 @@ open class DriverControlledWithCommands(
             }, robot.elbow, robot.endEffector)
         )
 
-        commandScheduler.schedule(commands.initCommand())
+        commandScheduler.schedule(cmds.initCommand())
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
-        robot.telescope.defaultCommand = commands.telescopeAdjustCommand(telescopeChangeAmount)
+        robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         // high basket toggle
         driver.getGamepadButton(GamepadKeys.Button.A).toggleWhenActive(
-            commands.gotoHighBasketCommand(),
-            commands.getDownFromBasketCommand()
+            cmds.gotoHighBasketCommand(),
+            cmds.getDownFromBasketCommand()
         )
 
         // intake from sub or ground toggle
-        driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(commands.runIntake())
+        driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(cmds.runIntake())
 
         // disable color sensor
 //        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())

@@ -7,7 +7,6 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
 import org.firstinspires.ftc.teamcode.builder.cmd
-import org.firstinspires.ftc.teamcode.cmd.smec.elbow
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.PID

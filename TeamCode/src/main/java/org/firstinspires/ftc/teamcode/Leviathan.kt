@@ -64,7 +64,6 @@ class Leviathan(
     //region Scoring Mechanism
     lateinit var extensionMotor1: DcMotorEx
     lateinit var extensionMotor2: DcMotorEx
-    lateinit var extensionMotor3: DcMotorEx
     lateinit var armServo: CRServo
 
     // TODO: Don't store our motors here!
@@ -168,7 +167,6 @@ class Leviathan(
 
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
-        extensionMotor3 = motor("extension3")
 
         armServo = crservo("armServo")
 
@@ -221,7 +219,7 @@ class Leviathan(
 
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
-        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, extensionMotor3, rootTelemetry)
+        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         elbow = Elbow(armServo, armEncoder, rootTelemetry, telescope)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
     }

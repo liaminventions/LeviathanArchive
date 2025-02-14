@@ -9,7 +9,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
-import org.firstinspires.ftc.teamcode.cmd.smec.setTelescope
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.subsystems.Climb
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
@@ -22,7 +21,7 @@ open class DriverControlled(
     private val alliance: Alliance
 ): TurtlesOpMode() {
     lateinit var robot: Leviathan
-    lateinit var commands: Commands
+    lateinit var cmds: Commands
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry)
@@ -49,8 +48,8 @@ open class DriverControlled(
         )
 
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
-        commands = Commands(robot, commandScheduler, driver, this, alliance)
-        commandScheduler.schedule(commands.initCommand()) // todo: ensure this doesn't run on init
+        cmds = Commands(robot, commandScheduler, driver, this, alliance)
+        commandScheduler.schedule(cmds.initCommand()) // todo: ensure this doesn't run on init
 
         /*driver.getGamepadButton(CROSS).whenPressed(
             InstantCommand({
@@ -58,17 +57,17 @@ open class DriverControlled(
             })
         )*/
 
-        robot.telescope.defaultCommand = commands.telescopeAdjustCommand(telescopeChangeAmount)
+        robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         driver.getGamepadButton(CROSS).toggleWhenActive(
-            commands.initCommand().andThen(
+            cmds.initCommand().andThen(
 //                intakeCommand()).andThen(
 //                telescopeAdjustCommand(driver, robot, telescopeChangeAmount)),
-                commands.intakeCommand()),
-            commands.grabCommand().andThen(
-                commands.travelCommand(),
+                cmds.intakeCommand()),
+            cmds.grabCommand().andThen(
+                cmds.travelCommand(),
                 WaitCommand(2 * 1000),
-                setTelescope(TelescopeState.IN)
+                cmds.setTelescope(TelescopeState.IN)
                 ))
 
         driver.getGamepadButton(CIRCLE).whenPressed(

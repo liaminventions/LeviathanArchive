@@ -29,9 +29,9 @@ class Telescope(
     /**
      * Diameter of the spool [in]
      */
-    val spoolDiameter = 1.77165 // [inches]
+    val spoolDiameter = 34.5 / 25.4 // [inches]
 
-    val pid = PID(telescopeEncoder, config.inPosition, REV_ENCODER_RES) { x -> x * spoolDiameter * PI}
+    val pid = PID(telescopeEncoder, config.inPosition, 28.0) { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
 
     /**
      * target position [in]
@@ -106,5 +106,6 @@ class Telescope(
         telemetry.addData("telescope state", state)
         telemetry.addData("telescope target", pid.targetPos)
         telemetry.addData("telescope error", pid.error)
+        telemetry.addData("telescope power", telescopeMotorPower)
     }
 }

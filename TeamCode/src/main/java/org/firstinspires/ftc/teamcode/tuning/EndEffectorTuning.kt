@@ -8,8 +8,8 @@ object EndEffectorTuning {
     @JvmField var clawOpenPosition = 0.5
     @JvmField var clawClosedPosition = 0.0
 
-    @JvmField var railUpPosition = 0.0
-    @JvmField var railDownPosition = 0.5
+    @JvmField var railUpPosition = 0.8
+    @JvmField var railDownPosition = 0.0
 
     @JvmField var railToggleTime = 120L
     @JvmField var clawToggleTime = 150L
@@ -21,12 +21,15 @@ object EndEffectorTuning {
     val pivotMidTime = diffMidTime
     val wristToggleTime = diffMidTime
 
-    @JvmField var skewUp = 0.0
+    @JvmField var skewUp = 0.28
     @JvmField var skewMid = 0.0
-    @JvmField var skewDown = 0.0
+    @JvmField var skewDown = -0.28
 
     @JvmField var twistHorizontal = 0.0
-    @JvmField var twistVertical = 0.0
+    @JvmField var twistVertical = 0.105
+
+    @JvmField var twistCenter = 0.002
+    @JvmField var skewCenter = 0.0
 
     @JvmField var closedMargin = 0.01
 }

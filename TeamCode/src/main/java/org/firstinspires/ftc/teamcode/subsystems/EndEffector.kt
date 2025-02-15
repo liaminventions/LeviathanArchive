@@ -83,6 +83,7 @@ class EndEffector(
         fun up() = setCmd(SkewState.UP)
         fun down() = setCmd(SkewState.DOWN)
         fun mid() = setCmd(SkewState.MID)
+        fun specimen() = setCmd(SkewState.SPECIMEN)
 
         fun update() {
             state=diff.skewState
@@ -147,6 +148,7 @@ class EndEffector(
             SkewState.UP -> config.skewUp
             SkewState.MID -> config.skewMid
             SkewState.DOWN -> config.skewDown
+            SkewState.SPECIMEN -> config.skewSpecimen
         }
 
         fun getTwist(twistState: WristState) = when(twistState) {
@@ -195,6 +197,7 @@ class EndEffector(
         fun mid() = setCmd(SkewState.MID)
         fun horizontal() = setCmd(WristState.HORIZONTAL)
         fun vertical() = setCmd(WristState.VERTICAL)
+        fun specimen() = setCmd(SkewState.SPECIMEN)
 
         fun update() {
             val moveTime = if (skewState == SkewState.MID &&

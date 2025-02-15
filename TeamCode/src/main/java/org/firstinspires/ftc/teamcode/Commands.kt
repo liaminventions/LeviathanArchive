@@ -68,13 +68,14 @@ class Commands(
         ee.skew.set(state)
     }, eeconfig.skewToggleTime)
 
-    fun railUp() = setRail(EndEffectorState.RailState.UP)
-    fun railDown() = setRail(EndEffectorState.RailState.DOWN)
+    fun railUp() = setRail(RailState.UP)
+    fun railDown() = setRail(RailState.DOWN)
     fun wristHorizontal() = setWrist(EndEffectorState.WristState.HORIZONTAL)
     fun wristVertical() = setWrist(EndEffectorState.WristState.VERTICAL)
-    fun skewDown() = setSkew(EndEffectorState.SkewState.DOWN)
-    fun skewMid() = setSkew(EndEffectorState.SkewState.MID)
-    fun skewUp() = setSkew(EndEffectorState.SkewState.UP)
+    fun skewDown() = setSkew(SkewState.DOWN)
+    fun skewMid() = setSkew(SkewState.MID)
+    fun skewUp() = setSkew(SkewState.UP)
+    fun skewSpecimen() = setSkew(SkewState.SPECIMEN)
 
     fun setTelescope(position: Double) = telescope.setCmd(position)
     fun setTelescope(preset: TelescopeState) = telescope.setCmd(preset)
@@ -274,4 +275,35 @@ class Commands(
         openClaw(),
         railUp()
     )
+
+    var specimenToggle = true
+
+    fun getSpecimen() = ParallelCommandGroup(
+        openClaw(),
+        railUp(),
+        skewSpecimen(),
+        wristHorizontal(),
+        setElbow(ElbowState.SPECIMEN),
+        setTelescope(TelescopeState.SPECIMEN),
+        cmd { specimenToggle=true }
+    )
+
+    fun toggleSpecimen() = ConditionalCommand(
+            depositSpecimen(), clipSpecimen().andThen(getSpecimen())
+    ) { specimenToggle }
+
+    fun depositSpecimen() = closeClaw().andThen(ParallelCommandGroup(
+        setElbow(ElbowState.UP),
+        setTelescope(TelescopeState.SPECIMEN),
+        railUp(),
+        skewUp(),
+        wristHorizontal(),
+        cmd { specimenToggle=false }
+    ))
+
+    fun clipSpecimen() = (setTelescope(TelescopeState.CLIP).raceWith(WaitCommand(200))).andThen(ParallelCommandGroup(
+        initCommand(),
+        setElbow(ElbowState.DOWN),
+        setTelescope(TelescopeState.IN)
+    ))
 }

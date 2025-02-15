@@ -24,6 +24,7 @@ object EndEffectorTuning {
     @JvmField var skewUp = 0.28
     @JvmField var skewMid = 0.0
     @JvmField var skewDown = -0.28
+    @JvmField var skewSpecimen = -0.02 // todo
 
     @JvmField var twistHorizontal = 0.0
     @JvmField var twistVertical = 0.105

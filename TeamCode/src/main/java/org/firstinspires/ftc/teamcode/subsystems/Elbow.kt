@@ -67,6 +67,7 @@ class Elbow(
             ElbowState.DOWN -> config.downPosition
             ElbowState.MID -> config.midPosition
             ElbowState.READY -> config.readyPosition
+            ElbowState.SPECIMEN -> config.getSpecimenPos
         })
         this.state = state
     }
@@ -84,6 +85,7 @@ class Elbow(
     fun down() = setCmd(ElbowState.DOWN)
     fun mid() = setCmd(ElbowState.MID)
     fun ready() = setCmd(ElbowState.READY)
+    fun specimen() = setCmd(ElbowState.SPECIMEN)
 
     /**
      * toggle between up and down positions

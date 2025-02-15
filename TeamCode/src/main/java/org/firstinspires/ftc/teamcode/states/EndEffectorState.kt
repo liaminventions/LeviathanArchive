@@ -12,6 +12,6 @@ class EndEffectorState {
         HORIZONTAL, VERTICAL
     }
     enum class SkewState {
-        UP, MID, DOWN
+        UP, MID, DOWN, SPECIMEN
     }
 }

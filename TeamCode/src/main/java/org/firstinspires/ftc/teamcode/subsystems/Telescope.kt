@@ -71,7 +71,8 @@ class Telescope(
             TelescopeState.LOW -> config.lowPosition
             TelescopeState.HIGH -> config.highPosition
             TelescopeState.INTAKE -> config.intakePosition
-            else -> config.inPosition
+            TelescopeState.SPECIMEN -> config.getSpecimenPos
+            TelescopeState.CLIP -> config.clipSpecimenPos
         })
         this.state = state
     }
@@ -90,6 +91,8 @@ class Telescope(
     fun low() = setCmd(TelescopeState.LOW)
     fun high() = setCmd(TelescopeState.HIGH)
     fun intake() = setCmd(TelescopeState.INTAKE)
+    fun specimen() = setCmd(TelescopeState.SPECIMEN)
+    fun clip() = setCmd(TelescopeState.CLIP)
 
     /**
      * adjust the telescope position

@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 
+import com.arcrobotics.ftclib.command.Command
 import com.arcrobotics.ftclib.command.ConditionalCommand
 import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
+import com.arcrobotics.ftclib.command.SelectCommand
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.Commands
@@ -54,6 +56,7 @@ open class DriverControlledWithCommands(
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
         robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
         var hasSample = false
+        var hasSpecimen = false
 
         // high basket toggle
         driver.getGamepadButton(TRIANGLE).whenPressed(
@@ -80,15 +83,25 @@ open class DriverControlledWithCommands(
             (if (robot.elbow.targetPos<= ElbowTuning.midPosition) cmds.letGo() else cmds.openClaw()).alongWith(cmd{hasSample=false})
         )
 
-        driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
-            if (robot.endEffector.diff.skewState == EndEffectorState.SkewState.DOWN) {
-                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
-                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
-            } else {
-                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
-                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
-            }
-        }, robot.endEffector))
+//        driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
+//            if (robot.endEffector.diff.skewState == EndEffectorState.SkewState.DOWN) {
+//                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
+//                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
+//            } else {
+//                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
+//                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
+//            }
+//        }, robot.endEffector))
+//        driver.getGamepadButton(SQUARE).whenPressed(
+//            SelectCommand(
+//                HashMap<Object, Command>() {{
+//                    put
+//                }}
+//            )
+//        )
+
+       driver.getGamepadButton(SQUARE).whenPressed(cmds.getSpecimen())
+       driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen())
 
         // Intentionally does not require the end effector
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
@@ -121,7 +134,7 @@ open class DriverControlledWithCommands(
             }, robot.endEffector)
         )
         // does this work..??
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(InstantCommand({ robot.drive.setOrientation(robot.drive.forwardDir) }))
+//        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(InstantCommand({ robot.drive.setOrientation(robot.drive.forwardDir) }))
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.LIFTING }, robot.climb).perpetually())
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.RETRACTING }, robot.climb).perpetually())

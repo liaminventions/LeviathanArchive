@@ -242,7 +242,6 @@ class Commands(
     // otherwise it'll come back from the sub
     fun grabFromSub() = SequentialCommandGroup(
 //        InstantCommand({ clawHasSample=false }),
-        railDown(),
 //        ParallelCommandGroup(
 //            closeClaw(),
 //            ParallelRaceGroup(
@@ -250,12 +249,22 @@ class Commands(
 //                WaitCommand(EndEffectorTuning.clawToggleTime).andThen(InstantCommand({ clawHasSample=true }))
 //            ),
 //        ),
-        closeClaw(),
+        grab(),
         getBackFromSub()
 //        updateColor(),
 //        ConditionalCommand(
 //            getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
 //            intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
 //        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) } // && clawHasSample }
+    )
+
+    fun grab() = SequentialCommandGroup(
+        railDown(),
+        closeClaw(),
+    )
+
+    fun letGo() = SequentialCommandGroup(
+        openClaw(),
+        railUp()
     )
 }

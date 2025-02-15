@@ -262,15 +262,13 @@ class EndEffector(
      *
      * is run on init
      */
-    fun ready() = cmd {
-        ParallelCommandGroup(
-            rail.up(),
-            claw.open(),
-            diff.setCmd(SkewState.DOWN, WristState.HORIZONTAL),
-            skew.down(),
-            wrist.horizontal()
-        )
-    }
+    fun ready() = ParallelCommandGroup(
+        rail.up(),
+        claw.open(),
+        diff.setCmd(SkewState.DOWN, WristState.HORIZONTAL),
+        skew.down(),
+        wrist.horizontal()
+    )
 
     fun updateAll() {
         rail.update()

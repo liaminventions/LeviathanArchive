@@ -226,6 +226,7 @@ class Leviathan(
         telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         elbow = Elbow(armServo, armEncoder, rootTelemetry, telescope)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
+        telescope.init() // give telescope access to elbow
     }
 
     fun initLoop() {

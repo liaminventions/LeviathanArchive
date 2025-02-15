@@ -3,23 +3,29 @@ package org.firstinspires.ftc.teamcode.subsystems
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.states.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
-import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
-import org.firstinspires.ftc.teamcode.states.ElbowState
 
 import kotlin.math.PI
 
 class Telescope(
-    telescopeEncoder: Encoder,
+    val telescopeEncoder: Encoder,
     val telescopeMotor1: DcMotorEx,
     val telescopeMotor2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
     val config = TelescopeTuning
+    lateinit var elbow: Elbow
+
+    fun init() {
+        elbow = Leviathan.instance.elbow
+    }
+
+    var motorPower = 0.0
 
     /**
      * current state
@@ -51,6 +57,7 @@ class Telescope(
      */
     fun set(position: Double) {
         pid.setTarget(position)
+        update()
     }
     /**
      * set the position of the slide
@@ -91,25 +98,31 @@ class Telescope(
      */
     fun adjust(change: Double) {
         val pos = pid.targetPos+change
-        if (pos in config.inPosition..config.outPosition && state != TelescopeState.INTAKE) {
+        if (pos in config.inPosition..config.outPosition && elbow.targetPos >= elbow.config.midPosition) {
             state=null
             set(pos)
-        } else if (state == TelescopeState.INTAKE && pos in config.inPosition..config.intakeOutPosition){
+        } else if (elbow.targetPos <= elbow.config.midPosition && pos in config.inPosition..config.intakeOutPosition){
             telemetry.addLine("Cannot extend any further")
         }
     }
 
-    override fun periodic() {
-        val telescopeMotorPower = pid.power(config.pidCoeff.p, config.pidCoeff.i, config.pidCoeff.d)
+    fun update() {
+        motorPower = pid.power(config.pidCoeff.p, config.pidCoeff.i, config.pidCoeff.d)
 
-        telescopeMotor1.power = telescopeMotorPower
-        telescopeMotor2.power = telescopeMotorPower
+        telescopeMotor1.power = motorPower
+        telescopeMotor2.power = motorPower
+    }
+
+    override fun periodic() {
+        update()
 
         telemetry.addData("telescope isFinished", isFinished())
         telemetry.addData("telescope current", pid.position)
         telemetry.addData("telescope state", state)
         telemetry.addData("telescope target", pid.targetPos)
         telemetry.addData("telescope error", pid.error)
-        telemetry.addData("telescope power", telescopeMotorPower)
+        telemetry.addData("telescope power", motorPower)
     }
+
+
 }

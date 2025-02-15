@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.subsystems
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.CRServo
-import com.qualcomm.robotcore.hardware.DcMotorEx
 import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
@@ -22,7 +21,7 @@ class Elbow(
     val elbowServo: CRServo,
     val elbowEncoder: Encoder,
     val telemetry: Telemetry,
-    val telescope: Telescope,
+    val telescope: Telescope
 ) : SubsystemBase() {
     val config = ElbowTuning
 
@@ -55,6 +54,7 @@ class Elbow(
      */
     fun set(position: Double) {
         targetPos = position
+        update()
     } // pid.setTarget(position)
     /**
      * set the position of the elbow
@@ -89,10 +89,10 @@ class Elbow(
      * toggle between up and down positions
      */
     fun toggle() {
-        pid.setTarget(if (state == ElbowState.DOWN) config.upPosition else config.downPosition)
+        targetPos = if (state == ElbowState.DOWN) config.upPosition else config.downPosition
     }
 
-    override fun periodic() {
+    fun update() {
         val newTime = System.nanoTime()
         profile = TrapezoidProfile(TrapezoidProfile.Constraints(config.maxV, config.maxA))
         previousReference = profile.calculate((newTime - time) / 1000000000.0,
@@ -109,6 +109,10 @@ class Elbow(
                 min(0.0, cos(2.0 * Math.PI * pid.rotations) *
                         (config.baseKG + ((config.farKG - config.baseKG) / config.farKGTelescopePosition)
                                 * telescope.pid.position))
+    }
+
+    override fun periodic() {
+        update()
 
         // Telemetry for debugging
         telemetry.addData("elbow isFinished", isFinished())

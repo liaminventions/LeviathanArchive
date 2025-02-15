@@ -24,5 +24,5 @@ object ElbowTuning {
     @JvmField var farKG: Double = -0.5
     @JvmField var farKGTelescopePosition: Double = 21.761119661566486
 
-    @JvmField var tolerance: Double = 0.1
+    @JvmField var tolerance: Double = 2.0
 }

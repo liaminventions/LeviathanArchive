@@ -31,7 +31,8 @@ class Telescope(
      */
     val spoolDiameter = 34.5 / 25.4 // [inches]
 
-    val pid = PID(telescopeEncoder, config.inPosition, 28.0) { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
+    val pid = PID(
+        telescopeEncoder, config.inPosition, 145.1, false) { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
 
     /**
      * target position [in]

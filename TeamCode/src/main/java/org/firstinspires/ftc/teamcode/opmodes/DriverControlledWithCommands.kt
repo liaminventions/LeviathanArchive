@@ -56,7 +56,7 @@ open class DriverControlledWithCommands(
         )
 
         // intake from sub or ground toggle
-        driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(cmds.runIntake())
+        driver.getGamepadButton(GamepadKeys.Button.B).toggleWhenActive(cmds.intake(), cmds.grabFromSub())
 
         // disable color sensor
 //        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())

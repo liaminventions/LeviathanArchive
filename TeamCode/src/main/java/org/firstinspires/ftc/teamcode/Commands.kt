@@ -216,6 +216,7 @@ class Commands(
         setTelescope(TelescopeState.IN),
         ParallelCommandGroup(
             setElbow(ElbowState.DOWN),
+//            railUp(),
             wristHorizontal(),
         ),
         intakeReady(),

@@ -17,6 +17,7 @@ open class PID(
     open val encoder: Encoder,
     open var targetPos: Double,
     open val encoderResolution: Double,
+    open val encoderReversed: Boolean = true,
     open val positionFormula: (Double) -> Double
 ) {
     // error values
@@ -51,7 +52,7 @@ open class PID(
      * @param target position to calculate error from (optional)
      */
     fun calcError(target: Double): Double {
-        ticks = -encoder.getCounts() // [ticks]
+        ticks = encoder.getCounts() * (if(encoderReversed) -1 else 1) // [ticks]
         rotations = ticks/encoderResolution
         position = positionFormula(rotations)
         return target - position

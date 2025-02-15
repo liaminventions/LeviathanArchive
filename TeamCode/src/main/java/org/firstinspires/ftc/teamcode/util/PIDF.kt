@@ -15,8 +15,9 @@ import kotlin.math.cos
 class PIDF(
     override val encoder: Encoder,
     override var targetPos: Double,
-    override val encoderResolution: Double
-) : PID(encoder,targetPos,encoderResolution,{x -> x * 360.0}) {
+    override val encoderResolution: Double,
+    override val encoderReversed: Boolean = true
+) : PID(encoder,targetPos,encoderResolution,encoderReversed,{x -> x * 360.0}) {
     /**
      * calculate motor power
      *

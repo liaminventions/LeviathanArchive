@@ -5,19 +5,19 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients
 
 @Config
 object TelescopeTuning {
-    var inPosition: Double = 0.2
-    var outPosition: Double = 22.3
-    var intakeOutPosition: Double = 18.0
-    var lowPosition: Double = 14.0
-    var highPosition: Double = outPosition
-    var intakePosition: Double = 6.0
+    @JvmField var inPosition: Double = 0.2
+    @JvmField var outPosition: Double = 22.3
+    @JvmField var intakeOutPosition: Double = 13.0
+    @JvmField var lowPosition: Double = 14.0
+    @JvmField var highPosition: Double = outPosition
+    @JvmField var intakePosition: Double = 6.0
     //Telescope PID
-    var pidCoeff = PIDCoefficients(0.5, 0.0 , 0.0)
-    var TelescopeKP: Double = 0.5
-    var TelescopeKI: Double = 0.0
-    var TelescopeKD: Double = 0.0
+    @JvmField var pidCoeff = PIDCoefficients(0.5, 0.0 , 0.0)
+    @JvmField var TelescopeKP: Double = 0.5
+    @JvmField var TelescopeKI: Double = 0.0
+    @JvmField var TelescopeKD: Double = 0.0
 
-    var tolerance: Double = 1.0
-    var TelescopeRetractMult: Double = 1.3
+    @JvmField var tolerance: Double = 1.0
+    @JvmField var TelescopeRetractMult: Double = 1.3
 
 }

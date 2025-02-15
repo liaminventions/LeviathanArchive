@@ -20,7 +20,7 @@ import kotlin.math.min
  */
 class Elbow(
     val elbowServo: CRServo,
-    elbowEncoder: Encoder,
+    val elbowEncoder: Encoder,
     val telemetry: Telemetry,
     val telescope: Telescope,
 ) : SubsystemBase() {
@@ -46,14 +46,16 @@ class Elbow(
     /**
      * boolean that is true if the pid has reached the target
      */
-    val isFinished = pid.isFinished(config.tolerance)
+    fun isFinished() = pid.isFinished(config.tolerance)
 
     /**
      * set the position of the elbow
      *
      * @param position target angle [deg]
      */
-    fun set(position: Double) { targetPos = position } // pid.setTarget(position)
+    fun set(position: Double) {
+        targetPos = position
+    } // pid.setTarget(position)
     /**
      * set the position of the elbow
      *
@@ -71,11 +73,11 @@ class Elbow(
 
     fun setCmd(position: Double) = cmd {
         onInitialize { set(position) }
-        isFinished { isFinished }
+        isFinished { isFinished() }
     }
     fun setCmd(state: ElbowState) = cmd {
         onInitialize { set(state) }
-        isFinished { isFinished }
+        isFinished { isFinished() }
     }
 
     fun up() = setCmd(ElbowState.UP)
@@ -109,6 +111,7 @@ class Elbow(
                                 * telescope.pid.position))
 
         // Telemetry for debugging
+        telemetry.addData("elbow isFinished", isFinished())
         telemetry.addData("elbow current", pid.position)
         telemetry.addData("elbow state", state)
         telemetry.addData("elbow target", pid.targetPos)

@@ -17,7 +17,7 @@ object EndEffectorTuning {
     @JvmField var diffToggleTime = 150L
     @JvmField var diffMidTime = 120L
 
-    val pivotToggleTime = diffToggleTime
+    val skewToggleTime = diffToggleTime
     val pivotMidTime = diffMidTime
     val wristToggleTime = diffMidTime
 

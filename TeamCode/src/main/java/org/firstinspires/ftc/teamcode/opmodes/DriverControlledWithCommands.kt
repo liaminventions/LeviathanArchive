@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 
+import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
@@ -12,6 +13,7 @@ import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
+import org.firstinspires.ftc.teamcode.subsystems.Climb
 
 open class DriverControlledWithCommands(
     private val alliance: Alliance
@@ -30,7 +32,7 @@ open class DriverControlledWithCommands(
             InstantCommand({
                 robot.elbow.set(ElbowState.UP)
                 robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
             }, robot.elbow)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
@@ -38,7 +40,7 @@ open class DriverControlledWithCommands(
                 if ( robot.telescope.targetPos<=TelescopeTuning.lowPosition ) {
                     robot.elbow.set(ElbowState.DOWN)
                     robot.endEffector.rail.set(EndEffectorState.RailState.UP)
-                    robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+                    robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
                 } else {
                     telemetry.addLine("Not moving elbow down because telescope is too high")
                 }
@@ -50,37 +52,36 @@ open class DriverControlledWithCommands(
         robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         // high basket toggle
-        driver.getGamepadButton(GamepadKeys.Button.A).toggleWhenActive(
+        driver.getGamepadButton(TRIANGLE).toggleWhenActive(
             cmds.gotoHighBasketCommand(),
             cmds.getDownFromBasketCommand()
         )
 
         // intake from sub or ground toggle
-        driver.getGamepadButton(GamepadKeys.Button.B).toggleWhenActive(cmds.intake(), cmds.grabFromSub())
+        driver.getGamepadButton(CROSS).toggleWhenActive(cmds.intake(), cmds.grabFromSub())
 
         // disable color sensor
 //        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
 
         // todo
-//        driver.getGamepadButton(CIRCLE).whenPressed(
-//            InstantCommand(robot.endEffector.claw::toggle, robot.endEffector))
+        driver.getGamepadButton(CIRCLE).toggleWhenActive(cmds.closeClaw(), cmds.openClaw())
 
-//        driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
-//            if (robot.endEffector.pivotServo.position == DefaultPivotServoDownPosition) {
-//                robot.endEffector.linear.set(EndEffectorState.LinearState.UP)
-//                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
-//            } else {
-//                robot.endEffector.linear.set(EndEffectorState.LinearState.DOWN)
-//                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
-//            }
-//        }, robot.endEffector))
+        driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
+            if (robot.endEffector.diff.skewState == EndEffectorState.SkewState.DOWN) {
+                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
+            } else {
+                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
+            }
+        }, robot.endEffector))
 
         // Intentionally does not require the end effector
-//        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
-//            { robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL) },
-//            {},
-//            { _ -> robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)},
-//            { false }))
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
+            { robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL) },
+            {},
+            { _ -> robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)},
+            { false }))
 
         // SHARE AND OPTION - for linear
         driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
@@ -97,16 +98,18 @@ open class DriverControlledWithCommands(
         // Pivot controls
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
             InstantCommand({
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.DOWN)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
             }, robot.endEffector)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
             InstantCommand({
-                robot.endEffector.pivot.set(EndEffectorState.PivotState.UP)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
             }, robot.endEffector)
         )
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(InstantCommand({ robot.drive.setOrientation(180.0) }))
+//        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(InstantCommand({ robot.drive.setOrientation(180.0) }))
 
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.LIFTING }, robot.climb).perpetually())
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.RETRACTING }, robot.climb).perpetually())
 
     }
 

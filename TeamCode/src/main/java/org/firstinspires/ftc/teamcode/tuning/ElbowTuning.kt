@@ -7,11 +7,11 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients
 object ElbowTuning {
     @JvmField var speed: Double = 0.25
     @JvmField var upPosition: Double = 95.0
-    @JvmField var downPosition: Double = -1.0 // used to be 8.0
+    @JvmField var downPosition: Double = -3.0 // used to be 8.0
     @JvmField var midPosition: Double = 45.0
     @JvmField var readyPosition: Double = 15.0
     //Elbow PID
-    @JvmField var PID = PIDCoefficients(0.04,0.0,0.0045)
+    @JvmField var PID = PIDCoefficients(0.8,0.0,0.0045)
 
     // Degrees per second
     @JvmField var freeSpeed: Double =
@@ -24,5 +24,5 @@ object ElbowTuning {
     @JvmField var farKG: Double = -0.5
     @JvmField var farKGTelescopePosition: Double = 21.761119661566486
 
-    @JvmField var tolerance: Double = 2.0
+    @JvmField var tolerance: Double = 5.0
 }

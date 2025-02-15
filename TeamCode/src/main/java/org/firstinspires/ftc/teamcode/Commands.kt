@@ -4,11 +4,9 @@ import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.ConditionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
-import com.arcrobotics.ftclib.command.ParallelRaceGroup
 import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
-import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import org.firstinspires.ftc.teamcode.builder.cmd
@@ -17,12 +15,11 @@ import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.ClawState
-import org.firstinspires.ftc.teamcode.states.EndEffectorState.PivotState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState.SkewState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.RailState
 import org.firstinspires.ftc.teamcode.states.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
-import org.firstinspires.ftc.teamcode.util.BLColor
 import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
 enum class HighLow {
@@ -67,17 +64,17 @@ class Commands(
         ee.wrist.set(state)
     }, eeconfig.wristToggleTime)
 
-    fun setPivot(state: EndEffectorState.PivotState) = DelayedCmd({
-        ee.pivot.set(state)
-    }, eeconfig.pivotToggleTime)
+    fun setSkew(state: EndEffectorState.SkewState) = DelayedCmd({
+        ee.skew.set(state)
+    }, eeconfig.skewToggleTime)
 
     fun railUp() = setRail(EndEffectorState.RailState.UP)
     fun railDown() = setRail(EndEffectorState.RailState.DOWN)
     fun wristHorizontal() = setWrist(EndEffectorState.WristState.HORIZONTAL)
     fun wristVertical() = setWrist(EndEffectorState.WristState.VERTICAL)
-    fun pivotDown() = setPivot(EndEffectorState.PivotState.DOWN)
-    fun pivotMid() = setPivot(EndEffectorState.PivotState.MID)
-    fun pivotUp() = setPivot(EndEffectorState.PivotState.UP)
+    fun skewDown() = setSkew(EndEffectorState.SkewState.DOWN)
+    fun skewMid() = setSkew(EndEffectorState.SkewState.MID)
+    fun skewUp() = setSkew(EndEffectorState.SkewState.UP)
 
     fun setTelescope(position: Double) = telescope.setCmd(position)
     fun setTelescope(preset: TelescopeState) = telescope.setCmd(preset)
@@ -87,7 +84,7 @@ class Commands(
             telescope.adjust(adjustment)
         }
         isFinished {
-            telescope.isFinished
+            telescope.isFinished()
         }
     }
 //    var clawHasSample = false
@@ -146,51 +143,51 @@ class Commands(
     }, robot.elbow)
 
     fun intakeCommand() = InstantCommand({
-        robot.endEffector.pivot.set(PivotState.UP)
+        robot.endEffector.skew.set(SkewState.UP)
         robot.endEffector.rail.set(RailState.UP)
         robot.elbow.set(ElbowState.DOWN)
     //    robot.telescope.set(TelescopeState.INTAKE)
     //    robot.telescope.wait()
         //robot.telescope.wait(target = TelescopeIntakePosition)
-        robot.endEffector.pivot.set(PivotState.DOWN)
+        robot.endEffector.skew.set(SkewState.DOWN)
     },robot.endEffector,robot.elbow //,robot.telescope)
     )
 
     fun grabCommand() = InstantCommand({
         robot.endEffector.apply {
-            pivot.set(PivotState.DOWN)
+            skew.set(SkewState.DOWN)
             //pivot.wait()
             claw.set(ClawState.CLOSED)
             //claw.wait()
-            pivot.set(PivotState.UP)
+            skew.set(SkewState.UP)
         }
     //    robot.telescope.set(TelescopeState.IN)
     //    robot.telescope.wait(target = TelescopeIntakePosition)
     },robot.endEffector//,robot.telescope)
     )
 
-    fun gotoHighBasketCommand() = ParallelCommandGroup(
-            closeClaw(),
-            pivotMid(),
-            railDown(),
-            wristHorizontal(),
-            setElbow(ElbowState.UP),
-            setTelescope(TelescopeState.HIGH)
+    fun gotoHighBasketCommand() = SequentialCommandGroup(
+        skewMid(),
+        closeClaw(),
+        railDown(),
+        wristHorizontal(),
+        setElbow(ElbowState.UP),
+        WaitCommand(2000),
+        setTelescope(TelescopeState.HIGH)
     )
 
     fun getDownFromBasketCommand() = SequentialCommandGroup(
-        setPivot(PivotState.DOWN),
+        skewUp(),
         openClaw(),
         ParallelCommandGroup(
-            pivotUp(),
-            setElbow(ElbowState.MID), // todo: test if this is needed
+            skewDown(),
             setTelescope(TelescopeState.IN),
         ),
         ParallelCommandGroup(
-            pivotUp(),
+            skewUp(),
             setElbow(ElbowState.DOWN)
         ),
-        pivotDown()
+        skewDown()
     )
 
 //    fun updateColor() = InstantCommand({ color = BLColor(robot.pin0,robot.pin1).color })
@@ -209,7 +206,7 @@ class Commands(
     fun intakeReady() = SequentialCommandGroup(
         railUp(),
         openClaw(),
-        pivotDown()
+        skewDown()
     )
 
     fun intake() = SequentialCommandGroup(
@@ -224,7 +221,7 @@ class Commands(
     )
 
     fun getBackFromSub() = ParallelCommandGroup(
-        pivotUp(),
+        skewUp(),
         railUp(),
         setTelescope(TelescopeState.IN)
     )

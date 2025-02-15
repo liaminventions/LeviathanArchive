@@ -11,7 +11,7 @@ class EndEffectorState {
     enum class WristState {
         HORIZONTAL, VERTICAL
     }
-    enum class PivotState {
+    enum class SkewState {
         UP, MID, DOWN
     }
 }

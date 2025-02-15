@@ -42,14 +42,16 @@ class Telescope(
     /**
      * boolean that is true if the pid has reached the target
      */
-    val isFinished = pid.isFinished(config.tolerance)
+    fun isFinished() = pid.isFinished(config.tolerance)
 
     /**
      * set the position of the slide
      *
      * @param position target length in inches
      */
-    fun set(position: Double) = pid.setTarget(position)
+    fun set(position: Double) {
+        pid.setTarget(position)
+    }
     /**
      * set the position of the slide
      *
@@ -69,11 +71,11 @@ class Telescope(
 
     fun setCmd(position: Double) = cmd {
         onInitialize { set(position) }
-        isFinished { isFinished }
+        isFinished { isFinished() }
     }
     fun setCmd(state: TelescopeState) = cmd {
         onInitialize { set(state) }
-        isFinished { isFinished }
+        isFinished { isFinished() }
     }
 
     fun compressed() = setCmd(TelescopeState.IN)
@@ -103,6 +105,7 @@ class Telescope(
         telescopeMotor1.power = telescopeMotorPower
         telescopeMotor2.power = telescopeMotorPower
 
+        telemetry.addData("telescope isFinished", isFinished())
         telemetry.addData("telescope current", pid.position)
         telemetry.addData("telescope state", state)
         telemetry.addData("telescope target", pid.targetPos)

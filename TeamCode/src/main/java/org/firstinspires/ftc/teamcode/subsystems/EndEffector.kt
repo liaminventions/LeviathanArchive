@@ -69,20 +69,20 @@ class EndEffector(
     }
 
     // virtual wrapper classes for diffy
-    inner class Pivot(private val diff: Diff) {
-        var state: PivotState? = null
+    inner class Skew(private val diff: Diff) {
+        var state: SkewState? = null
         var isFinished = false
 
-        fun set(state: PivotState) {
+        fun set(state: SkewState) {
             this.state=state
             diff.set(state)
         }
 
-        fun setCmd(state: PivotState) = diff.setCmd(state)
+        fun setCmd(state: SkewState) = diff.setCmd(state)
 
-        fun up() = setCmd(PivotState.UP)
-        fun down() = setCmd(PivotState.DOWN)
-        fun mid() = setCmd(PivotState.MID)
+        fun up() = setCmd(SkewState.UP)
+        fun down() = setCmd(SkewState.DOWN)
+        fun mid() = setCmd(SkewState.MID)
 
         fun update() {
             state=diff.skewState
@@ -116,7 +116,7 @@ class EndEffector(
     }
 
     inner class Diff {
-        var skewState: PivotState? = null
+        var skewState: SkewState? = null
         var twistState: WristState? = null
         var pSkewState = skewState
         var pTwistState = twistState
@@ -143,10 +143,10 @@ class EndEffector(
             setRight((twist + config.twistCenter) + (skew + config.skewCenter) + 0.5)
         }
 
-        fun getSkew(skewState: PivotState) = when(skewState) {
-            PivotState.UP -> config.skewUp
-            PivotState.MID -> config.skewMid
-            PivotState.DOWN -> config.skewDown
+        fun getSkew(skewState: SkewState) = when(skewState) {
+            SkewState.UP -> config.skewUp
+            SkewState.MID -> config.skewMid
+            SkewState.DOWN -> config.skewDown
         }
 
         fun getTwist(twistState: WristState) = when(twistState) {
@@ -154,7 +154,7 @@ class EndEffector(
             WristState.VERTICAL -> config.twistVertical
         }
 
-        fun set(skewState: PivotState) {
+        fun set(skewState: SkewState) {
             pSkewState = this.skewState
             this.skewState = skewState
             val targetSkew = getSkew(skewState)
@@ -164,11 +164,11 @@ class EndEffector(
         fun set(twistState: WristState) {
             pTwistState = this.twistState
             this.twistState = twistState
-            val targetSkew = getSkew(this.skewState ?: PivotState.UP)
+            val targetSkew = getSkew(this.skewState ?: SkewState.UP)
             val targetTwist = getTwist(twistState)
             setDiff(targetSkew, targetTwist)
         }
-        fun set(skewState: PivotState, twistState: WristState) {
+        fun set(skewState: SkewState, twistState: WristState) {
             pSkewState = this.skewState
             pTwistState = this.twistState
             this.skewState = skewState
@@ -176,7 +176,7 @@ class EndEffector(
             setDiff(getSkew(skewState), getTwist(twistState))
         }
 
-        fun setCmd(skewState: PivotState) = cmd {
+        fun setCmd(skewState: SkewState) = cmd {
             onInitialize { set(skewState) }
             isFinished { isFinished }
         }
@@ -185,21 +185,21 @@ class EndEffector(
             isFinished { isFinished }
         }
 
-        fun setCmd(skewState: PivotState, twistState: WristState) = cmd {
+        fun setCmd(skewState: SkewState, twistState: WristState) = cmd {
             onInitialize { set(skewState,twistState) }
             isFinished { isFinished }
         }
 
-        fun up() = setCmd(PivotState.UP)
-        fun down() = setCmd(PivotState.DOWN)
-        fun mid() = setCmd(PivotState.MID)
+        fun up() = setCmd(SkewState.UP)
+        fun down() = setCmd(SkewState.DOWN)
+        fun mid() = setCmd(SkewState.MID)
         fun horizontal() = setCmd(WristState.HORIZONTAL)
         fun vertical() = setCmd(WristState.VERTICAL)
 
         fun update() {
-            val moveTime = if (skewState == PivotState.MID &&
-                (pSkewState == PivotState.UP
-                        || pSkewState == PivotState.DOWN
+            val moveTime = if (skewState == SkewState.MID &&
+                (pSkewState == SkewState.UP
+                        || pSkewState == SkewState.DOWN
                         || pTwistState == WristState.HORIZONTAL
                         || pTwistState == WristState.VERTICAL))
                 config.diffMidTime else config.diffToggleTime
@@ -254,7 +254,7 @@ class EndEffector(
     var rail = Rail()
     var claw = Claw()
     var diff = Diff()
-    var pivot = Pivot(diff)
+    var skew = Skew(diff)
     var wrist = Wrist(diff)
 
     /**
@@ -266,7 +266,9 @@ class EndEffector(
         ParallelCommandGroup(
             rail.up(),
             claw.open(),
-            diff.setCmd(PivotState.DOWN, WristState.HORIZONTAL)
+            diff.setCmd(SkewState.DOWN, WristState.HORIZONTAL),
+            skew.down(),
+            wrist.horizontal()
         )
     }
 
@@ -274,7 +276,7 @@ class EndEffector(
         rail.update()
         claw.update()
         diff.update()
-        pivot.update()
+        skew.update()
         wrist.update()
     }
 
@@ -282,13 +284,13 @@ class EndEffector(
         updateAll()
         telemetry.addData("rail", rail.state)
         telemetry.addData("claw", claw.state)
-        telemetry.addData("virtual pivot", pivot.state)
+        telemetry.addData("virtual pivot", skew.state)
         telemetry.addData("virtual wrist", wrist.state)
         telemetry.addData("diffy skew", diff.skewState)
         telemetry.addData("diffy twist", diff.twistState)
         telemetry.addData("rail isFinished", rail.isFinished)
         telemetry.addData("claw isFinished", claw.isFinished)
-        telemetry.addData("virtual pivot isFinished", pivot.isFinished)
+        telemetry.addData("virtual pivot isFinished", skew.isFinished)
         telemetry.addData("virtual wrist isFinished", wrist.isFinished)
         telemetry.addData("left diffy isFinished", diff.leftIsFinished)
         telemetry.addData("right diffy isFinished", diff.rightIsFinished)

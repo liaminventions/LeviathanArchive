@@ -37,6 +37,25 @@ object GotoProps {
     @JvmField var turnMultiplier = 1.0
 }
 
+//fun fGoto(fieldCentricTarget: Pose2D, tangent: Boolean) = cmd {
+//
+//    val target = fieldCentricTarget
+//
+//    val gotoCmd = goto(target,tangent)
+//    onInitialize {
+//        gotoCmd.initialize()
+//    }
+//    onExecute {
+//        gotoCmd.execute()
+//    }
+//    onEnd {
+//        gotoCmd.end(false)
+//    }
+//    isFinished {
+//        gotoCmd.isFinished
+//    }
+//}
+
 fun goto(target: Pose2D, tangent: Boolean) = cmd {
     val wpiTarget = Pose2d(target.x, target.y, Rotation2d(target.heading))
     val config = GotoProps

@@ -1,12 +1,9 @@
 package org.firstinspires.ftc.teamcode
 
 import com.qualcomm.hardware.limelightvision.Limelight3A
-import com.qualcomm.hardware.lynx.LynxI2cDeviceSynch
 import com.qualcomm.hardware.lynx.LynxModule
-import com.qualcomm.hardware.rev.RevColorSensorV3
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
-import com.qualcomm.robotcore.hardware.AnalogInput
 import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
@@ -26,12 +23,13 @@ import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.OpModeType
+import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.subsystems.Climb
 import org.firstinspires.ftc.teamcode.subsystems.Elbow
 import org.firstinspires.ftc.teamcode.subsystems.EndEffector
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystems.Telescope
-import org.firstinspires.ftc.teamcode.util.AbsoluteAnalogEncoder
+import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import org.firstinspires.ftc.teamcode.util.LimelightManager
 
 /**
@@ -42,6 +40,7 @@ class Leviathan(
     val hardwareMap: HardwareMap,
     val rootTelemetry: Telemetry,
     val alliance: Alliance? = Alliance.RED,
+    val side: Side?,
     val opModeType: OpModeType? = OpModeType.TELEOP,
 ): ISubsystem {
     //region Drivetrain
@@ -107,6 +106,14 @@ class Leviathan(
 
     //endregion
 
+    val initHeading = 0.0 //if (alliance == Alliance.RED) 0.0 else Math.PI
+    val initOTOSPose = SparkFunOTOS.Pose2D(
+        when (side) {
+            Side.LEFT -> PoseTuning.startLeftX
+            Side.RIGHT -> PoseTuning.startRightX
+            null -> 0.0
+        }, PoseTuning.startY, initHeading)
+
     override fun init() {
         instance = this
 
@@ -139,10 +146,9 @@ class Leviathan(
         otos.angularScalar = 1.0
         otos.calibrateImu()
         otos.resetTracking()
-        val initOTOSPose = SparkFunOTOS.Pose2D(0.0, 0.0, if (alliance == Alliance.RED) 0.0 else Math.PI)
         otos.position = initOTOSPose
 
-        localizer = OTOSPoseEstimator(initOTOSPose, Pose2d(0.0, 0.0, Rotation2d(if (alliance == Alliance.RED) 0.0 else Math.PI)))
+        localizer = OTOSPoseEstimator(initOTOSPose, Pose2d(initOTOSPose.x, initOTOSPose.y, Rotation2d(initHeading)))
 
         frontLeft = motor("frontLeft")
         frontRight = motor("frontRight")

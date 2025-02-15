@@ -4,30 +4,32 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.Traj
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.OpModeType
+import org.firstinspires.ftc.teamcode.states.Side
+import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 
-open class PreloadParkAuto(val alliance: Alliance): TurtlesOpMode() {
+open class PreloadParkAuto(val alliance: Alliance, val side: Side): TurtlesOpMode() {
     lateinit var robot: Leviathan
 
     override fun initialize() {
-        robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO)
+        robot = Leviathan(hardwareMap, telemetry, alliance, side, OpModeType.AUTO)
+        val config = PoseTuning
+        val traj = Traj
 
         robot.init()
 
         commandScheduler.schedule(
             SequentialCommandGroup(
-                goto(Pose2D(10.0, 0.0, Math.toRadians(0.0)), false),
+                goto(Pose2D(config.startLeftX-10.0, config.startY, config.startH), false),
                 WaitCommand(200),
-                goto(Pose2D(0.0, -15.0, Math.toRadians(90.0)), false),
-                goto(Pose2D(0.0, -50.0, Math.toRadians(90.0)), false),
-                WaitCommand(200),
-                goto(Pose2D(-10.0, -50.0, Math.toRadians(0.0)), false),
-
+                goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
+                traj.park()
             )
         )
     }
@@ -42,9 +44,14 @@ open class PreloadParkAuto(val alliance: Alliance): TurtlesOpMode() {
     }
 }
 
-@Autonomous(name = "RED 1+0 PARK")
-class RedAuto : PreloadParkAuto(Alliance.RED)
+@Autonomous(name = "RED 1+0 PARK LEFT")
+class RedAutoLeft : PreloadParkAuto(Alliance.RED, Side.LEFT)
 
+@Autonomous(name = "BLUE 1+0 PARK LEFT")
+class BlueAutoLeft : PreloadParkAuto(Alliance.RED, Side.LEFT)
 
-@Autonomous(name = "BLUE 1+0 PARK")
-class BlueAuto : PreloadParkAuto(Alliance.RED)
+@Autonomous(name = "RED 1+0 PARK RIGHT")
+class RedAutoRight : PreloadParkAuto(Alliance.RED, Side.RIGHT)
+
+@Autonomous(name = "BLUE 1+0 PARK RIGHT")
+class BlueAutoRight : PreloadParkAuto(Alliance.RED, Side.RIGHT)

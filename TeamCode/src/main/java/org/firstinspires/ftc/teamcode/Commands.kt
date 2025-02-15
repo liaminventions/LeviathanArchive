@@ -129,6 +129,13 @@ class Commands(
 
     fun initCommand() = robot.endEffector.ready()
 
+    fun preloadInit() = ParallelCommandGroup(
+        closeClaw(),
+        railUp(),
+        skewDown(),
+        wristHorizontal()
+    )
+
     fun telescopeAdjustCommand(
         scale: Double
     ) = RepeatCommand(InstantCommand( {
@@ -172,7 +179,7 @@ class Commands(
         railDown(),
         wristHorizontal(),
         setElbow(ElbowState.UP),
-        WaitCommand(2000),
+//        WaitCommand(2000),
         setTelescope(TelescopeState.HIGH)
     )
 
@@ -184,7 +191,7 @@ class Commands(
             setTelescope(TelescopeState.IN),
         ),
         ParallelCommandGroup(
-            skewUp(),
+//            skewUp(),
             setElbow(ElbowState.DOWN)
         ),
         skewDown()

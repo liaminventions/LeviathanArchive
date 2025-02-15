@@ -9,6 +9,8 @@ import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.OpModeType
+import org.firstinspires.ftc.teamcode.tuning.PoseTuning
+import kotlin.math.PI
 
 @Config
 object GotoTestProps {
@@ -19,27 +21,28 @@ object GotoTestProps {
 
 @Autonomous(name = "goto testing!!!", group = "testing")
 class GotoTest: TurtlesOpMode() {
-    lateinit var leviathan: Leviathan
+    lateinit var robot: Leviathan
+    val config = PoseTuning
 
     companion object {
         val global = GotoTestProps
     }
 
     override fun initialize() {
-        leviathan = Leviathan(hardwareMap, telemetry, Alliance.RED, OpModeType.AUTO)
+        robot = Leviathan(hardwareMap, telemetry, Alliance.RED, null, OpModeType.AUTO)
 
-        leviathan.init()
+        robot.init()
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(24.0, 0.0, 0.0), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(goto(Pose2D(0.0, 24.0, 0.0), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(goto(Pose2D(0.0, 0.0, Math.PI), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(goto(Pose2D(0.0, 0.0, 0.0), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(config.startLeftX, config.startY+5, robot.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(goto(Pose2D(config.startLeftX-5, config.startY, robot.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(goto(Pose2D(config.startLeftX,config.startY+5, PI), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(goto(Pose2D(config.startLeftX,config.startY,robot.initHeading), false))
     }
 
     override fun cycle() {
-        telemetry.addData("x", leviathan.localizer.estimatedPosition.x)
-        telemetry.addData("y", leviathan.localizer.estimatedPosition.y)
-        telemetry.addData("h", leviathan.localizer.estimatedPosition.rotation.radians)
+        telemetry.addData("x", robot.localizer.estimatedPosition.x)
+        telemetry.addData("y", robot.localizer.estimatedPosition.y)
+        telemetry.addData("h", robot.localizer.estimatedPosition.rotation.radians)
 
         telemetry.addData("tX", global.x)
         telemetry.addData("tY", global.y)

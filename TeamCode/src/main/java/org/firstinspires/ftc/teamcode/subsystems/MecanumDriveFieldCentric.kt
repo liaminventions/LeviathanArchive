@@ -31,8 +31,9 @@ class MecanumDriveFieldCentric(
 ): SubsystemBase() {
     val config = DrivetrainTuning
 
+    val forwardDir = if (alliance == Alliance.RED) 0.0 else Math.PI
     // 180 to hack around front of bot facing us at init
-    private var trackedAngle = if (alliance == Alliance.RED) 0.0 else Math.PI
+    private var trackedAngle = forwardDir
     private var lastIMUAngle = 0.0
     private var lastLLAngle = 0.0
     private var maintainAngle = false

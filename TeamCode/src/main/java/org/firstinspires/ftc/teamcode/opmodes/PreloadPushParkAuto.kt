@@ -3,33 +3,52 @@ package org.firstinspires.ftc.teamcode.opmodes
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.Traj
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
+import java.lang.Math.toRadians
 
 open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesOpMode() {
     lateinit var robot: Leviathan
+    lateinit var cmds: Commands
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
+        cmds = Commands(robot, commandScheduler, driver, this, alliance)
         val config = PoseTuning
         val traj = Traj
 
         robot.init()
+        fun go(target: Pose2D) = goto(target, false)
 
         commandScheduler.schedule(
             SequentialCommandGroup(
-                goto(Pose2D(config.startLeftX+10.0, config.startY, config.startH), false),
+                go(config.startTurnPose),
+                go(Pose2D(config.startTurnPose.x,config.startTurnPose.y,toRadians(-90.0))),
+                go(config.readyPushPose),
+                go(config.pushFirstSamplePose),
+                go(config.readyPushFirstInNetPose),
+                go(config.pushFirstInNetPose),
+                go(config.readyPushSecondSamplePose),
+                go(config.pushSecondSamplePose),
+                go(config.pushThirdSamplePose),
+                go(config.pushThirdInNetPose),
+
+//                goto(Pose2D(config.startLeftX+10.0, config.startY, config.startH), false),
+//                WaitCommand(200),
+//                goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
+                cmds.setElbow(ElbowState.UP).alongWith(go(Pose2D(config.startLeftX, config.startY-50.0, config.startH))),
                 WaitCommand(200),
-                goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
-                traj.park()
+                go(Pose2D(config.startLeftX-10.0, config.startY-50.0, config.startH))
             )
         )
     }

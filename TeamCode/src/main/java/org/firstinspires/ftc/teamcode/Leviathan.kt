@@ -106,13 +106,18 @@ class Leviathan(
 
     //endregion
 
-    val initHeading = 0.0 //if (alliance == Alliance.RED) 0.0 else Math.PI
-    val initOTOSPose = SparkFunOTOS.Pose2D(
-        when (side) {
-            Side.LEFT -> PoseTuning.startLeftX
-            Side.RIGHT -> PoseTuning.startRightX
-            null -> 0.0
-        }, PoseTuning.startY, initHeading)
+    val initHeading = PoseTuning.startH
+    val initOTOSPose = when (side) {
+        Side.LEFT -> SparkFunOTOS.Pose2D(PoseTuning.startLeftX, PoseTuning.startY, initHeading)
+        Side.RIGHT -> SparkFunOTOS.Pose2D(PoseTuning.startRightX, PoseTuning.startY, initHeading)
+        null -> SparkFunOTOS.Pose2D(0.0,0.0, if (alliance == Alliance.RED) 0.0 else Math.PI)
+    }
+//    val initOTOSPose = SparkFunOTOS.Pose2D(
+//        when (side) {
+//            Side.LEFT -> PoseTuning.startLeftX
+//            Side.RIGHT -> PoseTuning.startRightX
+//            null -> 0.0
+//        }, PoseTuning.startY, initHeading)
 
     override fun init() {
         instance = this

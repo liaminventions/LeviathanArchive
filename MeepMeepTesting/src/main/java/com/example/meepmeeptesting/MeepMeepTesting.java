@@ -13,6 +13,10 @@ public class MeepMeepTesting {
         MeepMeep meepMeep = new MeepMeep(800);
 
         Pose2d startPose = new Pose2d(38, 63, toRadians(0));
+        double startLeftX = 38.0;
+        Double startRightX = -36.0;
+        double startY = 63.0;
+        double startH = toRadians(0.0);
 
         Pose2d startTurnPose = new Pose2d(startPose.getX(), startPose.getY()-15, toRadians(0));
         Pose2d readyPushPose = new Pose2d(35.0,12.0, toRadians(-90.0));
@@ -42,6 +46,8 @@ public class MeepMeepTesting {
                         .lineToLinearHeading(pushSecondSamplePose)
                         .lineToLinearHeading(pushThirdSamplePose)
                         .lineToLinearHeading(pushThirdInNetPose)
+                        .lineToLinearHeading(new Pose2d(pushThirdInNetPose.getX()-22, startY-50.0, startH))
+                        .lineToLinearHeading(new Pose2d(startLeftX-10.0, startY-50.0, startH))
                         .build());
 
 

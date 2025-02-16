@@ -28,7 +28,7 @@ open class PreloadParkAuto(val alliance: Alliance, val side: Side): TurtlesOpMod
             SequentialCommandGroup(
                 goto(Pose2D(config.startLeftX+10.0, config.startY, config.startH), false),
                 WaitCommand(200),
-                goto()
+//                goto()
                 goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
                 traj.park()
             )

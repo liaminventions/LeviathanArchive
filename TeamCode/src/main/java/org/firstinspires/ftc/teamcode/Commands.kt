@@ -286,7 +286,7 @@ class Commands(
         setElbow(ElbowState.SPECIMEN),
         setTelescope(TelescopeState.SPECIMEN),
         cmd { specimenToggle=true }
-    )
+    ).raceWith(WaitCommand(200))
 
     fun toggleSpecimen() = ConditionalCommand(
             depositSpecimen(), clipSpecimen().andThen(getSpecimen())

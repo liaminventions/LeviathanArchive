@@ -40,7 +40,7 @@ open class DriverControlledWithCommands(
             InstantCommand({
                 robot.elbow.set(ElbowState.UP)
                 robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
-                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
+//                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
             }, robot.elbow)
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
@@ -82,8 +82,8 @@ open class DriverControlledWithCommands(
 
         // todo
         driver.getGamepadButton(CIRCLE).toggleWhenActive(
-            (if (robot.elbow.targetPos<=ElbowTuning.midPosition) cmds.grab() else cmds.closeClaw()).alongWith(cmd{hasSample=true}),
-            (if (robot.elbow.targetPos<= ElbowTuning.midPosition) cmds.letGo() else cmds.openClaw()).alongWith(cmd{hasSample=false})
+            (if (robot.elbow.targetPos<=ElbowTuning.downPosition+5) cmds.grab() else cmds.closeClaw()).alongWith(cmd{hasSample=true}),
+            (if (robot.elbow.targetPos<= ElbowTuning.downPosition+5) cmds.letGo() else cmds.openClaw()).alongWith(cmd{hasSample=false})
         )
 
 //        driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({

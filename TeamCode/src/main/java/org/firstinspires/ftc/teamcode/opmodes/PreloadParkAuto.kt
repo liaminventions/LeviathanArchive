@@ -18,7 +18,7 @@ open class PreloadParkAuto(val alliance: Alliance, val side: Side): TurtlesOpMod
     lateinit var robot: Leviathan
 
     override fun initialize() {
-        robot = Leviathan(hardwareMap, telemetry, alliance, side, OpModeType.AUTO)
+        robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
         val config = PoseTuning
         val traj = Traj
 
@@ -26,8 +26,9 @@ open class PreloadParkAuto(val alliance: Alliance, val side: Side): TurtlesOpMod
 
         commandScheduler.schedule(
             SequentialCommandGroup(
-                goto(Pose2D(config.startLeftX-10.0, config.startY, config.startH), false),
+                goto(Pose2D(config.startLeftX+10.0, config.startY, config.startH), false),
                 WaitCommand(200),
+                goto()
                 goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
                 traj.park()
             )

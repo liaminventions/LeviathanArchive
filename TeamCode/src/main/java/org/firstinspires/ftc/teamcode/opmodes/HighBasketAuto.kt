@@ -25,7 +25,7 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
     val traj = Traj
 
     override fun initialize() {
-        robot = Leviathan(hardwareMap, telemetry, alliance, side, OpModeType.AUTO)
+        robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
         cmds = Commands(robot, commandScheduler, driver, this, alliance)
         val config = PoseTuning
 
@@ -70,7 +70,6 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
                 getDown(config.firstSamplePose),
                 cmds.grab(),
                 goBasket(),
-                getDown(config.firstSamplePose),
                 parkFromBasket()
             )
         ))

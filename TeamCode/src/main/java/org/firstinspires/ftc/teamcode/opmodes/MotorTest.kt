@@ -13,7 +13,7 @@ class MotorTest(
     lateinit var robot: Leviathan
 
     override fun initialize() {
-        robot = Leviathan(hardwareMap, telemetry, null, null)
+        robot = Leviathan(hardwareMap, telemetry, null, side = null)
 //        robot.init()
 
         driver.getGamepadButton(TRIANGLE).whenPressed(InstantCommand({robot.drive.frontLeft.power=1.0;}))
@@ -24,8 +24,6 @@ class MotorTest(
         driver.getGamepadButton(SQUARE).whenReleased(InstantCommand({robot.drive.backLeft.power=0.0;}))
         driver.getGamepadButton(CROSS).whenPressed(InstantCommand({robot.drive.backRight.power=1.0;}))
         driver.getGamepadButton(CROSS).whenReleased(InstantCommand({robot.drive.backRight.power=0.0;}))
-
-
     }
 
     override fun cycle() {

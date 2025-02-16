@@ -28,7 +28,7 @@ class Elbow(
     /**
      * current state
      */
-    var state: ElbowState = ElbowState.MID
+    var state: ElbowState = ElbowState.DOWN
 
     val pid = PID(elbowEncoder, config.midPosition, REV_ENCODER_RES) { x -> x * 360.0 }
     val constraints = TrapezoidProfile.Constraints(config.maxV, config.maxA)
@@ -68,6 +68,7 @@ class Elbow(
             ElbowState.MID -> config.midPosition
             ElbowState.READY -> config.readyPosition
             ElbowState.SPECIMEN -> config.getSpecimenPos
+            ElbowState.LOWCHAMBER -> config.lowChamberPos
         })
         this.state = state
     }

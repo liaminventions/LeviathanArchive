@@ -12,7 +12,7 @@ open class SimpleAutonomous(val movement: Vector2D): TurtlesOpMode() {
 
     override fun initialize() {
         // Initialize the robot first
-        robot = Leviathan(hardwareMap, telemetry, alliance = Alliance.RED, OpModeType.AUTO)
+        robot = Leviathan(hardwareMap, telemetry, alliance = Alliance.RED)
         robot.init() // Initialize subsystems, including 'elbow'
     }
 

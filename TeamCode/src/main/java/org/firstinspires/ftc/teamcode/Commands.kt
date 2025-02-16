@@ -306,4 +306,21 @@ class Commands(
         setElbow(ElbowState.DOWN),
         setTelescope(TelescopeState.IN)
     ))
+
+    fun toggleLowSpecimen() = ConditionalCommand(
+        depositLowSpecimen(), clipLowSpecimen().andThen(getSpecimen())
+    ) { specimenToggle }
+
+    fun depositLowSpecimen() = closeClaw().andThen(ParallelCommandGroup(
+        setTelescope(TelescopeState.IN),
+        setElbow(ElbowState.LOWCHAMBER),
+        skewMid(),
+        railUp(),
+        wristHorizontal()
+    ))
+
+    fun clipLowSpecimen() = (setElbow(ElbowState.DOWN).raceWith(WaitCommand(200))).andThen(ParallelCommandGroup(
+        initCommand(),
+        setTelescope(TelescopeState.IN)
+    ))
 }

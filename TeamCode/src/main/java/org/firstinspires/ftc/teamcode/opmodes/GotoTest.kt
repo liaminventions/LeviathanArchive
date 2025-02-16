@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.OpModeType
+import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import kotlin.math.PI
 
@@ -29,13 +30,12 @@ class GotoTest: TurtlesOpMode() {
     }
 
     override fun initialize() {
-        robot = Leviathan(hardwareMap, telemetry, Alliance.RED, null, OpModeType.AUTO)
-
+        robot = Leviathan(hardwareMap, telemetry, Alliance.RED, OpModeType.AUTO, Side.LEFT)
         robot.init()
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(config.startLeftX, config.startY+5, robot.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(config.startLeftX, config.startY-5, robot.initHeading), false))
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(goto(Pose2D(config.startLeftX-5, config.startY, robot.initHeading), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(goto(Pose2D(config.startLeftX,config.startY+5, PI), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(goto(Pose2D(config.startLeftX,config.startY-5, PI), false))
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(goto(Pose2D(config.startLeftX,config.startY,robot.initHeading), false))
     }
 

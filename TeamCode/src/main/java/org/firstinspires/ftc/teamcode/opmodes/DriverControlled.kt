@@ -24,7 +24,7 @@ open class DriverControlled(
     lateinit var cmds: Commands
 
     override fun initialize() {
-        robot = Leviathan(hardwareMap, telemetry)
+        robot = Leviathan(hardwareMap, telemetry, alliance, null)
         robot.init()
 
         // Elbow toggle (UP and DOWN)

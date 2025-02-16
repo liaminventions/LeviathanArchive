@@ -39,9 +39,9 @@ import org.firstinspires.ftc.teamcode.util.LimelightManager
 class Leviathan(
     val hardwareMap: HardwareMap,
     val rootTelemetry: Telemetry,
-    val alliance: Alliance? = Alliance.RED,
-    val side: Side?,
+    val alliance: Alliance? = null,
     val opModeType: OpModeType? = OpModeType.TELEOP,
+    val side: Side? = null,
 ): ISubsystem {
     //region Drivetrain
 

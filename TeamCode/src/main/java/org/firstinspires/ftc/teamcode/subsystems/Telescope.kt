@@ -101,13 +101,12 @@ class Telescope(
      */
     fun adjust(change: Double) {
         val pos = pid.targetPos+change
-        if (pos in config.inPosition..config.outPosition) {
-            if (elbow.targetPos <= elbow.config.midPosition && pos in config.inPosition..config.intakeOutPosition) {
-                state = null
-                set(pos)
-            } else {
-                telemetry.addLine("Reached Max Submersible Extension")
-            }
+        if (pos in config.inPosition..config.outPosition && elbow.targetPos >= elbow.config.midPosition) {
+            state = null
+            set(pos)
+        } else if (elbow.targetPos <= elbow.config.midPosition && pos in config.inPosition..config.intakeOutPosition) {
+            state = null
+            set(pos)
         } else {
             telemetry.addLine("Cannot extend any further")
         }

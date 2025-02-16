@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.tuning
 
 import com.acmerobotics.dashboard.config.Config
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.math.normalizeAngle
 import java.lang.Math.toRadians
 
-@Config
+//@Config
 object PoseTuning {
     @JvmField var startLeftX = 38.0
     @JvmField var startRightX = -36.0
@@ -16,7 +17,7 @@ object PoseTuning {
     @JvmField var highbasketPose = Pose2D(58.0, 55.0, toRadians(-45.0).normalizeAngle())
     @JvmField var firstSamplePose = Pose2D(0.0,0.0, toRadians(0.0))
 
-    val startPose = Leviathan.instance.initOTOSPose
+    @JvmField var startPose = SparkFunOTOS.Pose2D(PoseTuning.startLeftX, PoseTuning.startY, startH)
 
     @JvmField var startTurnPose: Pose2D = Pose2D(startPose.x, startPose.y - 15, toRadians(0.0))
     @JvmField var readyPushPose: Pose2D = Pose2D(35.0, 12.0, toRadians(-90.0))

@@ -10,7 +10,7 @@ import java.lang.Math.toRadians
 //@Config
 object PoseTuning {
     @JvmField var startLeftX = 38.0
-    @JvmField var startRightX = -36.0
+    @JvmField var startRightX = -14.0
     @JvmField var startY = 63.0
     @JvmField var startH = toRadians(0.0)
 

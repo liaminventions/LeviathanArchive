@@ -23,11 +23,11 @@ public class MeepMeepTesting {
         Pose2d pushFirstSamplePose = new Pose2d(readyPushPose.getX()+12.0,readyPushPose.getY(), toRadians(-90));
         Pose2d readyPushFirstInNetPose = new Pose2d(pushFirstSamplePose.getX(),pushFirstSamplePose.getY()+24.0,toRadians(-90));
         Pose2d pushFirstInNetPose = new Pose2d(55,55, toRadians(-135));
-        Pose2d readyPushSecondSamplePose = new Pose2d(startPose.getX(), readyPushPose.getY(), toRadians(-90));
-        Pose2d pushSecondSamplePose = new Pose2d(readyPushSecondSamplePose.getX()+20, readyPushSecondSamplePose.getY(), toRadians(-90.0));
-        Pose2d pushInNetPose = new Pose2d(pushSecondSamplePose.getX(), startPose.getY()-8, toRadians(-90.0));
-        Pose2d pushThirdSamplePose = new Pose2d(pushSecondSamplePose.getX()+5.0, pushSecondSamplePose.getY(), toRadians(-90.0));
-        Pose2d pushThirdInNetPose = new Pose2d(pushThirdSamplePose.getX(), pushInNetPose.getY(), toRadians(-90));
+        Pose2d readyPushSecondSamplePose = new Pose2d(startPose.getX(), readyPushPose.getY(), toRadians(90));
+        Pose2d pushSecondSamplePose = new Pose2d(readyPushSecondSamplePose.getX()+20, readyPushSecondSamplePose.getY(), toRadians(90.0));
+        Pose2d pushInNetPose = new Pose2d(pushSecondSamplePose.getX(), startPose.getY()-8, toRadians(90.0));
+        Pose2d pushThirdSamplePose = new Pose2d(pushSecondSamplePose.getX()+5.0, pushSecondSamplePose.getY(), toRadians(90.0));
+        Pose2d pushThirdInNetPose = new Pose2d(pushThirdSamplePose.getX(), pushInNetPose.getY(), toRadians(  90));
 
         RoadRunnerBotEntity myBot = new DefaultBotBuilder(meepMeep)
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width

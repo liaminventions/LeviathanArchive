@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.Traj
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
@@ -16,13 +17,17 @@ import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 
 open class PreloadParkAuto(val alliance: Alliance, val side: Side): TurtlesOpMode() {
     lateinit var robot: Leviathan
+    lateinit var cmds: Commands
+    lateinit var traj: Traj
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
-        val config = PoseTuning
-        val traj = Traj
-
         robot.init()
+
+        cmds = Commands(robot, driver, alliance)
+        traj = Traj(robot, alliance, side)
+
+        val config = PoseTuning
 
         commandScheduler.schedule(
             SequentialCommandGroup(

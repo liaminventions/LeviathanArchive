@@ -22,11 +22,12 @@ import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var cmds: Commands
-    val traj = Traj
+    lateinit var traj: Traj
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
-        cmds = Commands(robot, commandScheduler, driver, this, alliance)
+        cmds = Commands(robot, driver, alliance)
+        traj = Traj(robot, alliance, side)
         val config = PoseTuning
 
         fun goBasket() = cmds.gotoHighBasketCommand().alongWith(SequentialCommandGroup(

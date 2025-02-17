@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.Traj
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
@@ -23,6 +24,7 @@ object GotoTestProps {
 @Autonomous(name = "goto testing!!!", group = "testing")
 class GotoTest: TurtlesOpMode() {
     lateinit var robot: Leviathan
+    lateinit var traj: Traj
     val config = PoseTuning
 
     companion object {
@@ -32,11 +34,12 @@ class GotoTest: TurtlesOpMode() {
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, Alliance.RED, OpModeType.AUTO, Side.LEFT)
         robot.init()
+        traj = Traj(robot, null, Side.LEFT)
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(config.startLeftX, config.startY-5, robot.initHeading), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(goto(Pose2D(config.startLeftX-5, config.startY, robot.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(config.startLeftX, config.startY-5, traj.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(goto(Pose2D(config.startLeftX-5, config.startY, traj.initHeading), false))
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(goto(Pose2D(config.startLeftX,config.startY-5, PI), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(goto(Pose2D(config.startLeftX,config.startY,robot.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(goto(Pose2D(config.startLeftX,config.startY,traj.initHeading), false))
     }
 
     override fun cycle() {

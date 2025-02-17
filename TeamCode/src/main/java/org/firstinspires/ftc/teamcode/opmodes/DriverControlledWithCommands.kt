@@ -31,9 +31,9 @@ open class DriverControlledWithCommands(
 
     override fun initialize() {
         // Initialize the robot first
-        robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, null)
+        robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.TELEOP, null)
         robot.init()
-        cmds = Commands(robot, commandScheduler, driver, this, alliance)
+        cmds = Commands(robot, driver, alliance)
 
         // Elbow toggle (UP and DOWN)
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(

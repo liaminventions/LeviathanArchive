@@ -17,7 +17,7 @@ class HBCmdTest : TurtlesOpMode() {
         robot = Leviathan(hardwareMap, telemetry)
         robot.init()
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance = Alliance.RED))
-        cmds = Commands(robot,commandScheduler,driver,this, Alliance.RED)
+        cmds = Commands(robot,driver,Alliance.RED)
 
         commandScheduler.schedule(cmds.initCommand())
         robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)

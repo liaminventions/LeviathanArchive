@@ -17,21 +17,15 @@ import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.ClawState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.SkewState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.RailState
+import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
-enum class HighLow {
-    High,
-    Low
-}
-
 class Commands(
     private val robot: Leviathan,
-    private val commandScheduler: CommandScheduler,
     private val driver: GamepadEx,
-    private val opMode: TurtlesOpMode,
     private val alliance: Alliance?
 ) {
     var intakeSuccess = true

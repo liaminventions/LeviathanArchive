@@ -20,14 +20,17 @@ import java.lang.Math.toRadians
 open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var cmds: Commands
+    lateinit var traj: Traj
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
-        cmds = Commands(robot, commandScheduler, driver, this, alliance)
-        val config = PoseTuning
-        val traj = Traj
-
         robot.init()
+
+        cmds = Commands(robot, driver, alliance)
+        traj = Traj(robot, alliance, side)
+
+        val config = PoseTuning
+
         fun go(target: Pose2D) = goto(target, false)
 
         commandScheduler.schedule(

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode
 
 import com.acmerobotics.dashboard.config.Config
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import com.qualcomm.robotcore.hardware.Gamepad
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.math.Vector2D.Extensions.left_stick_vector
@@ -16,7 +17,7 @@ object Globals {
         return Pose2D(velocity, omega)
     }
 
-    var targetPose: Pose2D = Pose2D(0.0, 0.0, 0.0)
+    var startPose: Pose2D = Pose2D(0.0, 0.0, 0.0)
 
     class Bound(val lower: Double, val upper: Double)
 

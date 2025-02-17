@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
+import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.states.TelescopeState
 
 open class DriverControlled(
@@ -24,7 +25,7 @@ open class DriverControlled(
     lateinit var cmds: Commands
 
     override fun initialize() {
-        robot = Leviathan(hardwareMap, telemetry, alliance, null)
+        robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.TELEOP)
         robot.init()
 
         // Elbow toggle (UP and DOWN)
@@ -48,7 +49,7 @@ open class DriverControlled(
         )
 
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
-        cmds = Commands(robot, commandScheduler, driver, this, alliance)
+        cmds = Commands(robot, driver, alliance)
         commandScheduler.schedule(cmds.initCommand()) // todo: ensure this doesn't run on init
 
         /*driver.getGamepadButton(CROSS).whenPressed(

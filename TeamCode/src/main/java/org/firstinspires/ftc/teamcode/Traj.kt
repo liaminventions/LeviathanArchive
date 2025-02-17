@@ -31,4 +31,6 @@ class Traj(val robot: Leviathan, val alliance: Alliance?, val side: Side?) {
         WaitCommand(200),
         goto(Pose2D(config.startLeftX-10.0, config.startY-50.0, config.startH), false)
     )
+
+//    fun pushSpecimensFromChamber() = TrajectorySequence
 }

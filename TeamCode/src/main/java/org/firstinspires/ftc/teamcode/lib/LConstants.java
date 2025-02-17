@@ -11,14 +11,14 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * Represents the constants for the localizer
  */
 public class LConstants { // This is how we change ThreeWheelConstants.
-    /*static {
+    static {
         OTOSConstants.useCorrectedOTOSClass = false;
-        OTOSConstants.hardwareMapName = "sensor_otos";
+        OTOSConstants.hardwareMapName = "otos"; 
         OTOSConstants.linearUnit = DistanceUnit.INCH;
         OTOSConstants.angleUnit = AngleUnit.RADIANS;
         OTOSConstants.offset = new SparkFunOTOS.Pose2D(0, 0, Math.PI / 2);
         OTOSConstants.linearScalar = 1.0;
         OTOSConstants.angularScalar = 1.0;
         FollowerConstants.mass = 25.0;
-    }*/
+    }
 }

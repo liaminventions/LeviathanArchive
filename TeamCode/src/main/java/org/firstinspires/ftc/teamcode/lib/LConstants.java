@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.lib;
 
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.localization.constants.OTOSConstants;
+import com.pedropathing.pathgen.Path;
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;

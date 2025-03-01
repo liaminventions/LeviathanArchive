@@ -44,17 +44,18 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
                 go(config.pushFirstInNetPose),
                 go(config.readyPushSecondSamplePose),
                 go(config.pushSecondSamplePose),
-                go(config.pushInNetPose),
+                go(config.readyPushFirstInNetPose),
+                go(config.pushFirstInNetPose),
                 go(config.pushSecondSamplePose),
                 go(config.pushThirdSamplePose),
-                go(config.pushThirdInNetPose),
+                go(config.pushFirstInNetPose),
 
 //                goto(Pose2D(config.startLeftX+10.0, config.startY, config.startH), false),
 //                WaitCommand(200),
 //                goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
-                cmds.setElbow(ElbowState.UP).alongWith(go(Pose2D(config.startLeftX, config.startY-50.0, config.startH))),
-                WaitCommand(200), 
-                go(Pose2D(config.startLeftX-10.0, config.startY-50.0, toRadians(180.0)))
+                cmds.setElbow(ElbowState.UP).alongWith(go(Pose2D(config.startLeftX, config.startY-52.0, toRadians(180.0)))),
+                WaitCommand(200),
+                go(Pose2D(config.startLeftX-18.0, config.startY-52.0, toRadians(180.0)))
             )
         ))
     }

@@ -19,7 +19,7 @@ object PoseTuning {
     @JvmField var readyPushPose: Pose2D = Pose2D(35.0, 12.0, toRadians(-90.0)) 
     @JvmField var pushFirstSamplePose: Pose2D = Pose2D(readyPushPose.x + 12.0, readyPushPose.y, toRadians(-90.0))
     @JvmField var readyPushFirstInNetPose: Pose2D = Pose2D(pushFirstSamplePose.x, pushFirstSamplePose.y + 24.0, toRadians(-90.0))
-    @JvmField var pushFirstInNetPose: Pose2D = Pose2D(55.0, 55.0, toRadians(-135.0))
+    @JvmField var pushFirstInNetPose: Pose2D = Pose2D(54.0, 54.0, toRadians(-135.0))
     @JvmField var readyPushSecondSamplePose: Pose2D = Pose2D(startLeftX, readyPushPose.y, toRadians(-90.0))
     @JvmField var pushSecondSamplePose: Pose2D = Pose2D(pushFirstSamplePose.x+5, readyPushSecondSamplePose.y, toRadians(-90.0))
     @JvmField var pushInNetPose: Pose2D = Pose2D(pushSecondSamplePose.x, startY - 15, toRadians(-90.0))

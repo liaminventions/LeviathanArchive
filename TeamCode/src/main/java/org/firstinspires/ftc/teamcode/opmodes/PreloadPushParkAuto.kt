@@ -33,8 +33,9 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
 
         fun go(target: Pose2D) = goto(target, false)
 
-        commandScheduler.schedule(
+        commandScheduler.schedule(cmds.setElbow(ElbowState.DOWN).alongWith(
             SequentialCommandGroup(
+                go(Pose2D(config.startLeftX+10.0, config.startY, config.startH)),
                 go(config.startTurnPose),
                 go(Pose2D(config.startTurnPose.x,config.startTurnPose.y,toRadians(-90.0))),
                 go(config.readyPushPose),
@@ -43,6 +44,8 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
                 go(config.pushFirstInNetPose),
                 go(config.readyPushSecondSamplePose),
                 go(config.pushSecondSamplePose),
+                go(config.pushInNetPose),
+                go(config.pushSecondSamplePose),
                 go(config.pushThirdSamplePose),
                 go(config.pushThirdInNetPose),
 
@@ -50,10 +53,10 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
 //                WaitCommand(200),
 //                goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
                 cmds.setElbow(ElbowState.UP).alongWith(go(Pose2D(config.startLeftX, config.startY-50.0, config.startH))),
-                WaitCommand(200),
-                go(Pose2D(config.startLeftX-10.0, config.startY-50.0, config.startH))
+                WaitCommand(200), 
+                go(Pose2D(config.startLeftX-10.0, config.startY-50.0, toRadians(180.0)))
             )
-        )
+        ))
     }
 
     override fun cycle() {  }
@@ -66,13 +69,13 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
 }
 
 @Autonomous(name = "RED 1+3 PUSH PARK LEFT")
-class RedAutoPushLeft : PreloadParkAuto(Alliance.RED, Side.LEFT)
+class RedAutoPushLeft : PreloadPushParkAuto(Alliance.RED, Side.LEFT)
 
 @Autonomous(name = "BLUE 1+3 PUSH PARK LEFT")
-class BlueAutoPushLeft : PreloadParkAuto(Alliance.RED, Side.LEFT)
+class BlueAutoPushLeft : PreloadPushParkAuto(Alliance.RED, Side.LEFT)
 
 @Autonomous(name = "RED 1+3 PUSH PARK RIGHT")
-class RedAutoPushRight : PreloadParkAuto(Alliance.RED, Side.RIGHT)
+class RedAutoPushRight : PreloadPushParkAuto(Alliance.RED, Side.RIGHT)
 
 @Autonomous(name = "BLUE 1+3 PUSH PARK RIGHT")
-class BlueAutoPushRight : PreloadParkAuto(Alliance.RED, Side.RIGHT)
+class BlueAutoPushRight : PreloadPushParkAuto(Alliance.RED, Side.RIGHT)

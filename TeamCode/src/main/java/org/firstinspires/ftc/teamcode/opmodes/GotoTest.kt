@@ -21,7 +21,8 @@ object GotoTestProps {
     @JvmField var h: Double = 0.0
 }
 
-@Autonomous(name = "goto testing!!!", group = "testing")
+//@Autonomous(name = "goto testing!!!", group = "testing")
+@Autonomous(name = "Auto Test")
 class GotoTest: TurtlesOpMode() {
     lateinit var robot: Leviathan
     lateinit var traj: Traj
@@ -53,6 +54,6 @@ class GotoTest: TurtlesOpMode() {
     }
 
     override fun runDuringInit() {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 }

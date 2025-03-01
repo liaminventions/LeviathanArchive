@@ -32,7 +32,7 @@ abstract class TurtlesOpMode: OpMode() {
         CommandScheduler.getInstance().reset()
         commandScheduler = CommandScheduler.getInstance()
 
-//        this.telemetry = MultipleTelemetry(FtcDashboard.getInstance().telemetry, telemetry)
+        this.telemetry = MultipleTelemetry(FtcDashboard.getInstance().telemetry, telemetry)
 
         initialize()
     }

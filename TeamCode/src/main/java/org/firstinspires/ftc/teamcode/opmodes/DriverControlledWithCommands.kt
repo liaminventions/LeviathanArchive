@@ -149,8 +149,8 @@ open class DriverControlledWithCommands(
     }
 }
 
-@TeleOp(name = "OpMode Red Commands")
+@TeleOp(name = "OpMode Red")
 class OpModeRedCommands : DriverControlledWithCommands(Alliance.RED)
 
-@TeleOp(name = "OpMode Blue Commands")
+@TeleOp(name = "OpMode Blue")
 class OpModeBlueCommands : DriverControlledWithCommands(Alliance.BLUE)

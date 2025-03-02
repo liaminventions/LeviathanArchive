@@ -8,6 +8,7 @@ import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.states.EndEffectorState
 
 // Abstract Class
 // a mix between an interface and a class
@@ -71,6 +72,15 @@ abstract class TurtlesOpMode: OpMode() {
 
         telemetry.update()
 
+    }
+
+    fun preloadLoop() {
+        if (gamepad1.a) {
+            Leviathan.instance.endEffector.claw.set(EndEffectorState.ClawState.CLOSED)
+        }
+        if (gamepad1.b) {
+            Leviathan.instance.endEffector.claw.set(EndEffectorState.ClawState.OPEN)
+        }
     }
 
     companion object {

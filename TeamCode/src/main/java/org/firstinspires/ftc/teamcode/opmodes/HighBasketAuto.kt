@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.Traj
-import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
@@ -58,7 +57,7 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
             ParallelCommandGroup(
                 cmds.skewDown(),
                 cmds.setTelescope(TelescopeState.IN),
-                traj.park()
+                traj.parkLeftOld()
             )
         )
 

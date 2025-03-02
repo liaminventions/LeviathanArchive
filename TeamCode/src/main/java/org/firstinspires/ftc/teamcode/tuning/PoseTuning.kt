@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.tuning
 
-import org.firstinspires.ftc.teamcode.Globals
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.math.normalizeAngle
 import java.lang.Math.toRadians
@@ -25,4 +24,21 @@ object PoseTuning {
     @JvmField var pushInNetPose: Pose2D = Pose2D(pushSecondSamplePose.x, startY - 15, toRadians(-90.0))
     @JvmField var pushThirdSamplePose: Pose2D = Pose2D(pushSecondSamplePose.x + 8.0, pushSecondSamplePose.y, toRadians(-90.0))
     @JvmField var pushThirdInNetPose: Pose2D = Pose2D(pushThirdSamplePose.x, pushInNetPose.y, toRadians(-90.0))
+    @JvmField var lowChamberPose = Pose2D(0.0, 35.0, toRadians(90.0))
+    @JvmField var chamberPose = Pose2D(lowChamberPose.x, lowChamberPose.y, toRadians(-90.0))
+
+    @JvmField var dPush: Double = 55.0
+    @JvmField var ss: Double = 9.8
+    @JvmField var fSampleX: Double = -45.0
+    @JvmField var sSampleX: Double = fSampleX - ss
+    @JvmField var tSampleX: Double = -61.6
+
+    @JvmField var getSpecimenPose = Pose2D(-38.0, 62.0, toRadians(-90.0))
+    @JvmField var readyGetSpecimenPose = Pose2D(
+            getSpecimenPose.x,
+            getSpecimenPose.y - 12,
+            getSpecimenPose.heading
+    )
+
+    @JvmField var specimenSpacing = 2.0
 }

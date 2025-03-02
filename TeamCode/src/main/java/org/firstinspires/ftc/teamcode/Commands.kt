@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.states.EndEffectorState.ClawState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.SkewState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.RailState
 import org.firstinspires.ftc.teamcode.states.HighLow
+import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.states.TelescopeState
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
@@ -26,7 +27,8 @@ import org.firstinspires.ftc.teamcode.util.DelayedCmd
 class Commands(
     private val robot: Leviathan,
     private val driver: GamepadEx,
-    private val alliance: Alliance?
+    private val alliance: Alliance? = null,
+    private val side: Side? = null
 ) {
     var intakeSuccess = true
 
@@ -295,11 +297,12 @@ class Commands(
         cmd { specimenToggle=false }
     ))
 
-    fun clipSpecimen() = (setTelescope(TelescopeState.CLIP).raceWith(WaitCommand(200))).andThen(ParallelCommandGroup(
-        initCommand(),
-        setElbow(ElbowState.DOWN),
-        setTelescope(TelescopeState.IN)
-    ))
+    fun clipSpecimen() = setTelescope(TelescopeState.CLIP).raceWith(WaitCommand(200))
+//        .andThen(ParallelCommandGroup(
+//        initCommand(),
+//        setElbow(ElbowState.DOWN),
+//        setTelescope(TelescopeState.IN)
+//    ))
 
     fun toggleLowSpecimen() = ConditionalCommand(
         depositLowSpecimen(), clipLowSpecimen().andThen(getSpecimen())
@@ -310,11 +313,13 @@ class Commands(
         setElbow(ElbowState.LOWCHAMBER),
         skewMid(),
         railUp(),
-        wristHorizontal()
+        wristHorizontal(),
+        cmd { specimenToggle=false }
     ))
 
-    fun clipLowSpecimen() = (setElbow(ElbowState.DOWN).raceWith(WaitCommand(200))).andThen(ParallelCommandGroup(
-        initCommand(),
-        setTelescope(TelescopeState.IN)
-    ))
+    fun clipLowSpecimen() = setElbow(ElbowState.DOWN).raceWith(WaitCommand(200))
+//    .andthen(parallelcommandgroup(
+//        initcommand(),
+//        settelescope(telescopestate.in)
+//    ))
 }

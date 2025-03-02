@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import org.firstinspires.ftc.teamcode.AutoCmds
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.Traj
@@ -21,6 +22,7 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
     lateinit var robot: Leviathan
     lateinit var cmds: Commands
     lateinit var traj: Traj
+    lateinit var aCmds: AutoCmds
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
@@ -28,6 +30,7 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
 
         cmds = Commands(robot, driver, alliance)
         traj = Traj(robot, alliance, side)
+        aCmds = AutoCmds(robot, cmds, traj)
 
         val config = PoseTuning
 
@@ -49,13 +52,7 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
                 go(config.pushSecondSamplePose),
                 go(config.pushThirdSamplePose),
                 go(config.pushFirstInNetPose),
-
-//                goto(Pose2D(config.startLeftX+10.0, config.startY, config.startH), false),
-//                WaitCommand(200),
-//                goto(Pose2D(config.startLeftX, config.startY-15.0, config.startH+Math.toRadians(90.0)), false),
-                cmds.setElbow(ElbowState.UP).alongWith(go(Pose2D(config.startLeftX, config.startY-52.0, toRadians(180.0)))),
-                WaitCommand(200),
-                go(Pose2D(config.startLeftX-18.0, config.startY-52.0, toRadians(180.0)))
+                aCmds.parkLeft() 
             )
         ))
     }

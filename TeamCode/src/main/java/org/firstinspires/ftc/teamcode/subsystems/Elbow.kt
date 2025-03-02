@@ -40,7 +40,7 @@ class Elbow(
      * target position [deg]
      */
     // val targetPos = pid.targetPos
-    var targetPos = config.midPosition
+    var targetPos = config.downPosition
 
     /**
      * boolean that is true if the pid has reached the target

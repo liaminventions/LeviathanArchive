@@ -56,6 +56,7 @@ object GotoProps {
 //    }
 //}
 
+fun go(target: Pose2D) = goto(target, false)
 fun goto(target: Pose2D, tangent: Boolean) = cmd {
     val wpiTarget = Pose2d(target.x, target.y, Rotation2d(target.heading))
     val config = GotoProps

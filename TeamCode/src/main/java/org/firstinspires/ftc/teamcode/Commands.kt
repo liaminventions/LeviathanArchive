@@ -9,6 +9,7 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
+import com.qualcomm.hardware.ams.AMSColorSensor.Wait
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.states.Alliance
@@ -125,6 +126,15 @@ class Commands(
     },robot.endEffector,robot.elbow,robot.telescope)
 
     fun initCommand() = robot.endEffector.ready()
+
+    fun initPreloadCmd() = ParallelCommandGroup(
+        setElbow(ElbowState.SPECIMEN),
+        railUp(),
+        closeClaw(),
+//        robot.endEffector.diff.setCmd(SkewState.UP,EndEffectorState.WristState.HORIZONTAL),
+        skewMid(),
+        wristHorizontal()
+    ) //.alongWith(WaitCommand(1000))
 
     fun preloadInit() = ParallelCommandGroup(
         closeClaw(),
@@ -281,7 +291,7 @@ class Commands(
         wristHorizontal(),
         setElbow(ElbowState.SPECIMEN),
         setTelescope(TelescopeState.SPECIMEN),
-        cmd { specimenToggle=true }
+        InstantCommand({ specimenToggle=true })
     ).raceWith(WaitCommand(200))
 
     fun toggleSpecimen() = ConditionalCommand(
@@ -294,7 +304,7 @@ class Commands(
         railUp(),
         skewUp(),
         wristHorizontal(),
-        cmd { specimenToggle=false }
+        InstantCommand({ specimenToggle=false })
     ))
 
     fun clipSpecimen() = setTelescope(TelescopeState.CLIP).raceWith(WaitCommand(200))
@@ -314,10 +324,10 @@ class Commands(
         skewMid(),
         railUp(),
         wristHorizontal(),
-        cmd { specimenToggle=false }
+        InstantCommand({ specimenToggle=false })
     ))
 
-    fun clipLowSpecimen() = setElbow(ElbowState.DOWN).raceWith(WaitCommand(200))
+    fun clipLowSpecimen() = setElbow(ElbowState.DOWN).alongWith(WaitCommand(500))
 //    .andthen(parallelcommandgroup(
 //        initcommand(),
 //        settelescope(telescopestate.in)

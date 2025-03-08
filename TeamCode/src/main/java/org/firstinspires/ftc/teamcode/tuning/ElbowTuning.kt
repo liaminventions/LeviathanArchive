@@ -6,12 +6,12 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients
 @Config
 object ElbowTuning {
     @JvmField var speed: Double = 0.25
-    @JvmField var getSpecimenPos: Double = 15.0 // todo
+    @JvmField var getSpecimenPos: Double = 15.0
     @JvmField var upPosition: Double = 95.0
     @JvmField var downPosition: Double = -3.0 // used to be 8.0
     @JvmField var midPosition: Double = 45.0
     @JvmField var readyPosition: Double = 15.0
-    @JvmField var lowChamberPos: Double = 25.0 // todo
+    @JvmField var lowChamberPos: Double = 35.0
     //Elbow PID
     @JvmField var PID = PIDCoefficients(0.04,0.0,0.0045)
 

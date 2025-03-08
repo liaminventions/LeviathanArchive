@@ -37,9 +37,9 @@ class GotoTest: TurtlesOpMode() {
         robot.init()
         traj = Traj(robot, null, Side.LEFT)
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(config.startLeftX, config.startY-5, traj.initHeading), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(goto(Pose2D(config.startLeftX-5, config.startY, traj.initHeading), false))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(goto(Pose2D(config.startLeftX,config.startY-5, PI), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(goto(Pose2D(config.startLeftX, config.startY-10, traj.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(goto(Pose2D(config.startLeftX-10, config.startY, traj.initHeading), false))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(goto(Pose2D(config.startLeftX,config.startY-10, PI), false))
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(goto(Pose2D(config.startLeftX,config.startY,traj.initHeading), false))
     }
 

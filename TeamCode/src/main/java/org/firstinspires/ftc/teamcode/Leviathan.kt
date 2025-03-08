@@ -240,6 +240,7 @@ class Leviathan(
 
     fun initLoop() {
         elbow.initPeriodic()
+        endEffector.periodic()
     }
 
     override fun read() {

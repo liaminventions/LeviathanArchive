@@ -4,7 +4,6 @@ import com.arcrobotics.ftclib.command.ConditionalCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
-import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.cmd.auto.go
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.ElbowState
@@ -18,9 +17,10 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
         SequentialCommandGroup(
             cmds.depositLowSpecimen().alongWith(go(Pose2D(
                 p.lowChamberPose.x + (specimen * p.specimenSpacing),
-                p.lowChamberPose.y, p.lowChamberPose.heading )
+                p.lcY, p.lowChamberPose.heading )
             )),
             cmds.clipLowSpecimen(),
+            cmds.openClaw()
         ),
         SequentialCommandGroup(
             cmds.depositSpecimen().alongWith(go(
@@ -28,16 +28,19 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
                 p.chamberPose.x + (specimen * p.specimenSpacing),
                     p.chamberPose.y, p.chamberPose.heading )
             )),
-            cmds.clipSpecimen()
+            cmds.clipSpecimen(),
+            cmds.openClaw()
         )) { highLow == HighLow.LOW }
+
+    fun gsPose() = Pose2D(p.gsX,p.gsY,p.gsH)
 
     fun getSpecimen() = SequentialCommandGroup(
         go(p.readyGetSpecimenPose).alongWith(cmds.getSpecimen()),
-        go(p.getSpecimenPose), cmds.closeClaw()
+        go(gsPose()), cmds.closeClaw()
     )
 
     fun cycleSpecimen(specimen: Int, highLow: HighLow) = SequentialCommandGroup(
-        go(p.getSpecimenPose).alongWith(cmds.getSpecimen()),
+        go(gsPose()).alongWith(cmds.getSpecimen()),
         cmds.closeClaw(),
         chamber(specimen, highLow)
     )

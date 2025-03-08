@@ -21,8 +21,8 @@ import kotlin.math.sign
 @Config
 object GotoProps {
     @JvmField var xPIDCoeffs = PIDCoefficients(-0.1, -0.1, -0.01)
-    @JvmField var yPIDCoeffs = PIDCoefficients(0.1, 0.1, 0.01)
-    @JvmField var hPIDCoeffs = PIDCoefficients(-1.5, 0.0, 0.0)
+    @JvmField var yPIDCoeffs = PIDCoefficients(0.1, 0.1, 0.01) 
+    @JvmField var hPIDCoeffs = PIDCoefficients(-1.2, 0.0, -0.1)
 
     @JvmField var linearTolerance = 1.0 // inches
     @JvmField var angularTolerance = Math.toRadians(1.5) // degrees

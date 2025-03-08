@@ -41,6 +41,7 @@ class EndEffector(
          * @param state the desired state
          */
         fun set(state: RailState) {
+            this.state=state
             set(when (state) {
                 RailState.UP -> config.railUpPosition
                 RailState.DOWN -> config.railDownPosition

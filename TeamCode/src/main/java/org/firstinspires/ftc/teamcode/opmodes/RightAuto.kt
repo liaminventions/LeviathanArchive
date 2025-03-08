@@ -31,7 +31,7 @@ open class RightAuto(val alliance: Alliance, val highLow: HighLow, val side: Sid
 
         val config = PoseTuning
 
-        commandScheduler.schedule(cmds.setElbow(ElbowState.MID).alongWith(
+        commandScheduler.schedule(cmds.initPreloadCmd().alongWith(
             SequentialCommandGroup(
                 aCmds.chamber(0, highLow),
                 traj.pushRightSpikes(),
@@ -49,9 +49,7 @@ open class RightAuto(val alliance: Alliance, val highLow: HighLow, val side: Sid
     }
 
     override fun runDuringInit() {
-        if (gamepad1.left_bumper) {
-            robot.endEffector.claw.set(EndEffectorState.ClawState.CLOSED)
-        }
+        super.preloadLoop()
     }
 }
 

@@ -40,7 +40,7 @@ class Traj(val robot: Leviathan, val alliance: Alliance?, val side: Side?) {
         go(Pose2D(-35.0,45.0, toRadians(90.0))),
         go(Pose2D(-35.0,12.0, toRadians(90.0))),
         go(Pose2D(config.fSampleX,12.0, toRadians(90.0))),
-        go(Pose2D(config.fSampleX,config.dPush+5, toRadians(90.0))),
+        go(Pose2D(config.fSampleX,config.dPush, toRadians(90.0))),
         go(Pose2D(config.fSampleX,12.0, toRadians(90.0))),
         go(Pose2D(config.sSampleX,12.0, toRadians(90.0))),
         go(Pose2D(config.sSampleX, config.dPush, toRadians(90.0))),

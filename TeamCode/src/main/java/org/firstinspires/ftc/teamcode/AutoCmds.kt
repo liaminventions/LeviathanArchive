@@ -40,7 +40,8 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
     )
 
     fun cycleSpecimen(specimen: Int, highLow: HighLow) = SequentialCommandGroup(
-        go(gsPose()).alongWith(cmds.getSpecimen()),
+        go(Pose2D(p.gsX,p.readygsY,p.gsH)).alongWith(cmds.getSpecimen()),
+        go(gsPose()),
         cmds.closeClaw(),
         chamber(specimen, highLow)
     )

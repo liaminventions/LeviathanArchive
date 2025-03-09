@@ -8,6 +8,8 @@ import org.firstinspires.ftc.teamcode.cmd.auto.go
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.HighLow
+import org.firstinspires.ftc.teamcode.tuning.PoseTuning.gsPose
+import org.firstinspires.ftc.teamcode.tuning.PoseTuning.rgsPose
 import java.lang.Math.toRadians
 
 class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
@@ -36,9 +38,6 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
             cmds.clipSpecimen(),
             cmds.openClaw()
         )) { highLow == HighLow.LOW }
-
-    fun gsPose() = Pose2D(p.gsX,p.gsY,p.gsH)
-    fun rgsPose() = Pose2D(p.gsX,p.readygsY,p.gsH)
 
     fun getSpecimen() = SequentialCommandGroup(
         go(rgsPose()).alongWith(cmds.getSpecimen()),

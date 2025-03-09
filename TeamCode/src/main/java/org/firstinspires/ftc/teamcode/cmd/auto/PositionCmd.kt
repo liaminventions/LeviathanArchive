@@ -24,7 +24,7 @@ object GotoProps {
     @JvmField var yPIDCoeffs = PIDCoefficients(0.1, 0.1, 0.01) 
     @JvmField var hPIDCoeffs = PIDCoefficients(-1.2, 0.0, -0.1)
 
-    @JvmField var linearTolerance = 1.0 // inches
+    @JvmField var linearTolerance = 3.0 // inches
     @JvmField var angularTolerance = Math.toRadians(1.5) // degrees
 
     @JvmField var maxSeconds = 10
@@ -35,6 +35,8 @@ object GotoProps {
     @JvmField var xMultiplier = 1.0
     @JvmField var yMultiplier = 1.0
     @JvmField var turnMultiplier = 1.0
+
+    @JvmField var scl = 1.0
 }
 
 //fun fGoto(fieldCentricTarget: Pose2D, tangent: Boolean) = cmd {
@@ -100,9 +102,9 @@ fun goto(target: Pose2D, tangent: Boolean) = cmd {
         println("targetHeading: $targetHeading")
         println("current angle: " + angle.radians)
 
-        val xPower = xPID.calculate(pose.x, target.x)
-        val yPower = yPID.calculate(pose.y, target.y)
-        var turnPower = hPID.calculate(angle.radians, angle.radians + targetHeading)
+        val xPower = xPID.calculate(pose.x, target.x)*config.scl
+        val yPower = yPID.calculate(pose.y, target.y)*config.scl
+        var turnPower = hPID.calculate(angle.radians, angle.radians + targetHeading)*config.scl
 
         println(Math.toDegrees(angle.radians + targetHeading))
 

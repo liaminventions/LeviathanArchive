@@ -85,6 +85,7 @@ class Commands(
             telescope.isFinished()
         }
     }
+
 //    var clawHasSample = false
 //    lateinit var color: BLColor.Color
 //    var colorSensorEnabled = true
@@ -292,7 +293,8 @@ class Commands(
         setElbow(ElbowState.SPECIMEN),
         setTelescope(TelescopeState.SPECIMEN),
         InstantCommand({ specimenToggle=true })
-    ).raceWith(WaitCommand(200))
+    )
+//    ).raceWith(WaitCommand(200))
 
     fun toggleSpecimen() = ConditionalCommand(
             depositSpecimen(), clipSpecimen().andThen(getSpecimen())

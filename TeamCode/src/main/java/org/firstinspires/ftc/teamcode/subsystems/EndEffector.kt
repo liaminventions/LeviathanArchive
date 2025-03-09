@@ -86,6 +86,15 @@ class EndEffector(
         fun mid() = setCmd(SkewState.MID)
         fun specimen() = setCmd(SkewState.SPECIMEN)
 
+        fun adjust(change: Double) {
+            val pos = diff.skew + change
+            if (pos in -0.5..0.5) {
+                diff.setDiff(pos, diff.twist)
+            } else {
+                telemetry.addLine("cannot adjust skew any more")
+            }
+        }
+
         fun update() {
             state=diff.skewState
             isFinished=diff.isFinished
@@ -127,6 +136,8 @@ class EndEffector(
         var leftIsFinished = true
         var rightIsFinished = true
         var isFinished = true
+        var twist = 0.0
+        var skew = 0.0
 
         fun setLeft(position: Double) {
             leftIsFinished=false
@@ -141,6 +152,8 @@ class EndEffector(
 
         fun setDiff(skew: Double, twist: Double) {
             isFinished=false
+            this.skew = skew
+            this.twist = twist
             setLeft((twist + config.twistCenter) - (skew + config.skewCenter) + 0.5)
             setRight((twist + config.twistCenter) + (skew + config.skewCenter) + 0.5)
         }
@@ -297,5 +310,7 @@ class EndEffector(
         telemetry.addData("left diffy isFinished", diff.leftIsFinished)
         telemetry.addData("right diffy isFinished", diff.rightIsFinished)
         telemetry.addData("diffy isFinished", diff.isFinished)
+        telemetry.addData("skew", diff.skew)
+        telemetry.addData("twist", diff.twist)
     }
 }

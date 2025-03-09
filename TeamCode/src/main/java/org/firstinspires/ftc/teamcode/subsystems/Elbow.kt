@@ -73,6 +73,17 @@ class Elbow(
         this.state = state
     }
 
+    fun adjust(change: Double) {
+        val pos = pid.targetPos + change
+        val inRange = pos in config.downPosition..config.upPosition
+
+        if (inRange) {
+            set(pos)
+        } else {
+            telemetry.addLine("Cannot move elbow any more")
+        }
+    }
+
     fun setCmd(position: Double) = cmd {
         onInitialize { set(position) }
         isFinished { isFinished() }

@@ -15,10 +15,15 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
 
     fun chamber(specimen: Int, highLow: HighLow) = ConditionalCommand(
         SequentialCommandGroup(
-            cmds.depositLowSpecimen().alongWith(go(Pose2D(
+            cmds.depositLowSpecimen().alongWith(go(
+                Pose2D(
+                p.lowChamberPose.x + (specimen * p.specimenSpacing),
+                    p.lcY+p.lcOffset, p.lowChamberPose.heading )
+            )),
+            go(Pose2D(
                 p.lowChamberPose.x + (specimen * p.specimenSpacing),
                 p.lcY, p.lowChamberPose.heading )
-            )),
+            ),
             cmds.clipLowSpecimen(),
             cmds.openClaw()
         ),
@@ -37,7 +42,10 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
 
     fun getSpecimen() = SequentialCommandGroup(
         go(rgsPose()).alongWith(cmds.getSpecimen()),
-        go(gsPose()), cmds.closeClaw()
+        go(gsPose()),
+        cmds.closeClaw(),
+        cmds.setElbow(ElbowState.LOWCHAMBER),
+        WaitCommand(500)
     )
 
     fun cycleSpecimen(specimen: Int, highLow: HighLow) = SequentialCommandGroup(

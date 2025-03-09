@@ -85,14 +85,14 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
     }
 }
 
-@Autonomous(name = "RED 1+1 LEFT)")
+@Autonomous(name = "RED 1+1 HIGH BASKET LEFT (untested)")
 class HBRedAutoLeft : PreloadParkAuto(Alliance.RED, Side.LEFT)
 
-@Autonomous(name = "BLUE 1+1 LEFT")
+@Autonomous(name = "BLUE 1+1 HIGH BASKET LEFT (untested)")
 class HBBlueAutoLeft : PreloadParkAuto(Alliance.RED, Side.LEFT)
 
-@Autonomous(name = "RED 1+1 RIGHT")
+@Autonomous(name = "RED 1+1 HIGH BASKET RIGHT (untested)")
 class HBRedAutoRight : PreloadParkAuto(Alliance.RED, Side.RIGHT)
 
-@Autonomous(name = "BLUE 1+1 RIGHT")
+@Autonomous(name = "BLUE 1+1 HIGH BASKET RIGHT (untested)")
 class HBBlueAutoRight : PreloadParkAuto(Alliance.RED, Side.RIGHT)

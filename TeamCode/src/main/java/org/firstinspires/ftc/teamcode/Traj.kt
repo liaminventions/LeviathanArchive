@@ -49,5 +49,5 @@ class Traj(val robot: Leviathan, val alliance: Alliance?, val side: Side?) {
         go(Pose2D(config.tSampleX, config.dPush, toRadians(90.0)))
     )
 
-    fun parkRight() = go(config.getSpecimenPose)
+    fun parkRight() = go(config.gsPose())
 }

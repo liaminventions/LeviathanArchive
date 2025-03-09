@@ -36,11 +36,14 @@ object PoseTuning {
     @JvmField var tSampleX: Double = -62.0
 
     @JvmField var gsX = -36.0
-    @JvmField var gsY = 54.0 
+    @JvmField var gsY = 54.0
     @JvmField var readygsY = gsY-12
     @JvmField var gsH = toRadians(-90.0)
 
     @JvmField var getSpecimenPose = Pose2D(gsX,gsY,gsH)
     @JvmField var specimenSpacing = 2.0
     @JvmField var lcOffset = 5
+
+    fun gsPose() = Pose2D(gsX,gsY,gsH)
+    fun rgsPose() = Pose2D(gsX,readygsY,gsH)
 }

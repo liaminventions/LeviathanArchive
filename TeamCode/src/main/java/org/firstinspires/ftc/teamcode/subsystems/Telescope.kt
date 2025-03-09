@@ -100,18 +100,19 @@ class Telescope(
      * @param change amount to change current position by
      */
     fun adjust(change: Double) {
-        val pos = pid.targetPos+change
-        if (pos in config.inPosition..config.outPosition && elbow.targetPos >= elbow.config.midPosition) {
-            state = null
-            set(pos)
-        } else if (elbow.targetPos <= elbow.config.midPosition && pos in config.inPosition..config.intakeOutPosition) {
+        val pos = pid.targetPos + change
+        val withinExtendedRange = pos in config.inPosition..config.outPosition
+        val withinIntakeRange = pos in config.inPosition..config.intakeOutPosition
+        val isElbowRaised = elbow.targetPos >= elbow.config.midPosition
+        val isElbowLowered = elbow.targetPos <= elbow.config.midPosition
+
+        if ((withinExtendedRange && isElbowRaised) || (withinIntakeRange && isElbowLowered)) {
             state = null
             set(pos)
         } else {
             telemetry.addLine("Cannot extend any further")
         }
     }
-
     fun update() {
         motorPower = pid.power(config.pidCoeff.p, config.pidCoeff.i, config.pidCoeff.d)
 

@@ -30,22 +30,16 @@ object PoseTuning {
     @JvmField var chamberPose = Pose2D(lowChamberPose.x, lowChamberPose.y, toRadians(-90.0))
 
     @JvmField var dPush: Double = 55.0
-    @JvmField var ss: Double = 9.8 
+    @JvmField var ss: Double = 9.8
     @JvmField var fSampleX: Double = -45.0
     @JvmField var sSampleX: Double = fSampleX - ss
     @JvmField var tSampleX: Double = -62.0
 
     @JvmField var gsX = -36.0
     @JvmField var gsY = 56.0
-    @JvmField var readygsY = gsY-5
+    @JvmField var readygsY = gsY-12
     @JvmField var gsH = toRadians(-90.0)
 
     @JvmField var getSpecimenPose = Pose2D(gsX,gsY,gsH)
-    @JvmField var readyGetSpecimenPose = Pose2D(
-            getSpecimenPose.x,
-            getSpecimenPose.y - 12,
-            getSpecimenPose.heading
-    )
-
     @JvmField var specimenSpacing = 2.0
 }

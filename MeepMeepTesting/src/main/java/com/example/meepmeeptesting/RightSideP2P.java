@@ -22,7 +22,7 @@ public class RightSideP2P {
         double ss = 9.8;
         double fSampleX = -45;
         double sSampleX = fSampleX-ss;
-        double tSampleX = -61.6;
+        double tSampleX = -62;
 
         Pose2d getSpecimenPose = new Pose2d(-38, 62, toRadians(-90));
         Pose2d readyGetSpecimenPose = new Pose2d(getSpecimenPose.getX(), getSpecimenPose.getY()-12, getSpecimenPose.getHeading());
@@ -47,9 +47,11 @@ public class RightSideP2P {
                         .lineToLinearHeading(readyGetSpecimenPose)
                         .lineToConstantHeading(getSpecimenPose.vec())
                         .lineToLinearHeading(new Pose2d(chamberPose.getX()-2,chamberPose.getY(),chamberPose.getHeading()))
-                        .lineToLinearHeading(getSpecimenPose)
+                        .lineToLinearHeading(readyGetSpecimenPose)
+                        .lineToConstantHeading(getSpecimenPose.vec())
                         .lineToLinearHeading(new Pose2d(chamberPose.getX()-4,chamberPose.getY(),chamberPose.getHeading()))
-                        .lineToLinearHeading(getSpecimenPose)
+                        .lineToLinearHeading(readyGetSpecimenPose)
+                        .lineToConstantHeading(getSpecimenPose.vec())
                         .lineToLinearHeading(new Pose2d(chamberPose.getX()-6,chamberPose.getY(),chamberPose.getHeading()))
                         .lineToLinearHeading(getSpecimenPose)
                         .build());

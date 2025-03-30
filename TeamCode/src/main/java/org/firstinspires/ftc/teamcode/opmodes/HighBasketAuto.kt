@@ -13,9 +13,10 @@ import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
+import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.states.Side
-import org.firstinspires.ftc.teamcode.states.TelescopeState
+import org.firstinspires.ftc.teamcode.states.SlideState
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 
 open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode() {
@@ -29,7 +30,7 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
         traj = Traj(robot, alliance, side)
         val config = PoseTuning
 
-        fun goBasket() = cmds.gotoHighBasketCommand().alongWith(SequentialCommandGroup(
+        fun goBasket() = cmds.gotoBasket(HighLow.HIGH).alongWith(SequentialCommandGroup(
             goto(config.highbasketPose, false),
             WaitCommand(200)
         ))
@@ -44,7 +45,7 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
             SequentialCommandGroup(
                 ParallelCommandGroup(
                     cmds.skewDown(),
-                    cmds.setTelescope(TelescopeState.IN)
+                    cmds.setSlide(SlideState.IN)
                 ),
                 ParallelCommandGroup(
                     cmds.initCommand(),
@@ -56,7 +57,7 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
             placeInBasket(),
             ParallelCommandGroup(
                 cmds.skewDown(),
-                cmds.setTelescope(TelescopeState.IN),
+                cmds.setSlide(SlideState.IN),
                 traj.parkLeftOld()
             )
         )

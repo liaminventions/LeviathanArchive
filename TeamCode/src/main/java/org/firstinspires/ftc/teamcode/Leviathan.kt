@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode
 
-import com.pedropathing.localization.Pose
 import com.qualcomm.hardware.limelightvision.Limelight3A
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
@@ -29,7 +28,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Climb
 import org.firstinspires.ftc.teamcode.subsystems.Elbow
 import org.firstinspires.ftc.teamcode.subsystems.EndEffector
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
-import org.firstinspires.ftc.teamcode.subsystems.Telescope
+import org.firstinspires.ftc.teamcode.subsystems.Slide
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import org.firstinspires.ftc.teamcode.util.LimelightManager
 
@@ -56,7 +55,7 @@ class Leviathan(
     lateinit var otos: SparkFunOTOS
     lateinit var drive: MecanumDriveFieldCentric
     lateinit var elbow: Elbow
-    lateinit var telescope: Telescope
+    lateinit var slide: Slide
     lateinit var endEffector: EndEffector
 
     //endregion
@@ -232,10 +231,10 @@ class Leviathan(
 
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
-        telescope = Telescope(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
-        elbow = Elbow(armServo, armEncoder, rootTelemetry, telescope)
+        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+        elbow = Elbow(armServo, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
-        telescope.init() // give telescope access to elbow
+        slide.init() // give telescope access to elbow
     }
 
     fun initLoop() {

@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.HighLow
 
 @TeleOp(name = "High Basket Cycle Test")
 class HBCmdTest : TurtlesOpMode() {
@@ -20,15 +21,15 @@ class HBCmdTest : TurtlesOpMode() {
         cmds = Commands(robot,driver,Alliance.RED)
 
         commandScheduler.schedule(cmds.initCommand())
-        robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
+        robot.slide.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         driver.getGamepadButton(GamepadKeys.Button.A).toggleWhenActive(
             SequentialCommandGroup(
                 cmds.closeClaw(),
-                cmds.gotoHighBasketCommand()
+                cmds.gotoBasket(HighLow.HIGH)
             ),
             SequentialCommandGroup(
-                cmds.getDownFromBasketCommand(),
+                cmds.getDownFromBasket(),
                 cmds.initCommand(),
             )
         )

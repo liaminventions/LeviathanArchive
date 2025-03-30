@@ -11,12 +11,12 @@ import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.subsystems.Climb
-import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
+import org.firstinspires.ftc.teamcode.tuning.SlideTuning
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.OpModeType
-import org.firstinspires.ftc.teamcode.states.TelescopeState
+import org.firstinspires.ftc.teamcode.states.SlideState
 
 open class DriverControlled(
     private val alliance: Alliance
@@ -38,7 +38,7 @@ open class DriverControlled(
         )
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
             InstantCommand({
-                if ( robot.telescope.targetPos<=TelescopeTuning.lowPosition ) {
+                if ( robot.slide.targetPos<=SlideTuning.lowPosition ) {
                     robot.elbow.set(ElbowState.DOWN)
                     robot.endEffector.rail.set(EndEffectorState.RailState.UP)
                     robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
@@ -58,7 +58,7 @@ open class DriverControlled(
             })
         )*/
 
-        robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
+        robot.slide.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         driver.getGamepadButton(CROSS).toggleWhenActive(
             cmds.initCommand().andThen(
@@ -68,7 +68,7 @@ open class DriverControlled(
             cmds.grabCommand().andThen(
                 cmds.travelCommand(),
                 WaitCommand(2 * 1000),
-                cmds.setTelescope(TelescopeState.IN)
+                cmds.setSlide(SlideState.IN)
                 ))
 
         driver.getGamepadButton(CIRCLE).toggleWhenActive(

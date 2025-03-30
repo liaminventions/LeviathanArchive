@@ -4,7 +4,7 @@ import com.acmerobotics.dashboard.config.Config
 import com.qualcomm.robotcore.hardware.PIDCoefficients
 
 @Config
-object TelescopeTuning {
+object SlideTuning {
     @JvmField var inPosition: Double = 0.2
     @JvmField var outPosition: Double = 25.25
     @JvmField var intakeOutPosition: Double = 13.0

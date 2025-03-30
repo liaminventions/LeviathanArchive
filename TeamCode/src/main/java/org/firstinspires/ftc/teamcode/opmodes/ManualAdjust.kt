@@ -1,18 +1,23 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
+import com.acmerobotics.dashboard.config.Config
 import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.RepeatCommand
-import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.DriveCommand
 import org.firstinspires.ftc.teamcode.Leviathan
-import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
+
+@Config
+object ManualConfig {
+    @JvmField var elbowSpeed = 0.15
+    @JvmField var skewSpeed = 0.01
+}
 
 @TeleOp(name = "Manual Adjust")
 class ManualAdjust : TurtlesOpMode() {
@@ -25,7 +30,7 @@ class ManualAdjust : TurtlesOpMode() {
         cmds = Commands(robot,driver,Alliance.RED)
 
         commandScheduler.schedule(cmds.initCommand())
-        robot.telescope.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
+        robot.slide.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         // Intentionally does not require the end effector
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(
@@ -44,10 +49,10 @@ class ManualAdjust : TurtlesOpMode() {
             robot.endEffector.claw.close(), robot.endEffector.claw.open()
         )
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenHeld(RepeatCommand(InstantCommand({robot.elbow.adjust(0.1)})))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenHeld(RepeatCommand(InstantCommand({robot.elbow.adjust(-0.1)})))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenHeld(RepeatCommand(InstantCommand({robot.endEffector.skew.adjust(-0.1)})))
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenHeld(RepeatCommand(InstantCommand({robot.endEffector.skew.adjust(0.1)})))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenHeld(RepeatCommand(InstantCommand({robot.elbow.adjust(ManualConfig.elbowSpeed)})))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenHeld(RepeatCommand(InstantCommand({robot.elbow.adjust(-ManualConfig.elbowSpeed)})))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenHeld(RepeatCommand(InstantCommand({robot.endEffector.skew.adjust(-ManualConfig.skewSpeed)})))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenHeld(RepeatCommand(InstantCommand({robot.endEffector.skew.adjust(ManualConfig.skewSpeed)})))
     }
 
     override fun cycle() {

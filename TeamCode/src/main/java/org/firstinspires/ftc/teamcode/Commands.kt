@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode
 
-import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.command.ConditionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
@@ -9,20 +8,18 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
-import com.qualcomm.hardware.ams.AMSColorSensor.Wait
-import org.firstinspires.ftc.teamcode.builder.cmd
-import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.Globals.instant
+import org.firstinspires.ftc.teamcode.Globals.noop
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.ElbowState
-import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.ClawState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.SkewState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.RailState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState.WristState
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
-import org.firstinspires.ftc.teamcode.states.TelescopeState
-import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
-import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
+import org.firstinspires.ftc.teamcode.states.SlideState
+import org.firstinspires.ftc.teamcode.tuning.SlideTuning
 import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
 class Commands(
@@ -35,56 +32,51 @@ class Commands(
 
     val elbow = robot.elbow
     val ee = robot.endEffector
-    val telescope = robot.telescope
-    val eeconfig = EndEffectorTuning
+    val slide = robot.slide
 
     fun setElbow(position: Double) = elbow.setCmd(position)
     fun setElbow(preset: ElbowState) = elbow.setCmd(preset)
 
     fun openClaw() = DelayedCmd({
-        ee.claw.set(EndEffectorState.ClawState.OPEN)
-    }, eeconfig.clawToggleTime)
+        ee.claw.set(ClawState.OPEN)
+    }, ee.config.clawToggleTime)
 
     fun closeClaw() = DelayedCmd({
-        ee.claw.set(EndEffectorState.ClawState.CLOSED)
-    }, eeconfig.clawToggleTime)
+        ee.claw.set(ClawState.CLOSED)
+    }, ee.config.clawToggleTime)
 
     fun setRail(position: Double) = DelayedCmd({
         ee.rail.set(position)
-    }, eeconfig.railToggleTime)
+    }, ee.config.railToggleTime)
 
-    fun setRail(linearState: EndEffectorState.RailState) = DelayedCmd({
+    fun setRail(linearState: RailState) = DelayedCmd({
         ee.rail.set(linearState)
-    }, eeconfig.railToggleTime)
+    }, ee.config.railToggleTime)
 
-    fun setWrist(state: EndEffectorState.WristState) = DelayedCmd({
+    fun setWrist(state: WristState) = DelayedCmd({
         ee.wrist.set(state)
-    }, eeconfig.wristToggleTime)
+    }, ee.config.wristToggleTime)
 
-    fun setSkew(state: EndEffectorState.SkewState) = DelayedCmd({
+    fun setSkew(state: SkewState) = DelayedCmd({
         ee.skew.set(state)
-    }, eeconfig.skewToggleTime)
+    }, ee.config.skewToggleTime)
 
     fun railUp() = setRail(RailState.UP)
-    fun railDown() = setRail(RailState.DOWN)
-    fun wristHorizontal() = setWrist(EndEffectorState.WristState.HORIZONTAL)
-    fun wristVertical() = setWrist(EndEffectorState.WristState.VERTICAL)
+    fun railDown() = setRail(RailState.DOWN) 
+    fun wristHorizontal() = setWrist(WristState.HORIZONTAL)
+    fun wristVertical() = setWrist(WristState.VERTICAL)
     fun skewDown() = setSkew(SkewState.DOWN)
     fun skewMid() = setSkew(SkewState.MID)
     fun skewUp() = setSkew(SkewState.UP)
     fun skewSpecimen() = setSkew(SkewState.SPECIMEN)
 
-    fun setTelescope(position: Double) = telescope.setCmd(position)
-    fun setTelescope(preset: TelescopeState) = telescope.setCmd(preset)
-
-    fun adjustArm(adjustment: Double) = cmd {
-        onInitialize {
-            telescope.adjust(adjustment)
-        }
-        isFinished {
-            telescope.isFinished()
-        }
-    }
+    fun setSlide(position: Double) = slide.setCmd(position)
+    fun setSlide(preset: SlideState) = slide.setCmd(preset)
+    fun setSlide(basket: HighLow) =
+        ConditionalCommand(
+            setSlide(SlideState.HIGH),
+            setSlide(SlideState.LOW)
+        ) { basket==HighLow.HIGH }
 
 //    var clawHasSample = false
 //    lateinit var color: BLColor.Color
@@ -117,14 +109,7 @@ class Commands(
 //    println("right bumper pressed")
 //    robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
 //},robot.endEffector)
-
-    fun basketCommand(highLow: HighLow) = InstantCommand({
-        //TODO
-    },robot.endEffector,robot.elbow,robot.telescope)
-
-    fun chamberCommand(highLow: HighLow) = InstantCommand({
-        //TODO
-    },robot.endEffector,robot.elbow,robot.telescope)
+    var hasSample = false
 
     fun initCommand() = robot.endEffector.ready()
 
@@ -148,10 +133,12 @@ class Commands(
         scale: Double
     ) = RepeatCommand(InstantCommand( {
             val vector =
-                driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - TelescopeTuning.TelescopeRetractMult * driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
-            robot.telescope.adjust(vector * scale)
-    }, robot.telescope))
-
+                driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - SlideTuning.TelescopeRetractMult * driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
+            robot.slide.adjust(vector * scale)
+    }, robot.slide))
+    
+    // old cmds
+    
     fun travelCommand() = InstantCommand({
         robot.elbow.set(ElbowState.READY)
 //        robot.telescope.set(TelescopeState.IN)
@@ -180,30 +167,41 @@ class Commands(
     //    robot.telescope.wait(target = TelescopeIntakePosition)
     },robot.endEffector//,robot.telescope)
     )
+    
+    // end of old cmds
 
-    fun gotoHighBasketCommand() = SequentialCommandGroup(
-        skewMid(),
-        closeClaw(),
-        railDown(),
-        wristHorizontal(),
+    var atBasket = false
+
+    fun gotoBasket(basket: HighLow) = SequentialCommandGroup(
+        ParallelCommandGroup(
+            skewMid(),
+            closeClaw(),
+            railDown(),
+            wristHorizontal()
+        ),
         setElbow(ElbowState.UP),
-//        WaitCommand(2000),
-        setTelescope(TelescopeState.HIGH)
+        setSlide(basket),
+        instant{atBasket=true}
     )
 
-    fun getDownFromBasketCommand() = SequentialCommandGroup(
+    fun getDownFromBasket() = SequentialCommandGroup(
         skewUp(),
         openClaw(),
         ParallelCommandGroup(
             skewDown(),
-            setTelescope(TelescopeState.IN),
+            setSlide(SlideState.IN),
         ),
-        ParallelCommandGroup(
-//            skewUp(),
-            setElbow(ElbowState.DOWN)
-        ),
-        skewDown()
+        instant{atBasket=false; hasSample=false},
+        setElbow(ElbowState.DOWN)
     )
+
+    fun toggleBasket(basket: HighLow) =
+        ConditionalCommand(
+            gotoBasket(basket),
+            getDownFromBasket()
+        ) { !atBasket }
+
+    // intake control stuff
 
 //    fun updateColor() = InstantCommand({ color = BLColor(robot.pin0,robot.pin1).color })
 
@@ -214,32 +212,9 @@ class Commands(
 //            null -> true
 //        }
 
-    fun runIntake() = ConditionalCommand(
-            intake(), grabFromSub()
-    ) { intakeSuccess }
-
-    fun intakeReady() = SequentialCommandGroup(
-        railUp(),
-        openClaw(),
-        skewDown()
-    )
-
-    fun intake() = SequentialCommandGroup(
-        setTelescope(TelescopeState.IN),
-        ParallelCommandGroup(
-            setElbow(ElbowState.DOWN),
-//            railUp(),
-            wristHorizontal(),
-        ),
-        intakeReady(),
-        InstantCommand({ intakeSuccess=false })
-    )
-
-    fun getBackFromSub() = ParallelCommandGroup(
-        skewUp(),
-        railUp(),
-        setTelescope(TelescopeState.IN)
-    )
+//    fun runIntake() = ConditionalCommand(
+//            intake(), grabFromSub()
+//    ) { intakeSuccess }
 
     // wait until the claw has closed
     // (without a sample)
@@ -255,7 +230,7 @@ class Commands(
     // if it was the wrong color or if it was not grabbed,
     // this will reset back to the intake ready pos
     // otherwise it'll come back from the sub
-    fun grabFromSub() = SequentialCommandGroup(
+//    fun grabFromSub() = SequentialCommandGroup(
 //        InstantCommand({ clawHasSample=false }),
 //        ParallelCommandGroup(
 //            closeClaw(),
@@ -264,25 +239,48 @@ class Commands(
 //                WaitCommand(EndEffectorTuning.clawToggleTime).andThen(InstantCommand({ clawHasSample=true }))
 //            ),
 //        ),
-        grab(),
-        getBackFromSub()
+//        grab(),
+//        getBackFromSub()
 //        updateColor(),
 //        ConditionalCommand(
 //            getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
 //            intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
 //        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) } // && clawHasSample }
-    )
+//    )
 
-    fun grab() = SequentialCommandGroup(
-        railDown(),
-        closeClaw(),
-    )
+    // intake
 
-    fun letGo() = SequentialCommandGroup(
-        openClaw(),
+    fun toggleIntake() = ConditionalCommand(
+        getBackFromSub(), intake()
+    ) { hasSample }
+
+    fun idle() = ConditionalCommand(
+        getDownFromBasket(), noop()
+    ) { atBasket }.andThen(ParallelCommandGroup(
+        setSlide(SlideState.IN),
+        setElbow(ElbowState.DOWN),
+        skewDown(),
         railUp()
+    ))
+
+    fun intake() =  idle().andThen(setSlide(SlideState.INTAKE))
+
+    fun getBackFromSub() = ParallelCommandGroup(
+        skewUp(),
+        railUp(),
+        setSlide(SlideState.IN),
+//        instant{hasSample=false}
     )
 
+    fun toggleClaw() = ConditionalCommand(
+        (if (robot.elbow.state==ElbowState.DOWN) letGo() else openClaw().andThen(instant{hasSample=false})),
+        (if (robot.elbow.state==ElbowState.DOWN) grab() else closeClaw().andThen(instant{hasSample=true}))
+    ) { hasSample }
+
+    fun grab() = railDown().andThen(closeClaw()).andThen(instant{hasSample=true})
+    fun letGo() = openClaw().alongWith(railUp()).andThen(instant{hasSample=false})
+
+    // specimen stuff
     var specimenToggle = true
 
     fun getSpecimen() = ParallelCommandGroup(
@@ -291,47 +289,40 @@ class Commands(
         skewSpecimen(),
         wristHorizontal(),
         setElbow(ElbowState.SPECIMEN),
-        setTelescope(TelescopeState.SPECIMEN),
+        setSlide(SlideState.SPECIMEN),
         InstantCommand({ specimenToggle=true })
     )
-//    ).raceWith(WaitCommand(200))
 
-    fun toggleSpecimen() = ConditionalCommand(
-            depositSpecimen(), clipSpecimen().andThen(getSpecimen())
-    ) { specimenToggle }
+    fun toggleSpecimen(highLow: HighLow) = ConditionalCommand(
+        ConditionalCommand(
+            depositSpecimen(HighLow.HIGH), clipSpecimen(HighLow.HIGH).andThen(getSpecimen())
+        ) { specimenToggle },
+        ConditionalCommand(
+            depositSpecimen(HighLow.LOW), clipSpecimen(HighLow.LOW).andThen(getSpecimen())
+        ) { specimenToggle }
+    ) { highLow == HighLow.HIGH }
 
-    fun depositSpecimen() = closeClaw().andThen(ParallelCommandGroup(
-        setElbow(ElbowState.UP),
-        setTelescope(TelescopeState.SPECIMEN),
-        railUp(),
-        skewUp(),
-        wristHorizontal(),
-        InstantCommand({ specimenToggle=false })
-    ))
+    fun depositSpecimen(highLow: HighLow) = ConditionalCommand(
+        closeClaw().andThen(ParallelCommandGroup(
+            setElbow(ElbowState.UP),
+            setSlide(SlideState.SPECIMEN),
+            railUp(),
+            skewUp(),
+            wristHorizontal(),
+            InstantCommand({ specimenToggle=false })
+        )),
+        closeClaw().andThen(ParallelCommandGroup(
+            setSlide(SlideState.IN),
+            setElbow(ElbowState.LOWCHAMBER),
+            skewMid(),
+            railUp(),
+            wristHorizontal(),
+            InstantCommand({ specimenToggle=false })
+        ))
+    ) { highLow == HighLow.HIGH }
 
-    fun clipSpecimen() = setTelescope(TelescopeState.CLIP).raceWith(WaitCommand(200))
-//        .andThen(ParallelCommandGroup(
-//        initCommand(),
-//        setElbow(ElbowState.DOWN),
-//        setTelescope(TelescopeState.IN)
-//    ))
-
-    fun toggleLowSpecimen() = ConditionalCommand(
-        depositLowSpecimen(), clipLowSpecimen().andThen(getSpecimen())
-    ) { specimenToggle }
-
-    fun depositLowSpecimen() = closeClaw().andThen(ParallelCommandGroup(
-        setTelescope(TelescopeState.IN),
-        setElbow(ElbowState.LOWCHAMBER),
-        skewMid(),
-        railUp(),
-        wristHorizontal(),
-        InstantCommand({ specimenToggle=false })
-    ))
-
-    fun clipLowSpecimen() = setElbow(ElbowState.DOWN).alongWith(WaitCommand(500))
-//    .andthen(parallelcommandgroup(
-//        initcommand(),
-//        settelescope(telescopestate.in)
-//    ))
+    fun clipSpecimen(highLow: HighLow) = ConditionalCommand(
+        setSlide(SlideState.CLIP).raceWith(WaitCommand(200)),
+        setElbow(ElbowState.DOWN).alongWith(WaitCommand(500))
+    ) { highLow == HighLow.HIGH }
 }

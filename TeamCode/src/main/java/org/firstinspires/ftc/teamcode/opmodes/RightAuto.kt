@@ -23,7 +23,7 @@ open class RightAuto(val alliance: Alliance, val highLow: HighLow, val side: Sid
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
-        robot.init()
+        robot.init() 
 
         cmds = Commands(robot, driver, alliance)
         traj = Traj(robot, alliance, side)

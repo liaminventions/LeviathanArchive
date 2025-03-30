@@ -17,7 +17,7 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
 
     fun chamber(specimen: Int, highLow: HighLow) = ConditionalCommand(
         SequentialCommandGroup(
-            cmds.depositLowSpecimen().alongWith(go(
+            cmds.depositSpecimen(HighLow.LOW).alongWith(go(
                 Pose2D(
                 p.lowChamberPose.x + (specimen * p.specimenSpacing),
                     p.lcY+p.lcOffset, p.lowChamberPose.heading )
@@ -26,16 +26,16 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Traj) {
                 p.lowChamberPose.x + (specimen * p.specimenSpacing),
                 p.lcY, p.lowChamberPose.heading )
             ),
-            cmds.clipLowSpecimen(),
+            cmds.clipSpecimen(HighLow.LOW),
             cmds.openClaw()
         ),
         SequentialCommandGroup(
-            cmds.depositSpecimen().alongWith(go(
+            cmds.depositSpecimen(HighLow.HIGH).alongWith(go(
                 Pose2D(
                 p.chamberPose.x + (specimen * p.specimenSpacing),
                     p.chamberPose.y, p.chamberPose.heading )
             )),
-            cmds.clipSpecimen(),
+            cmds.clipSpecimen(HighLow.HIGH),
             cmds.openClaw()
         )) { highLow == HighLow.LOW }
 

@@ -21,7 +21,7 @@ class Elbow(
     val elbowServo: CRServo,
     val elbowEncoder: Encoder,
     val telemetry: Telemetry,
-    val telescope: Telescope
+    val slide: Slide
 ) : SubsystemBase() {
     val config = ElbowTuning
 
@@ -122,7 +122,7 @@ class Elbow(
                 (previousReference.velocity / config.freeSpeed) -
                 min(0.0, cos(2.0 * Math.PI * pid.rotations) *
                         (config.baseKG + ((config.farKG - config.baseKG) / config.farKGTelescopePosition)
-                                * telescope.pid.position))
+                                * slide.pid.position))
     }
 
     override fun periodic() {

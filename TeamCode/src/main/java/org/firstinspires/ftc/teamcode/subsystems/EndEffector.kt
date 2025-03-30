@@ -41,6 +41,7 @@ class EndEffector(
          * @param state the desired state
          */
         fun set(state: RailState) {
+            if(state==this.state) { return }
             this.state=state
             set(when (state) {
                 RailState.UP -> config.railUpPosition
@@ -75,6 +76,7 @@ class EndEffector(
         var isFinished = false
 
         fun set(state: SkewState) {
+            if(state==this.state) { return }
             this.state=state
             diff.set(state)
         }
@@ -106,6 +108,7 @@ class EndEffector(
         var isFinished = false
 
         fun set(state: WristState) {
+            if(state==this.state) { return }
             this.state=state
             diff.set(state)
         }
@@ -171,6 +174,7 @@ class EndEffector(
         }
 
         fun set(skewState: SkewState) {
+            if (skewState==this.skewState) { return }
             pSkewState = this.skewState
             this.skewState = skewState
             val targetSkew = getSkew(skewState)
@@ -178,6 +182,7 @@ class EndEffector(
             setDiff(targetSkew, targetTwist)
         }
         fun set(twistState: WristState) {
+            if (twistState==this.twistState) { return }
             pTwistState = this.twistState
             this.twistState = twistState
             val targetSkew = getSkew(this.skewState ?: SkewState.UP)
@@ -185,6 +190,7 @@ class EndEffector(
             setDiff(targetSkew, targetTwist)
         }
         fun set(skewState: SkewState, twistState: WristState) {
+            if (twistState==this.twistState || skewState==this.skewState) { return }
             pSkewState = this.skewState
             pTwistState = this.twistState
             this.skewState = skewState
@@ -246,6 +252,7 @@ class EndEffector(
          * @param state the desired state
          */
         fun set(state: ClawState) {
+            if(state==this.state) {return}
             this.state=state
             set(when (state) {
                 ClawState.CLOSED -> config.clawClosedPosition

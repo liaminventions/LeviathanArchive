@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode
 
 import com.acmerobotics.dashboard.config.Config
+import com.arcrobotics.ftclib.command.InstantCommand
+import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import com.qualcomm.robotcore.hardware.Gamepad
 import org.firstinspires.ftc.teamcode.math.Pose2D
@@ -30,4 +32,7 @@ object Globals {
     const val DRIVE_MOTOR_THRESHOLD = 0.005
 
     const val REV_ENCODER_RES = 8192.0
+
+    fun instant(toRun: Runnable) = InstantCommand(toRun)
+    fun noop() = SequentialCommandGroup()
 }

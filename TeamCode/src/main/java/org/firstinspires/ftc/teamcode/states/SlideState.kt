@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.states
 
-enum class TelescopeState {
+enum class SlideState {
     LOW, HIGH, IN, OUT, INTAKE, SPECIMEN, CLIP
 }

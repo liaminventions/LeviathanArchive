@@ -7,18 +7,18 @@ import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.util.PID
-import org.firstinspires.ftc.teamcode.states.TelescopeState
-import org.firstinspires.ftc.teamcode.tuning.TelescopeTuning
+import org.firstinspires.ftc.teamcode.states.SlideState
+import org.firstinspires.ftc.teamcode.tuning.SlideTuning
 
 import kotlin.math.PI
 
-class Telescope(
-    val telescopeEncoder: Encoder,
-    val telescopeMotor1: DcMotorEx,
-    val telescopeMotor2: DcMotorEx,
+class Slide(
+    val encoder: Encoder,
+    val m1: DcMotorEx,
+    val m2: DcMotorEx,
     val telemetry: Telemetry
 ): SubsystemBase() {
-    val config = TelescopeTuning
+    val config = SlideTuning
     lateinit var elbow: Elbow
 
     fun init() {
@@ -30,7 +30,7 @@ class Telescope(
     /**
      * current state
      */
-    var state: TelescopeState? = TelescopeState.IN
+    var state: SlideState? = SlideState.IN
 
     /**
      * Diameter of the spool [in]
@@ -38,7 +38,7 @@ class Telescope(
     val spoolDiameter = 34.5 / 25.4 // [inches]
 
     val pid = PID(
-        telescopeEncoder, config.inPosition, 145.1, false) { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
+        encoder, config.inPosition, 145.1, false) { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
 
     /**
      * target position [in]
@@ -64,15 +64,18 @@ class Telescope(
      *
      * @param state the desired state
      */
-    fun set(state: TelescopeState) {
+    fun set(state: SlideState) {
+        if(this.state==state) {
+            return
+        }
         set(when (state) {
-            TelescopeState.IN -> config.inPosition
-            TelescopeState.OUT -> config.outPosition
-            TelescopeState.LOW -> config.lowPosition
-            TelescopeState.HIGH -> config.highPosition
-            TelescopeState.INTAKE -> config.intakePosition
-            TelescopeState.SPECIMEN -> config.getSpecimenPos
-            TelescopeState.CLIP -> config.clipSpecimenPos
+            SlideState.IN -> config.inPosition
+            SlideState.OUT -> config.outPosition
+            SlideState.LOW -> config.lowPosition
+            SlideState.HIGH -> config.highPosition
+            SlideState.INTAKE -> config.intakePosition
+            SlideState.SPECIMEN -> config.getSpecimenPos
+            SlideState.CLIP -> config.clipSpecimenPos
         })
         this.state = state
     }
@@ -81,18 +84,18 @@ class Telescope(
         onInitialize { set(position) }
         isFinished { isFinished() }
     }
-    fun setCmd(state: TelescopeState) = cmd {
+    fun setCmd(state: SlideState) = cmd {
         onInitialize { set(state) }
         isFinished { isFinished() }
     }
 
-    fun compressed() = setCmd(TelescopeState.IN)
-    fun out() = setCmd(TelescopeState.OUT)
-    fun low() = setCmd(TelescopeState.LOW)
-    fun high() = setCmd(TelescopeState.HIGH)
-    fun intake() = setCmd(TelescopeState.INTAKE)
-    fun specimen() = setCmd(TelescopeState.SPECIMEN)
-    fun clip() = setCmd(TelescopeState.CLIP)
+    fun compressed() = setCmd(SlideState.IN)
+    fun out() = setCmd(SlideState.OUT)
+    fun low() = setCmd(SlideState.LOW)
+    fun high() = setCmd(SlideState.HIGH)
+    fun intake() = setCmd(SlideState.INTAKE)
+    fun specimen() = setCmd(SlideState.SPECIMEN)
+    fun clip() = setCmd(SlideState.CLIP)
 
     /**
      * adjust the telescope position
@@ -116,19 +119,19 @@ class Telescope(
     fun update() {
         motorPower = pid.power(config.pidCoeff.p, config.pidCoeff.i, config.pidCoeff.d)
 
-        telescopeMotor1.power = motorPower
-        telescopeMotor2.power = motorPower
+        m1.power = motorPower
+        m2.power = motorPower
     }
 
     override fun periodic() {
         update()
 
-        telemetry.addData("telescope isFinished", isFinished())
-        telemetry.addData("telescope current", pid.position)
-        telemetry.addData("telescope state", state)
-        telemetry.addData("telescope target", pid.targetPos)
-        telemetry.addData("telescope error", pid.error)
-        telemetry.addData("telescope power", motorPower)
+        telemetry.addData("slide isFinished", isFinished())
+        telemetry.addData("slide current", pid.position)
+        telemetry.addData("slide state", state)
+        telemetry.addData("slide target", pid.targetPos)
+        telemetry.addData("slide error", pid.error)
+        telemetry.addData("slide power", motorPower)
     }
 
 

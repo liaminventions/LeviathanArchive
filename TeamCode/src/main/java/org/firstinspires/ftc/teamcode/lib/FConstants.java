@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.lib;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.localization.Localizers;// This acts as a method of updating FollowerConstants without direct access to it.
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -7,6 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 /**
  * The constants for the follower
  */
+@Config
 public class FConstants {
     static {
         // Select our localizer

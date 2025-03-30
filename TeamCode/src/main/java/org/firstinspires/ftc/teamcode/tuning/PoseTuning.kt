@@ -7,15 +7,18 @@ import java.lang.Math.toRadians
 
 @Config
 object PoseTuning {
+    // init
     @JvmField var lcY = 36.0
     @JvmField var startLeftX = 38.0
     @JvmField var startRightX = -14.0
     @JvmField var startY = 63.0
     @JvmField var startH = toRadians(0.0)
 
+    // basket
     @JvmField var highbasketPose = Pose2D(58.0, 55.0, toRadians(-45.0).normalizeAngle())
-    @JvmField var firstSamplePose = Pose2D(0.0,0.0, toRadians(0.0))
+    @JvmField var firstSamplePose = Pose2D(0.0,0.0, toRadians(0.0)) // todo!!
 
+    // p2p push
     @JvmField var startTurnPose: Pose2D = Pose2D(startLeftX, startY - 15, toRadians(0.0))
     @JvmField var readyPushPose: Pose2D = Pose2D(35.0, 12.0, toRadians(-90.0)) 
     @JvmField var pushFirstSamplePose: Pose2D = Pose2D(readyPushPose.x + 12.0, readyPushPose.y, toRadians(-90.0))
@@ -29,6 +32,7 @@ object PoseTuning {
     @JvmField var lowChamberPose = Pose2D(0.0, lcY, toRadians(90.0))
     @JvmField var chamberPose = Pose2D(lowChamberPose.x, lowChamberPose.y, toRadians(-90.0))
 
+    // right
     @JvmField var dPush: Double = 52.0
     @JvmField var ss: Double = 9.8
     @JvmField var fSampleX: Double = -45.0

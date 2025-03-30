@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
+import com.arcrobotics.ftclib.command.Command
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
@@ -7,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.Traj
+import org.firstinspires.ftc.teamcode.cmd.auto.go
 import org.firstinspires.ftc.teamcode.cmd.auto.goto
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
 import org.firstinspires.ftc.teamcode.math.Pose2D
@@ -31,32 +33,17 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
         val config = PoseTuning
 
         fun goBasket() = cmds.gotoBasket(HighLow.HIGH).alongWith(SequentialCommandGroup(
-            goto(config.highbasketPose, false),
+            go(config.highbasketPose),
             WaitCommand(200)
         ))
 
-        fun placeInBasket() = SequentialCommandGroup(
-            cmds.skewUp(),
-            cmds.openClaw(),
-        )
-
-        fun getDown(target: Pose2D) = SequentialCommandGroup(
-            placeInBasket(),
-            SequentialCommandGroup(
-                ParallelCommandGroup(
-                    cmds.skewDown(),
-                    cmds.setSlide(SlideState.IN)
-                ),
-                ParallelCommandGroup(
-                    cmds.initCommand(),
-                    cmds.setElbow(ElbowState.DOWN)
-            )).alongWith(goto(target, false))
-        )
+        fun getDown(toRun: Command) = cmds.placeInBasket().andThen(
+                cmds.getDown().alongWith(toRun))
 
         fun parkFromBasket() = SequentialCommandGroup(
-            placeInBasket(),
+            cmds.placeInBasket(),
             ParallelCommandGroup(
-                cmds.skewDown(),
+                cmds.skewMid(),
                 cmds.setSlide(SlideState.IN),
                 traj.parkLeftOld()
             )
@@ -68,7 +55,7 @@ open class HighBasketAuto(val alliance: Alliance, val side: Side): TurtlesOpMode
             SequentialCommandGroup(
                 // go to high basket with preload
                 goBasket(),
-                getDown(config.firstSamplePose),
+                getDown(go(config.firstSamplePose)),
                 cmds.grab(),
                 goBasket(),
                 parkFromBasket()

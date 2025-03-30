@@ -184,9 +184,15 @@ class Commands(
         instant{atBasket=true}
     )
 
-    fun getDownFromBasket() = SequentialCommandGroup(
-        skewUp(),
-        openClaw(),
+    /**
+     * drop sample in basket (ee only)
+     */
+    fun placeInBasket() = skewUp().andThen(openClaw())
+
+    /**
+     * get down from basket after placing
+     */
+    fun getDown() = SequentialCommandGroup(
         ParallelCommandGroup(
             skewDown(),
             setSlide(SlideState.IN),
@@ -194,6 +200,11 @@ class Commands(
         instant{atBasket=false; hasSample=false},
         setElbow(ElbowState.DOWN)
     )
+
+    /**
+     * place in basket then come down
+     */
+    fun getDownFromBasket() = placeInBasket().andThen(getDown())
 
     fun toggleBasket(basket: HighLow) =
         ConditionalCommand(

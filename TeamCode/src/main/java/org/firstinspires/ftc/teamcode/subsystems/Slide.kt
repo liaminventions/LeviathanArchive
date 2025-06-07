@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.Encoder
@@ -35,10 +36,22 @@ class Slide(
     /**
      * Diameter of the spool [in]
      */
-    val spoolDiameter = 34.5 / 25.4 // [inches]
+
+    // collins spool
+    //val spoolDiameter = 34.5 / 25.4 // [inches]
+
+    // gobilda gt2 belt pulley
+    val spoolDiameter = 1.503937008;
 
     val pid = PID(
-        encoder, config.inPosition, 145.1, false) { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
+
+        // collins gears
+        //encoder, config.inPosition, 145.1, false)
+        //    { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
+
+        // misumi/viper gears
+        encoder, config.inPosition, REV_ENCODER_RES, false)
+            { x -> x * spoolDiameter * PI * (26.0/16.0) }
 
     /**
      * target position [in]

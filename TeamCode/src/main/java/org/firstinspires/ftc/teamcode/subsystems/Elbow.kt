@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
 import com.arcrobotics.ftclib.command.SubsystemBase
-import com.qualcomm.robotcore.hardware.CRServo
+import com.qualcomm.robotcore.hardware.DcMotorEx
 import edu.wpi.first.math.trajectory.TrapezoidProfile
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
@@ -11,14 +11,14 @@ import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.util.PID
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import kotlin.math.cos
-
 import kotlin.math.min
 
 /**
  * the "elbow" holding up the telescope
  */
 class Elbow(
-    val elbowServo: CRServo,
+    //val elbowServo: CRServo,
+    val elbowMotor: DcMotorEx,
     val elbowEncoder: Encoder,
     val telemetry: Telemetry,
     val slide: Slide
@@ -118,7 +118,7 @@ class Elbow(
 
         // Encoder is inverted- we negate the position to fix the range
         // to positive going up, and negative going down
-        elbowServo.power = pid.power(config.PID.p, config.PID.i, config.PID.d) +
+        elbowMotor.power = pid.power(config.PID.p, config.PID.i, config.PID.d) +
                 (previousReference.velocity / config.freeSpeed) -
                 min(0.0, cos(2.0 * Math.PI * pid.rotations) *
                         (config.baseKG + ((config.farKG - config.baseKG) / config.farKGTelescopePosition)

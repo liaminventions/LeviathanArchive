@@ -63,11 +63,10 @@ class Leviathan(
     //region Scoring Mechanism
     lateinit var extensionMotor1: DcMotorEx
     lateinit var extensionMotor2: DcMotorEx
-    lateinit var armServo: CRServo
+    lateinit var armMotor: DcMotorEx
 
     // TODO: Don't store our motors here!
     lateinit var extensionEncoder: Encoder
-    // lateinit var arm: DcMotorEx // note: not a motor: just an encoder
     lateinit var armEncoder: Encoder
 
     //endEffector servos
@@ -157,28 +156,25 @@ class Leviathan(
         backLeft = motor("backLeft")
         backRight = motor("backRight")
 
-        //arm = motor("arm")
-
-        //backLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
-        //frontLeft.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
-
         backRight.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         backLeft.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         frontRight.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         frontLeft.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
 
-
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
+
         extensionEncoder = Encoder(extensionMotor1)
-        armEncoder = Encoder(motor("arm"))
+        extensionEncoder.reset()
+
         extensionMotor1.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         extensionMotor1.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
-        extensionEncoder.reset()
+        extensionMotor2.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
+        extensionMotor2.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
+
+        armMotor = motor("arm")
+        armEncoder = Encoder(armMotor)
         armEncoder.reset()
-
-
-        armServo = crservo("armServo")
 
         clawServo = servo("claw")
         linearServo = servo("linear")
@@ -232,7 +228,7 @@ class Leviathan(
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
         slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
-        elbow = Elbow(armServo, armEncoder, rootTelemetry, slide)
+        elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
         slide.init() // give telescope access to elbow
     }

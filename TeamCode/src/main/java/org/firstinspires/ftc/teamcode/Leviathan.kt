@@ -164,13 +164,13 @@ class Leviathan(
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
 
-        extensionEncoder = Encoder(extensionMotor1)
-        extensionEncoder.reset()
-
         extensionMotor1.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         extensionMotor1.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
         extensionMotor2.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
         extensionMotor2.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
+
+        extensionEncoder = Encoder(extensionMotor1)
+        extensionEncoder.reset()
 
         armMotor = motor("arm")
         armEncoder = Encoder(armMotor)
@@ -207,8 +207,8 @@ class Leviathan(
         extensionMotor1.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         extensionMotor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
-        extensionMotor1.direction = DcMotorSimple.Direction.REVERSE
-        extensionMotor2.direction = DcMotorSimple.Direction.FORWARD
+        extensionMotor1.direction = DcMotorSimple.Direction.FORWARD
+        extensionMotor2.direction = DcMotorSimple.Direction.REVERSE
 
         // reverse our motors here
         frontLeft.direction = DcMotorSimple.Direction.REVERSE

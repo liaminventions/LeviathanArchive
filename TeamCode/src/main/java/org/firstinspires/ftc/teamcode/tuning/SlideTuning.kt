@@ -14,7 +14,7 @@ object SlideTuning {
     @JvmField var getSpecimenPos: Double = 0.0 // todo
     @JvmField var clipSpecimenPos: Double = 5.0
     //Telescope PID
-    @JvmField var pidCoeff = PIDCoefficients(0.25, 0.0 , 0.0)
+    @JvmField var pidCoeff = PIDCoefficients(1.8, 0.0 , 0.0)
 
     @JvmField var tolerance: Double = 3.0
     @JvmField var TelescopeRetractMult: Double = 1.3

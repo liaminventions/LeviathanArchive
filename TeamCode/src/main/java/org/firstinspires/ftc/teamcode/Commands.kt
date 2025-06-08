@@ -39,10 +39,12 @@ class Commands(
 
     fun openClaw() = DelayedCmd({
         ee.claw.set(ClawState.OPEN)
+        hasSample=false
     }, ee.config.clawToggleTime)
 
     fun closeClaw() = DelayedCmd({
         ee.claw.set(ClawState.CLOSED)
+        hasSample=true
     }, ee.config.clawToggleTime)
 
     fun setRail(position: Double) = DelayedCmd({

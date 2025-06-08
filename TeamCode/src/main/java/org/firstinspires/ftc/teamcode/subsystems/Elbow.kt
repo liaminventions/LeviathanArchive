@@ -30,7 +30,7 @@ class Elbow(
      */
     var state: ElbowState = ElbowState.DOWN
 
-    val pid = PID(elbowEncoder, config.midPosition, REV_ENCODER_RES) { x -> x * 360.0 }
+    val pid = PID(elbowEncoder, config.midPosition, REV_ENCODER_RES) { x -> x * -360.0 }
     val constraints = TrapezoidProfile.Constraints(config.maxV, config.maxA)
     var previousReference = TrapezoidProfile.State(0.0, 0.0)
     var profile = TrapezoidProfile(constraints)

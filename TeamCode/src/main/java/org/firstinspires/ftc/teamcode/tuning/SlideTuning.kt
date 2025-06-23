@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients
 
 @Config
 object SlideTuning {
-    @JvmField var inPosition: Double = 0.2
+    @JvmField var inPosition: Double = 0.0
     @JvmField var outPosition: Double = 25.25
     @JvmField var intakeOutPosition: Double = 13.0
     @JvmField var lowPosition: Double = 14.0

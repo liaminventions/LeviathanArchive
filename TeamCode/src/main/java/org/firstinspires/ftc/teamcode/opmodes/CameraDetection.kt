@@ -38,7 +38,7 @@ class CameraDetection : LinearOpMode() {
         waitForStart()
 
         while (opModeIsActive()) {
-            telemetry.addData("Adithyas geniousness detected", pipeline.blueDetected)
+            telemetry.addData("blue detected", pipeline.blueDetected)
             telemetry.update()
         }
 

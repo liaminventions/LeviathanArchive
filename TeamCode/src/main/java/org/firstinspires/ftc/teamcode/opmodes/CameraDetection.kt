@@ -40,6 +40,7 @@ class CameraDetection : LinearOpMode() {
         while (opModeIsActive()) {
             telemetry.addData("blue detected", pipeline.blueDetected)
             telemetry.update()
+
         }
 
         webcam.stopStreaming()

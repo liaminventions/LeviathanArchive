@@ -13,7 +13,7 @@ object ElbowTuning {
     @JvmField var readyPosition: Double = 15.0
     @JvmField var lowChamberPos: Double = 25.0
     //Elbow PID
-    @JvmField var PID = PIDCoefficients(0.001,0.0,0.0)
+    @JvmField var PID = PIDCoefficients(0.0050,0.0,0.0)
 
     // Degrees per second
     @JvmField var freeSpeed: Double =

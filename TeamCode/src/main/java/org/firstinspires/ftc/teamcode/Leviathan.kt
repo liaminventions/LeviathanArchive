@@ -226,7 +226,7 @@ class Leviathan(
 //        pin1 = hardwareMap.digitalChannel.get("digital1")
 
         // subsystems
-        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
+        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
         slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)

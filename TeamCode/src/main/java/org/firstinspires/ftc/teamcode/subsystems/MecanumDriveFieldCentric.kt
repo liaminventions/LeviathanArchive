@@ -24,7 +24,7 @@ class MecanumDriveFieldCentric(
     val backLeft: DcMotorEx,
     val backRight: DcMotorEx,
     val imu: IMU,
-    val ll: LimelightManager,
+//    val ll: LimelightManager,
     val alliance: Alliance?,
     val otos: SparkFunOTOS,
     val telemetry: Telemetry,

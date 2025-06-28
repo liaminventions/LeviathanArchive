@@ -19,7 +19,11 @@ class CameraDetection : LinearOpMode() {
 
     override fun runOpMode() {
         val cameraMonitorViewId = hardwareMap.appContext
-            .resources.getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.packageName)
+            .resources.getIdentifier(
+                "cameraMonitorViewId",
+                "id",
+                hardwareMap.appContext.packageName
+            )
         val webcamName = hardwareMap.get(WebcamName::class.java, "camera")
 
         webcam = OpenCvCameraFactory.getInstance().createWebcam(webcamName, cameraMonitorViewId)
@@ -28,8 +32,7 @@ class CameraDetection : LinearOpMode() {
         leftServo = hardwareMap.get(Servo::class.java, "leftDiff")
         rightServo = hardwareMap.get(Servo::class.java, "rightDiff")
 
-        // Set to neutral
-        setServoPositions(0.5)
+
 
         webcam.openCameraDeviceAsync(object : OpenCvCamera.AsyncCameraOpenListener {
             override fun onOpened() {
@@ -45,19 +48,21 @@ class CameraDetection : LinearOpMode() {
         telemetry.addLine("FENTLORD APPROACHING...")
         telemetry.update()
         waitForStart()
-
         while (opModeIsActive()) {
             telemetry.addData("Blue Detected", pipeline.blueDetected)
             telemetry.addData("Position", pipeline.objectPosition)
+            leftServo.position=0.3
+            rightServo.position=0.3
 
-            val basePos = when (pipeline.objectPosition) {
-                CameraDetectionPipeline.Position.LEFT -> 0.3
-                CameraDetectionPipeline.Position.CENTER -> 0.5
-                CameraDetectionPipeline.Position.RIGHT -> 0.7
+            val rotation = when (pipeline.objectPosition) {
+                CameraDetectionPipeline.Position.LEFT -> 0.1
+                CameraDetectionPipeline.Position.CENTER -> 0.3
+                CameraDetectionPipeline.Position.RIGHT -> 0.5
                 CameraDetectionPipeline.Position.UNKNOWN -> leftServo.position // maintain
             }
+            leftServo.position=rotation
+            rightServo.position=0.3
 
-            setServoPositions(basePos)
 
             telemetry.addData("Left Servo Pos", leftServo.position)
             telemetry.addData("Right Servo Pos", rightServo.position)
@@ -67,15 +72,4 @@ class CameraDetection : LinearOpMode() {
         webcam.stopStreaming()
     }
 
-    /**
-     * Sets left and right servos to move in the same direction,
-     * with right servo offset by +0.3 from left.
-     */
-    private fun setServoPositions(base: Double) {
-        val clippedLeft = base.coerceIn(0.0, 1.0)
-        val rightWithOffset = (base + 0.3).coerceIn(0.0, 1.0)
-
-        leftServo.position = clippedLeft
-        rightServo.position = rightWithOffset
-    }
 }

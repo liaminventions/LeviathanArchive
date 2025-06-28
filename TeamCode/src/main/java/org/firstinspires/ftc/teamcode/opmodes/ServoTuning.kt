@@ -13,7 +13,7 @@ class ServoTuner : OpMode() {
 
 
     override fun init() {
-        wristServo = hardwareMap.get(Servo::class.java, "wrist")
+        wristServo = hardwareMap.get(Servo::class.java, "leftDiff")
 
         if (wristServo != null) {
             wristServo!!.position = servoPosition

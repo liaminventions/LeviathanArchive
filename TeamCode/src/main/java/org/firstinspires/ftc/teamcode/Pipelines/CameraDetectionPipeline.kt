@@ -3,28 +3,65 @@ package org.firstinspires.ftc.teamcode.vision
 import org.opencv.core.*
 import org.opencv.imgproc.Imgproc
 import org.openftc.easyopencv.OpenCvPipeline
+import org.opencv.core.Scalar
+import org.opencv.core.Mat
+import org.opencv.core.MatOfPoint
+import org.opencv.core.Rect
+import org.opencv.imgproc.Imgproc.*
+import org.opencv.core.Core
 
 class CameraDetectionPipeline : OpenCvPipeline() {
+
     var blueDetected = false
-    val mask = Mat()
-    val output = Mat()
-    val hsv = Mat()
+    var objectPosition: Position = Position.UNKNOWN
+
+    enum class Position {
+        LEFT, CENTER, RIGHT, UNKNOWN
+    }
+
+    private val lowerBlue = Scalar(100.0, 150.0, 0.0)
+    private val upperBlue = Scalar(140.0, 255.0, 255.0)
 
     override fun processFrame(input: Mat): Mat {
-        Imgproc.cvtColor(input, hsv, Imgproc.COLOR_RGB2HSV)
+        val hsv = Mat()
+        cvtColor(input, hsv, COLOR_RGB2HSV)
 
-        // Royal blue HSV color range
-        val lowerBlue = Scalar(100.0, 150.0, 50.0)
-        val upperBlue = Scalar(130.0, 255.0, 255.0)
-
+        val mask = Mat()
         Core.inRange(hsv, lowerBlue, upperBlue, mask)
 
-        val nonZero = Core.countNonZero(mask)
-        blueDetected = nonZero > 500
+        val contours = mutableListOf<MatOfPoint>()
+        val hierarchy = Mat()
+        findContours(mask, contours, hierarchy, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE)
 
-        Imgproc.cvtColor(mask, output, Imgproc.COLOR_GRAY2RGB)
+        blueDetected = contours.isNotEmpty()
 
-        //return output
+        if (blueDetected) {
+            var largestArea = 0.0
+            var largestContour: MatOfPoint? = null
+
+            for (contour in contours) {
+                val area = contourArea(contour)
+                if (area > largestArea) {
+                    largestArea = area
+                    largestContour = contour
+                }
+            }
+
+            largestContour?.let {
+                val rect = boundingRect(it)
+                rectangle(input, rect, Scalar(0.0, 255.0, 0.0), 2)
+
+                val centerX = rect.x + rect.width / 2
+                objectPosition = when {
+                    centerX < input.width() / 3 -> Position.LEFT
+                    centerX > input.width() * 2 / 3 -> Position.RIGHT
+                    else -> Position.CENTER
+                }
+            }
+        } else {
+            objectPosition = Position.UNKNOWN
+        }
+
         return input
     }
 }

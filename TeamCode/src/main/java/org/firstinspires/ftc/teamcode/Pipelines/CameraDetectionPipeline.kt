@@ -53,8 +53,8 @@ class CameraDetectionPipeline : OpenCvPipeline() {
 
                 val centerX = rect.x + rect.width / 2
                 objectPosition = when {
-                    centerX < input.width() / 3 -> Position.LEFT
-                    centerX > input.width() * 2 / 3 -> Position.RIGHT
+                    centerX < input.width() / 2.5 -> Position.LEFT
+                    centerX > input.width() * 2 / 2.5 -> Position.RIGHT
                     else -> Position.CENTER
                 }
             }

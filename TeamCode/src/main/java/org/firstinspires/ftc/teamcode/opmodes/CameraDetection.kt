@@ -51,17 +51,17 @@ class CameraDetection : LinearOpMode() {
         while (opModeIsActive()) {
             telemetry.addData("Blue Detected", pipeline.blueDetected)
             telemetry.addData("Position", pipeline.objectPosition)
-            leftServo.position=0.3
-            rightServo.position=0.3
+            leftServo.position=0.218
+            rightServo.position=0.218
 
             val rotation = when (pipeline.objectPosition) {
-                CameraDetectionPipeline.Position.LEFT -> 0.1
-                CameraDetectionPipeline.Position.CENTER -> 0.3
-                CameraDetectionPipeline.Position.RIGHT -> 0.5
+                CameraDetectionPipeline.Position.LEFT -> 0.15
+                CameraDetectionPipeline.Position.CENTER -> 0.218
+                CameraDetectionPipeline.Position.RIGHT -> 0.35
                 CameraDetectionPipeline.Position.UNKNOWN -> leftServo.position // maintain
             }
             leftServo.position=rotation
-            rightServo.position=0.3
+            rightServo.position=-rotation
 
 
             telemetry.addData("Left Servo Pos", leftServo.position)

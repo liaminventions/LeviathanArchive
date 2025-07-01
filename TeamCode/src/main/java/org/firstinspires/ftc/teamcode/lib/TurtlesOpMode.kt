@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.states.EndEffectorState
 abstract class TurtlesOpMode: OpMode() {
     val wristChangeAmount = 0.01
     val telescopeChangeAmount = 0.5
+    val adjamt = 0.01
     // gamepad1 = driver
     lateinit var driver: GamepadEx
     // gamepad2 = gunner
@@ -81,6 +82,13 @@ abstract class TurtlesOpMode: OpMode() {
         if (gamepad1.b) {
             Leviathan.instance.endEffector.claw.set(EndEffectorState.ClawState.OPEN)
         }
+    }
+
+    open fun done() {}
+
+    override fun stop() {
+        Leviathan.instance.reset()
+        done()
     }
 
     companion object {

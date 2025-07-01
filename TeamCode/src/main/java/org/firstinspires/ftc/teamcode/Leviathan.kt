@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.hardware.configuration.LynxConstants
 import edu.wpi.first.math.geometry.Pose2d
 import edu.wpi.first.math.geometry.Rotation2d
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
@@ -31,6 +32,10 @@ import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystems.Slide
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import org.firstinspires.ftc.teamcode.util.LimelightManager
+import org.openftc.easyopencv.OpenCvCamera
+import org.openftc.easyopencv.OpenCvCameraFactory
+import org.openftc.easyopencv.OpenCvCameraRotation
+import org.openftc.easyopencv.OpenCvWebcam
 
 /**
  * 16461 Qualifications & States Robot
@@ -102,6 +107,8 @@ class Leviathan(
     private lateinit var allHubs: List<LynxModule>
 
     lateinit var localizer: OTOSPoseEstimator
+
+    lateinit var cam: OpenCvCamera
 
     //endregion
 
@@ -225,6 +232,16 @@ class Leviathan(
 //        pin0 = hardwareMap.digitalChannel.get("digital0")
 //        pin1 = hardwareMap.digitalChannel.get("digital1")
 
+        val cameraMonitorViewId = hardwareMap.appContext
+            .resources.getIdentifier(
+                "cameraMonitorViewId",
+                "id",
+                hardwareMap.appContext.packageName
+            )
+        val webcamName = hardwareMap.get(WebcamName::class.java, "camera")
+
+        cam = OpenCvCameraFactory.getInstance().createWebcam(webcamName, cameraMonitorViewId)
+
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
         slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
@@ -246,6 +263,19 @@ class Leviathan(
     }
 
     override fun write() {
+    }
+
+    fun openCam(telemetry: Telemetry) {
+        cam.openCameraDeviceAsync(object : OpenCvCamera.AsyncCameraOpenListener {
+            override fun onOpened() {
+                cam.startStreaming(320, 240, OpenCvCameraRotation.UPRIGHT)
+            }
+
+            override fun onError(errorCode: Int) {
+                telemetry.addLine("ERROR OPENING CAMERA")
+                telemetry.update()
+            }
+        })
     }
 
     override fun reset() {

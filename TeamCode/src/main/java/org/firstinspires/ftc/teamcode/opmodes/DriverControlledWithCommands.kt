@@ -35,23 +35,23 @@ open class DriverControlledWithCommands(
         // MANUAL CONTROLS
 
         // Elbow toggle (UP and DOWN)
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-            InstantCommand({
-                robot.elbow.set(ElbowState.UP)
-                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
-            }, robot.elbow)
-        )
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-            InstantCommand({
-                if ( robot.slide.targetPos<=SlideTuning.lowPosition ) {
-                    robot.elbow.set(ElbowState.DOWN)
-                    robot.endEffector.rail.set(EndEffectorState.RailState.UP)
-                    robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
-                } else {
-                    telemetry.addLine("Not moving elbow down because telescope is too high")
-                }
-            }, robot.elbow, robot.endEffector)
-        )
+//        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+//            InstantCommand({
+//                robot.elbow.set(ElbowState.UP)
+//                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
+//            }, robot.elbow)
+//        )
+//        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+//            InstantCommand({
+//                if ( robot.slide.targetPos<=SlideTuning.lowPosition ) {
+//                    robot.elbow.set(ElbowState.DOWN)
+//                    robot.endEffector.rail.set(EndEffectorState.RailState.UP)
+//                    robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
+//                } else {
+//                    telemetry.addLine("Not moving elbow down because telescope is too high")
+//                }
+//            }, robot.elbow, robot.endEffector)
+//        )
 
         // Intentionally does not require the end effector
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
@@ -61,28 +61,28 @@ open class DriverControlledWithCommands(
             { false }))
 
         // SHARE AND OPTION - for linear
-        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
-            InstantCommand({
-                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
-            }, robot.endEffector)
-        )
-        driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(
-            InstantCommand({
-                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
-            }, robot.endEffector)
-        )
+//        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
+//            InstantCommand({
+//                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
+//            }, robot.endEffector)
+//        )
+//        driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(
+//            InstantCommand({
+//                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
+//            }, robot.endEffector)
+//        )
 
         // Pivot controls
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
-            InstantCommand({
-                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
-            }, robot.endEffector)
-        )
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
-            InstantCommand({
-                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
-            }, robot.endEffector)
-        )
+//        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
+//            InstantCommand({
+//                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
+//            }, robot.endEffector)
+//        )
+//        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
+//            InstantCommand({
+//                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
+//            }, robot.endEffector)
+//        )
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.LIFTING }, robot.climb).perpetually())
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.RETRACTING }, robot.climb).perpetually())
@@ -93,20 +93,21 @@ open class DriverControlledWithCommands(
         commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
         robot.slide.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
-        // high basket toggle
         driver.getGamepadButton(TRIANGLE).whenPressed(cmds.toggleBasket(HighLow.HIGH))
-
-//        driver.getGamepadButton(CROSS).toggleWhenActive(cmds.intake(), cmds.grabFromSub())
-        // come back / intake
         driver.getGamepadButton(CROSS).whenPressed(cmds.toggleIntake())
-
-        // disable color sensor
-//        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
-
         driver.getGamepadButton(CIRCLE).whenPressed(cmds.toggleClaw())
 
-       driver.getGamepadButton(SQUARE).whenPressed(cmds.getSpecimen())
-       driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+            cmds.adjustIntakePos(adjamt)
+        )
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+            cmds.adjustIntakePos(-adjamt)
+        )
+
+        driver.getGamepadButton(SQUARE).whenPressed(cmds.getSpecimen())
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
+        // disable color sensor
+        //driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
     }
 
     override fun cycle() {

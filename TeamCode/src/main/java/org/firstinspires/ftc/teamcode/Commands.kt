@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.states.EndEffectorState.WristState
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.states.SlideState
+import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.tuning.SlideTuning
 import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
@@ -33,6 +34,8 @@ class Commands(
     val elbow = robot.elbow
     val ee = robot.endEffector
     val slide = robot.slide
+
+    // basic cmds
 
     fun setElbow(position: Double) = elbow.setCmd(position)
     fun setElbow(preset: ElbowState) = elbow.setCmd(preset)
@@ -111,7 +114,8 @@ class Commands(
 //    println("right bumper pressed")
 //    robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL)
 //},robot.endEffector)
-    var hasSample = false
+
+    // init
 
     fun initCommand() = robot.endEffector.ready()
 
@@ -131,6 +135,12 @@ class Commands(
         wristHorizontal()
     )
 
+    // cmds
+
+    var atBasket = false
+    var intakepos = 0.0
+    var hasSample = false
+
     fun telescopeAdjustCommand(
         scale: Double
     ) = RepeatCommand(InstantCommand( {
@@ -138,41 +148,6 @@ class Commands(
                 driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - SlideTuning.TelescopeRetractMult * driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)
             robot.slide.adjust(vector * scale)
     }, robot.slide))
-    
-    // old cmds
-    
-    fun travelCommand() = InstantCommand({
-        robot.elbow.set(ElbowState.READY)
-//        robot.telescope.set(TelescopeState.IN)
-    }, robot.elbow)
-
-    fun intakeCommand() = InstantCommand({
-        robot.endEffector.skew.set(SkewState.UP)
-        robot.endEffector.rail.set(RailState.UP)
-        robot.elbow.set(ElbowState.DOWN)
-    //    robot.telescope.set(TelescopeState.INTAKE)
-    //    robot.telescope.wait()
-        //robot.telescope.wait(target = TelescopeIntakePosition)
-        robot.endEffector.skew.set(SkewState.DOWN)
-    },robot.endEffector,robot.elbow //,robot.telescope)
-    )
-
-    fun grabCommand() = InstantCommand({
-        robot.endEffector.apply {
-            skew.set(SkewState.DOWN)
-            //pivot.wait()
-            claw.set(ClawState.CLOSED)
-            //claw.wait()
-            skew.set(SkewState.UP)
-        }
-    //    robot.telescope.set(TelescopeState.IN)
-    //    robot.telescope.wait(target = TelescopeIntakePosition)
-    },robot.endEffector//,robot.telescope)
-    )
-    
-    // end of old cmds
-
-    var atBasket = false
 
     fun gotoBasket(basket: HighLow) = SequentialCommandGroup(
         ParallelCommandGroup(
@@ -214,69 +189,24 @@ class Commands(
             getDownFromBasket()
         ) { !atBasket }
 
-    // intake control stuff
-
-//    fun updateColor() = InstantCommand({ color = BLColor(robot.pin0,robot.pin1).color })
-
-//    fun rightColor(): Boolean =
-//        when(alliance) {
-//            Alliance.RED -> color != BLColor.Color.BLUE
-//            Alliance.BLUE -> color != BLColor.Color.RED
-//            null -> true
-//        }
-
-//    fun runIntake() = ConditionalCommand(
-//            intake(), grabFromSub()
-//    ) { intakeSuccess }
-
-    // wait until the claw has closed
-    // (without a sample)
-//    fun waitClaw() = WaitUntilCommand {
-//        robot.clawEncoder.position in
-//                EndEffectorTuning.clawClosedPosition - EndEffectorTuning.closedMargin..
-//                EndEffectorTuning.clawClosedPosition + EndEffectorTuning.closedMargin
-//    }
-
-//    fun disableColorSensor() = InstantCommand({ colorSensorEnabled = false })
-
-    // attempt to grab a sample
-    // if it was the wrong color or if it was not grabbed,
-    // this will reset back to the intake ready pos
-    // otherwise it'll come back from the sub
-//    fun grabFromSub() = SequentialCommandGroup(
-//        InstantCommand({ clawHasSample=false }),
-//        ParallelCommandGroup(
-//            closeClaw(),
-//            ParallelRaceGroup(
-//                waitClaw(),
-//                WaitCommand(EndEffectorTuning.clawToggleTime).andThen(InstantCommand({ clawHasSample=true }))
-//            ),
-//        ),
-//        grab(),
-//        getBackFromSub()
-//        updateColor(),
-//        ConditionalCommand(
-//            getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
-//            intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
-//        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) } // && clawHasSample }
-//    )
-
     // intake
+
+    fun adjustIntakePos(amt: Double)
+        = RepeatCommand(
+            InstantCommand({
+                intakepos+=amt
+        })
+    )
 
     fun toggleIntake() = ConditionalCommand(
         getBackFromSub(), intake()
     ) { hasSample }
 
-    fun idle() = ConditionalCommand(
-        getDownFromBasket(), noop()
-    ) { atBasket }.andThen(ParallelCommandGroup(
-        setSlide(SlideState.IN),
-        setElbow(ElbowState.DOWN),
-        skewDown(),
-        railUp()
-    ))
+    fun idle() = railUp().alongWith(skewDown())
 
-    fun intake() =  idle().andThen(setSlide(SlideState.INTAKE))
+    fun intake() =  ConditionalCommand(
+        noop(), idle().andThen(setSlide(intakepos))
+    ) { atBasket }
 
     fun getBackFromSub() = ParallelCommandGroup(
         skewUp(),
@@ -286,8 +216,8 @@ class Commands(
     )
 
     fun toggleClaw() = ConditionalCommand(
-        (if (robot.elbow.state==ElbowState.DOWN) letGo() else openClaw().andThen(instant{hasSample=false})),
-        (if (robot.elbow.state==ElbowState.DOWN) grab() else closeClaw().andThen(instant{hasSample=true}))
+        (if (robot.elbow.targetPos<=ElbowTuning.clawtranspos) letGo() else openClaw().andThen(instant{hasSample=false})),
+        (if (robot.elbow.targetPos<=ElbowTuning.clawtranspos) grab() else closeClaw().andThen(instant{hasSample=true}))
     ) { hasSample }
 
     fun grab() = railDown().andThen(closeClaw()).andThen(instant{hasSample=true})
@@ -338,4 +268,81 @@ class Commands(
         setSlide(SlideState.CLIP).raceWith(WaitCommand(200)),
         setElbow(ElbowState.DOWN).alongWith(WaitCommand(500))
     ) { highLow == HighLow.HIGH }
-}
+
+    // intake control stuff
+
+//    fun updateColor() = InstantCommand({ color = BLColor(robot.pin0,robot.pin1).color })
+
+//    fun rightColor(): Boolean =
+//        when(alliance) {
+//            Alliance.RED -> color != BLColor.Color.BLUE
+//            Alliance.BLUE -> color != BLColor.Color.RED
+//            null -> true
+//        }
+
+//    fun runIntake() = ConditionalCommand(
+//            intake(), grabFromSub()
+//    ) { intakeSuccess }
+
+    // wait until the claw has closed
+    // (without a sample)
+//    fun waitClaw() = WaitUntilCommand {
+//        robot.clawEncoder.position in
+//                EndEffectorTuning.clawClosedPosition - EndEffectorTuning.closedMargin..
+//                EndEffectorTuning.clawClosedPosition + EndEffectorTuning.closedMargin
+//    }
+
+//    fun disableColorSensor() = InstantCommand({ colorSensorEnabled = false })
+
+    // attempt to grab a sample
+    // if it was the wrong color or if it was not grabbed,
+    // this will reset back to the intake ready pos
+    // otherwise it'll come back from the sub
+//    fun grabFromSub() = SequentialCommandGroup(
+//        InstantCommand({ clawHasSample=false }),
+//        ParallelCommandGroup(
+//            closeClaw(),
+//            ParallelRaceGroup(
+//                waitClaw(),
+//                WaitCommand(EndEffectorTuning.clawToggleTime).andThen(InstantCommand({ clawHasSample=true }))
+//            ),
+//        ),
+//        grab(),
+//        getBackFromSub()
+//        updateColor(),
+//        ConditionalCommand(
+//            getBackFromSub().andThen(InstantCommand({ intakeSuccess=true })),
+//            intakeReady().andThen(InstantCommand({ intakeSuccess=false }))
+//        ) { (if(colorSensorEnabled) color != BLColor.Color.NONE && rightColor() else true) } // && clawHasSample }
+//    )
+
+    // old cmds
+
+    fun travelCommand() = InstantCommand({
+        robot.elbow.set(ElbowState.READY)
+//        robot.telescope.set(TelescopeState.IN)
+    }, robot.elbow)
+
+    fun intakeCommand() = InstantCommand({
+        robot.endEffector.skew.set(SkewState.UP)
+        robot.endEffector.rail.set(RailState.UP)
+        robot.elbow.set(ElbowState.DOWN)
+        //    robot.telescope.set(TelescopeState.INTAKE)
+        //    robot.telescope.wait()
+        //robot.telescope.wait(target = TelescopeIntakePosition)
+        robot.endEffector.skew.set(SkewState.DOWN)
+    },robot.endEffector,robot.elbow //,robot.telescope)
+    )
+
+    fun grabCommand() = InstantCommand({
+        robot.endEffector.apply {
+            skew.set(SkewState.DOWN)
+            //pivot.wait()
+            claw.set(ClawState.CLOSED)
+            //claw.wait()
+            skew.set(SkewState.UP)
+        }
+        //    robot.telescope.set(TelescopeState.IN)
+        //    robot.telescope.wait(target = TelescopeIntakePosition)
+    },robot.endEffector//,robot.telescope)
+)}

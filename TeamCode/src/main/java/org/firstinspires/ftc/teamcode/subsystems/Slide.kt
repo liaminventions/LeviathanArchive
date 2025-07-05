@@ -51,7 +51,7 @@ class Slide(
 
         // misumi/viper gears
         encoder, config.inPosition, REV_ENCODER_RES, false)
-            { x -> -(x * spoolDiameter * PI * (26.0/16.0)) }
+            { x -> -(x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0)) }
 
     /**
      * target position [in]

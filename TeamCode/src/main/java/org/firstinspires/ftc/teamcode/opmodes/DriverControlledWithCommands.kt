@@ -94,6 +94,7 @@ open class DriverControlledWithCommands(
         robot.slide.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         driver.getGamepadButton(TRIANGLE).whenPressed(cmds.toggleBasket(HighLow.HIGH))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(cmds.toggleBasket(HighLow.LOW))
         driver.getGamepadButton(CROSS).whenPressed(cmds.toggleIntake())
         driver.getGamepadButton(CIRCLE).whenPressed(cmds.toggleClaw())
 
@@ -106,6 +107,7 @@ open class DriverControlledWithCommands(
 
         driver.getGamepadButton(SQUARE).whenPressed(cmds.getSpecimen())
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
+        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
         // disable color sensor
         //driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
     }

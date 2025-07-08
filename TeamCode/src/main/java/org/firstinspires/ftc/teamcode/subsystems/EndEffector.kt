@@ -1,12 +1,15 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
+import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SubsystemBase
+import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.tuning.EndEffectorTuning
 import org.firstinspires.ftc.teamcode.states.EndEffectorState.*
+import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
 class EndEffector(
     val linearServo: Servo,
@@ -283,11 +286,13 @@ class EndEffector(
      * is run on init
      */
     fun ready() = ParallelCommandGroup(
-        rail.up(),
-        claw.open(),
-        diff.setCmd(SkewState.DOWN, WristState.HORIZONTAL),
-        skew.down(),
-        wrist.horizontal()
+        InstantCommand({
+            rail.set(RailState.UP)
+            claw.set(ClawState.OPEN)
+            diff.set(SkewState.DOWN,WristState.HORIZONTAL)
+            skew.set(SkewState.DOWN)
+            wrist.set(WristState.HORIZONTAL)
+        })
     )
 
     fun updateAll() {

@@ -19,4 +19,6 @@ object SlideTuning {
     @JvmField var tolerance: Double = 3.0
     @JvmField var TelescopeRetractMult: Double = 1.3
 
+    @JvmField var lsTp = 5.0
+
 }

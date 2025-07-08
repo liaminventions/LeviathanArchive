@@ -112,6 +112,8 @@ class Leviathan(
 
     lateinit var cam: OpenCvCamera
 
+    lateinit var limitswitch: DigitalChannel
+
     //endregion
 
 //    val initOTOSPose = SparkFunOTOS.Pose2D(
@@ -244,10 +246,12 @@ class Leviathan(
 
         cam = OpenCvCameraFactory.getInstance().createWebcam(webcamName, cameraMonitorViewId)
 
+        //limitswitch = hardwareMap.get(DigitalChannel::class.java, "limitswitch")
+
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
 //        drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
-        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)//, limitswitch)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
         slide.init() // give telescope access to elbow

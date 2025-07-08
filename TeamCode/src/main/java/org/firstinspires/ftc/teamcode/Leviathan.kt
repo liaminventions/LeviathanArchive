@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
 import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.subsystems.Climb
@@ -255,6 +256,7 @@ class Leviathan(
     fun initLoop() {
         elbow.initPeriodic()
         endEffector.periodic()
+        endEffector.rail.set(EndEffectorState.RailState.UP)
     }
 
     override fun read() {

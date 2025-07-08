@@ -138,7 +138,6 @@ class Commands(
     // cmds
 
     var atBasket = false
-    var intakepos = 0.0
     var hasSample = false
 
     fun telescopeAdjustCommand(
@@ -191,21 +190,23 @@ class Commands(
 
     // intake
 
-    fun adjustIntakePos(amt: Double)
-        = RepeatCommand(
-            InstantCommand({
-                intakepos+=amt
-        })
-    )
-
     fun toggleIntake() = ConditionalCommand(
         getBackFromSub(), intake()
     ) { hasSample }
 
+    fun hozSafe(): Boolean {
+        return robot.elbow.targetPos<=ElbowTuning.clawtranspos || specimenToggle || atBasket
+    }
+
     fun idle() = railUp().alongWith(skewDown())
 
-    fun intake() =  ConditionalCommand(
-        noop(), idle().andThen(setSlide(intakepos))
+    fun intake() = ConditionalCommand(
+        noop(), ConditionalCommand(
+            SequentialCommandGroup(
+                setSlide(SlideState.IN),
+                setElbow(ElbowState.DOWN),
+                idle()), idle()
+        ) { hozSafe() }
     ) { atBasket }
 
     fun getBackFromSub() = ParallelCommandGroup(
@@ -216,12 +217,12 @@ class Commands(
     )
 
     fun toggleClaw() = ConditionalCommand(
-        (if (robot.elbow.targetPos<=ElbowTuning.clawtranspos) letGo() else openClaw().andThen(instant{hasSample=false})),
-        (if (robot.elbow.targetPos<=ElbowTuning.clawtranspos) grab() else closeClaw().andThen(instant{hasSample=true}))
+        (if (hozSafe()) letGo() else openClaw()),
+        (if (hozSafe()) grab() else closeClaw())
     ) { hasSample }
 
-    fun grab() = railDown().andThen(closeClaw()).andThen(instant{hasSample=true})
-    fun letGo() = openClaw().alongWith(railUp()).andThen(instant{hasSample=false})
+    fun grab() = railDown().andThen(closeClaw())
+    fun letGo() = openClaw().alongWith(railUp())
 
     // specimen stuff
     var specimenToggle = true

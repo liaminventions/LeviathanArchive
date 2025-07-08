@@ -98,13 +98,6 @@ open class DriverControlledWithCommands(
         driver.getGamepadButton(CROSS).whenPressed(cmds.toggleIntake())
         driver.getGamepadButton(CIRCLE).whenPressed(cmds.toggleClaw())
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-            cmds.adjustIntakePos(adjamt)
-        )
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-            cmds.adjustIntakePos(-adjamt)
-        )
-
         driver.getGamepadButton(SQUARE).whenPressed(cmds.getSpecimen())
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
         driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(cmds.toggleSpecimen(HighLow.LOW))

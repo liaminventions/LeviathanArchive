@@ -16,7 +16,6 @@ import org.firstinspires.ftc.teamcode.states.EndEffectorState
 abstract class TurtlesOpMode: OpMode() {
     val wristChangeAmount = 0.01
     val telescopeChangeAmount = 0.5
-    val adjamt = 0.01
     // gamepad1 = driver
     lateinit var driver: GamepadEx
     // gamepad2 = gunner

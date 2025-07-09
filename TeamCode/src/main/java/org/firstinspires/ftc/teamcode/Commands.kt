@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.states.SlideState
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
+import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import org.firstinspires.ftc.teamcode.tuning.SlideTuning
 import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
@@ -195,7 +196,7 @@ class Commands(
     ) { hasSample }
 
     fun hozSafe(): Boolean {
-        return robot.elbow.targetPos<=ElbowTuning.clawtranspos || specimenToggle || atBasket
+        return robot.elbow.pid.position < ElbowTuning.clawtranspos && !atBasket
     }
 
     fun idle() = railUp().alongWith(skewDown())
@@ -249,7 +250,7 @@ class Commands(
     fun depositSpecimen(highLow: HighLow) = ConditionalCommand(
         closeClaw().andThen(ParallelCommandGroup(
             setElbow(ElbowState.UP),
-            setSlide(SlideState.SPECIMEN),
+            setSlide(SlideState.HIGHCHAMBER),
             railUp(),
             skewUp(),
             wristHorizontal(),
@@ -266,8 +267,8 @@ class Commands(
     ) { highLow == HighLow.HIGH }
 
     fun clipSpecimen(highLow: HighLow) = ConditionalCommand(
-        setSlide(SlideState.CLIP).raceWith(WaitCommand(200)),
-        setElbow(ElbowState.DOWN).alongWith(WaitCommand(500))
+        setSlide(SlideState.CLIP).raceWith(WaitCommand(PoseTuning.highSpecRaceMS)),
+        setElbow(ElbowState.DOWN).alongWith(WaitCommand(PoseTuning.lowSpecRaceMS))
     ) { highLow == HighLow.HIGH }
 
     // intake control stuff

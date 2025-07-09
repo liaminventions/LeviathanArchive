@@ -50,4 +50,7 @@ object PoseTuning {
 
     fun gsPose() = Pose2D(gsX,gsY,gsH)
     fun rgsPose() = Pose2D(gsX,readygsY,gsH)
+
+    @JvmField var highSpecRaceMS = 1200L
+    @JvmField var lowSpecRaceMS = 500L
 }

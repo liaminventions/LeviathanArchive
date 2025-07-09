@@ -92,6 +92,7 @@ class Slide(
             SlideState.INTAKE -> config.intakePosition
             SlideState.SPECIMEN -> config.getSpecimenPos
             SlideState.CLIP -> config.clipSpecimenPos
+            SlideState.HIGHCHAMBER -> config.highChamberPos
         })
         this.state = state
     }

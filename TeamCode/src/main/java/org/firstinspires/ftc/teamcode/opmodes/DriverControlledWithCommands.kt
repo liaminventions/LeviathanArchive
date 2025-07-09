@@ -99,13 +99,16 @@ open class DriverControlledWithCommands(
         driver.getGamepadButton(CIRCLE).whenPressed(cmds.toggleClaw())
 
         driver.getGamepadButton(SQUARE).whenPressed(cmds.getSpecimen())
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen(HighLow.HIGH))
         driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
         // disable color sensor
         //driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
     }
 
     override fun cycle() {
+        telemetry.addData("hozSafe: ", cmds.hozSafe())
+        telemetry.addData("specimenToggle", cmds.specimenToggle)
+        telemetry.addData("atBasket", cmds.atBasket)
     }
 
     override fun runDuringInit() {

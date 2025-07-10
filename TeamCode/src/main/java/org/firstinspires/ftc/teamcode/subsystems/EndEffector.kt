@@ -297,6 +297,7 @@ class EndEffector(
             diff.set(SkewState.DOWN,WristState.HORIZONTAL)
             skew.set(SkewState.DOWN)
             wrist.set(WristState.HORIZONTAL)
+            rail.set(RailState.UP)
         })
     )
 

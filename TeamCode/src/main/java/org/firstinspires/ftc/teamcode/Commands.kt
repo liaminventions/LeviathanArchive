@@ -175,7 +175,8 @@ class Commands(
             setSlide(SlideState.IN),
         ),
         instant{atBasket=false; hasSample=false},
-        setElbow(ElbowState.DOWN)
+        setElbow(ElbowState.DOWN),
+        idle()
     )
 
     /**
@@ -207,7 +208,7 @@ class Commands(
                 setSlide(SlideState.IN),
                 setElbow(ElbowState.DOWN),
                 idle()), idle()
-        ) { hozSafe() }
+        ) { !hozSafe() }
     ) { atBasket }
 
     fun getBackFromSub() = ParallelCommandGroup(
@@ -218,8 +219,12 @@ class Commands(
     )
 
     fun toggleClaw() = ConditionalCommand(
-        (if (hozSafe()) letGo() else openClaw()),
-        (if (hozSafe()) grab() else closeClaw())
+        ConditionalCommand(
+            letGo(), openClaw()
+        ) {hozSafe()},
+        ConditionalCommand(
+            grab(), closeClaw()
+        ) {hozSafe()}
     ) { hasSample }
 
     fun grab() = railDown().andThen(closeClaw())

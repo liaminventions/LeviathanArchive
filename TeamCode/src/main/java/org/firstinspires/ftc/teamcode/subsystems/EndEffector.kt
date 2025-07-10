@@ -141,6 +141,11 @@ class EndEffector(
         var twist = 0.0
         var skew = 0.0
 
+        fun adjustTwist(amt: Double) {
+            twist+=amt
+            setDiff(skew, twist)
+        }
+
         fun setLeft(position: Double) {
             leftIsFinished=false
             leftStartTime = System.currentTimeMillis()
@@ -287,7 +292,7 @@ class EndEffector(
      */
     fun ready() = ParallelCommandGroup(
         InstantCommand({
-            rail.set(RailState.UP)
+            rail.set(RailState.DOWN)
             claw.set(ClawState.OPEN)
             diff.set(SkewState.DOWN,WristState.HORIZONTAL)
             skew.set(SkewState.DOWN)

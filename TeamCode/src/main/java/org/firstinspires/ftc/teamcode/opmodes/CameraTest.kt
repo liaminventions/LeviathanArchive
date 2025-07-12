@@ -17,6 +17,7 @@ class CameraTest : TurtlesOpMode() {
         robot.init()
         robot.cam.setPipeline(pipeline)
         robot.openCam(telemetry)
+        robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
     }
 
     override fun cycle() {

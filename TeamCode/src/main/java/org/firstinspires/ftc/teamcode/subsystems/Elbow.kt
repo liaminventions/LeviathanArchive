@@ -67,7 +67,7 @@ class Elbow(
             ElbowState.DOWN -> config.downPosition
             ElbowState.MID -> config.midPosition
             ElbowState.READY -> config.readyPosition
-            ElbowState.SPECIMEN -> config.getSpecimenPos
+            ElbowState.SPECIMEN -> config.specimenPos
             ElbowState.LOWCHAMBER -> config.lowChamberPos
         })
         this.state = state

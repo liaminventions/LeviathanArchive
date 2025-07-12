@@ -1,21 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 
-import com.arcrobotics.ftclib.command.ConditionalCommand
-import com.arcrobotics.ftclib.command.FunctionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.DriveCommand
-import org.firstinspires.ftc.teamcode.Globals.instant
 import org.firstinspires.ftc.teamcode.Leviathan
-import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
-import org.firstinspires.ftc.teamcode.tuning.SlideTuning
 import org.firstinspires.ftc.teamcode.states.Alliance
-import org.firstinspires.ftc.teamcode.states.ElbowState
-import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.subsystems.Climb
@@ -115,9 +108,9 @@ open class DriverControlledWithCommands(
     }
 
     override fun cycle() {
-        telemetry.addData("hozSafe: ", cmds.hozSafe())
-        telemetry.addData("specimenToggle", cmds.specimenToggle)
-        telemetry.addData("atBasket", cmds.atBasket)
+//        telemetry.addData("hozSafe: ", cmds.hozSafe())
+//        telemetry.addData("specimenToggle", cmds.specimenToggle)
+//        telemetry.addData("atBasket", cmds.atBasket)
     }
 
     override fun runDuringInit() {

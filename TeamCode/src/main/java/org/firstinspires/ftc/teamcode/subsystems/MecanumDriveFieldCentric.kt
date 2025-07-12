@@ -5,6 +5,7 @@ import com.qualcomm.hardware.sparkfun.SparkFunOTOS
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.IMU
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.teamcode.math.Vector2D
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
 import org.firstinspires.ftc.teamcode.Leviathan
@@ -62,9 +63,9 @@ class MecanumDriveFieldCentric(
 //        lastMaintainAngle = maintainAngle
         val robotOrientation: YawPitchRollAngles = imu.robotYawPitchRollAngles
 
-        /*val imuAngle = robotOrientation.getYaw(AngleUnit.RADIANS)
+        val imuAngle = robotOrientation.getYaw(AngleUnit.RADIANS)
         trackedAngle += imuAngle - lastIMUAngle
-        lastIMUAngle = imuAngle*/
+        lastIMUAngle = imuAngle
         //trackedAngle = curPos.h
 //        trackedAngle = pose.rotation.radians
         /*val llAngle = ll.getLLYaw()
@@ -102,14 +103,14 @@ class MecanumDriveFieldCentric(
         val wrong = normalizedVelX * crossX + normalizedVelY * crossY
         val compX = brakeScalar * crossX * -wrong
         val compY = brakeScalar * crossY * -wrong
-        telemetry.addData("comp x", compX)
-        telemetry.addData("comp y", compY)
+//        telemetry.addData("comp x", compX)
+//        telemetry.addData("comp y", compY)
         newForward += compX
         newStrafe += compY
 
 
-        telemetry.addData("forwards want", forwardVel)
-        telemetry.addData("side want", strafeVel)
+//        telemetry.addData("forwards want", forwardVel)
+//        telemetry.addData("side want", strafeVel)
 
         var turnPow = turnSpeed
 //        var turnErr = maintainedAngle - curPos.h

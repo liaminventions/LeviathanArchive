@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.subsystems
 
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.qualcomm.robotcore.hardware.DcMotorEx
+import com.qualcomm.robotcore.hardware.DigitalChannel
+import com.qualcomm.robotcore.hardware.TouchSensor
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.Globals.REV_ENCODER_RES
 import org.firstinspires.ftc.teamcode.Leviathan
@@ -17,7 +19,8 @@ class Slide(
     val encoder: Encoder,
     val m1: DcMotorEx,
     val m2: DcMotorEx,
-    val telemetry: Telemetry
+    val telemetry: Telemetry,
+    var limitswitch: DigitalChannel? = null
 ): SubsystemBase() {
     val config = SlideTuning
     lateinit var elbow: Elbow
@@ -50,8 +53,8 @@ class Slide(
         //    { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) * (48.0 / 24.0) }
 
         // misumi/viper gears
-        encoder, config.inPosition, REV_ENCODER_RES, false)
-            { x -> -(x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0)) }
+        encoder, config.inPosition, 145.1, true)
+            { x -> x * spoolDiameter * PI * (20.0 / 60.0) * (16.0 / 26.0) }
 
     /**
      * target position [in]
@@ -89,6 +92,7 @@ class Slide(
             SlideState.INTAKE -> config.intakePosition
             SlideState.SPECIMEN -> config.getSpecimenPos
             SlideState.CLIP -> config.clipSpecimenPos
+            SlideState.HIGHCHAMBER -> config.highChamberPos
         })
         this.state = state
     }
@@ -129,8 +133,43 @@ class Slide(
             telemetry.addLine("Cannot extend any further")
         }
     }
-    fun update() {
+
+    var rt = false
+    var tpS = pid.targetPos
+
+    fun run() {
         motorPower = pid.power(config.pidCoeff.p, config.pidCoeff.i, config.pidCoeff.d)
+    }
+
+    fun update() {
+        if(limitswitch==null)
+        { run()
+        } else {
+            if(pid.targetPos > config.lsTp && !rt) {
+                run()
+            }
+            /* check if we are trying to go down within a range
+                (and we are retracting already)
+                if so, we will bring the slide all the way down
+                once its down
+                    * disable retracting mode
+                    * reset encoder
+                    * restore set point
+                -however, if it hits the limit switch while doing that,
+                treat it as if the target was reached (it was irl)
+             */
+            if(pid.targetPos <= config.lsTp && !rt) {
+                // set retracting
+                rt=true
+                motorPower = -1.0
+            }
+            if (rt && (limitswitch!!.state)) {
+                rt=false
+                encoder.reset()
+                motorPower = 0.0
+                pid.setTarget(tpS)
+            }
+        }
 
         m1.power = motorPower
         m2.power = motorPower
@@ -145,6 +184,8 @@ class Slide(
         telemetry.addData("slide target", pid.targetPos)
         telemetry.addData("slide error", pid.error)
         telemetry.addData("slide power", motorPower)
+        telemetry.addLine("limit switch " + if(limitswitch!=null) "enabled" else "disabled")
+        telemetry.addData("rt: ", rt)
     }
 
 

@@ -54,11 +54,20 @@ open class DriverControlledWithCommands(
 //        )
 
         // Intentionally does not require the end effector
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
-            { robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL) },
-            {},
-            { _ -> robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)},
-            { false }))
+//        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
+//            { robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL) },
+//            {},
+//            { _ -> robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)},
+//            { false }))
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(InstantCommand({
+            if(robot.endEffector.diff.twist < robot.endEffector.config.twistVertical)
+                robot.endEffector.diff.adjustTwist(robot.endEffector.config.twist45)
+        }))
+
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(InstantCommand({
+            if(robot.endEffector.diff.twist > -robot.endEffector.config.twistVertical)
+                robot.endEffector.diff.adjustTwist(-robot.endEffector.config.twist45)
+        }))
 
         // SHARE AND OPTION - for linear
 //        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(
@@ -94,23 +103,21 @@ open class DriverControlledWithCommands(
         robot.slide.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
 
         driver.getGamepadButton(TRIANGLE).whenPressed(cmds.toggleBasket(HighLow.HIGH))
+        driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(cmds.toggleBasket(HighLow.LOW))
         driver.getGamepadButton(CROSS).whenPressed(cmds.toggleIntake())
         driver.getGamepadButton(CIRCLE).whenPressed(cmds.toggleClaw())
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-            cmds.adjustIntakePos(adjamt)
-        )
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-            cmds.adjustIntakePos(-adjamt)
-        )
-
-        driver.getGamepadButton(SQUARE).whenPressed(cmds.getSpecimen())
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(cmds.getSpecimen())
+        driver.getGamepadButton(GamepadKeys.Button.X).whenPressed(cmds.toggleSpecimen(HighLow.HIGH))
+        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
         // disable color sensor
         //driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(commands.disableColorSensor())
     }
 
     override fun cycle() {
+        telemetry.addData("hozSafe: ", cmds.hozSafe())
+        telemetry.addData("specimenToggle", cmds.specimenToggle)
+        telemetry.addData("atBasket", cmds.atBasket)
     }
 
     override fun runDuringInit() {

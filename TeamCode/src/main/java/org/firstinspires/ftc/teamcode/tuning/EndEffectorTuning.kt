@@ -5,8 +5,8 @@ import com.acmerobotics.dashboard.config.Config
 @Config
 object EndEffectorTuning {
 
-    @JvmField var clawOpenPosition = 0.25
-    @JvmField var clawClosedPosition = 0.0
+    @JvmField var clawOpenPosition = 0.7
+    @JvmField var clawClosedPosition = 0.32
 
     @JvmField var railUpPosition = 0.8
     @JvmField var railDownPosition = 0.0
@@ -28,6 +28,7 @@ object EndEffectorTuning {
 
     @JvmField var twistHorizontal = 0.0
     @JvmField var twistVertical = 0.105
+    @JvmField var twist45 = 0.0525
 
     @JvmField var twistCenter = 0.002
     @JvmField var skewCenter = 0.0

@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.states.SlideState
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
+import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import org.firstinspires.ftc.teamcode.tuning.SlideTuning
 import org.firstinspires.ftc.teamcode.util.DelayedCmd
 
@@ -138,7 +139,6 @@ class Commands(
     // cmds
 
     var atBasket = false
-    var intakepos = 0.0
     var hasSample = false
 
     fun telescopeAdjustCommand(
@@ -175,7 +175,8 @@ class Commands(
             setSlide(SlideState.IN),
         ),
         instant{atBasket=false; hasSample=false},
-        setElbow(ElbowState.DOWN)
+        setElbow(ElbowState.DOWN),
+        idle()
     )
 
     /**
@@ -191,21 +192,23 @@ class Commands(
 
     // intake
 
-    fun adjustIntakePos(amt: Double)
-        = RepeatCommand(
-            InstantCommand({
-                intakepos+=amt
-        })
-    )
-
     fun toggleIntake() = ConditionalCommand(
         getBackFromSub(), intake()
     ) { hasSample }
 
+    fun hozSafe(): Boolean {
+        return robot.elbow.pid.position < ElbowTuning.clawtranspos && !atBasket
+    }
+
     fun idle() = railUp().alongWith(skewDown())
 
-    fun intake() =  ConditionalCommand(
-        noop(), idle().andThen(setSlide(intakepos))
+    fun intake() = ConditionalCommand(
+        noop(), ConditionalCommand(
+            SequentialCommandGroup(
+                setSlide(SlideState.IN),
+                setElbow(ElbowState.DOWN),
+                idle()), idle()
+        ) { !hozSafe() }
     ) { atBasket }
 
     fun getBackFromSub() = ParallelCommandGroup(
@@ -216,12 +219,16 @@ class Commands(
     )
 
     fun toggleClaw() = ConditionalCommand(
-        (if (robot.elbow.targetPos<=ElbowTuning.clawtranspos) letGo() else openClaw().andThen(instant{hasSample=false})),
-        (if (robot.elbow.targetPos<=ElbowTuning.clawtranspos) grab() else closeClaw().andThen(instant{hasSample=true}))
+        ConditionalCommand(
+            letGo(), openClaw()
+        ) {hozSafe()},
+        ConditionalCommand(
+            grab(), closeClaw()
+        ) {hozSafe()}
     ) { hasSample }
 
-    fun grab() = railDown().andThen(closeClaw()).andThen(instant{hasSample=true})
-    fun letGo() = openClaw().alongWith(railUp()).andThen(instant{hasSample=false})
+    fun grab() = railDown().andThen(closeClaw())
+    fun letGo() = openClaw().alongWith(railUp())
 
     // specimen stuff
     var specimenToggle = true
@@ -248,7 +255,7 @@ class Commands(
     fun depositSpecimen(highLow: HighLow) = ConditionalCommand(
         closeClaw().andThen(ParallelCommandGroup(
             setElbow(ElbowState.UP),
-            setSlide(SlideState.SPECIMEN),
+            setSlide(SlideState.HIGHCHAMBER),
             railUp(),
             skewUp(),
             wristHorizontal(),
@@ -265,8 +272,8 @@ class Commands(
     ) { highLow == HighLow.HIGH }
 
     fun clipSpecimen(highLow: HighLow) = ConditionalCommand(
-        setSlide(SlideState.CLIP).raceWith(WaitCommand(200)),
-        setElbow(ElbowState.DOWN).alongWith(WaitCommand(500))
+        setSlide(SlideState.CLIP).raceWith(WaitCommand(PoseTuning.highSpecRaceMS)),
+        setElbow(ElbowState.DOWN).alongWith(WaitCommand(PoseTuning.lowSpecRaceMS))
     ) { highLow == HighLow.HIGH }
 
     // intake control stuff

@@ -23,11 +23,13 @@ import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
 import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.subsystems.Climb
 import org.firstinspires.ftc.teamcode.subsystems.Elbow
 import org.firstinspires.ftc.teamcode.subsystems.EndEffector
+import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
 import org.firstinspires.ftc.teamcode.subsystems.Slide
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
@@ -109,6 +111,8 @@ class Leviathan(
     lateinit var localizer: OTOSPoseEstimator
 
     lateinit var cam: OpenCvCamera
+
+    lateinit var limitswitch: DigitalChannel
 
     //endregion
 
@@ -242,9 +246,12 @@ class Leviathan(
 
         cam = OpenCvCameraFactory.getInstance().createWebcam(webcamName, cameraMonitorViewId)
 
+        //limitswitch = hardwareMap.get(DigitalChannel::class.java, "limitswitch")
+
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
-        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)
+//        drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
+        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)//, limitswitch)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
         slide.init() // give telescope access to elbow

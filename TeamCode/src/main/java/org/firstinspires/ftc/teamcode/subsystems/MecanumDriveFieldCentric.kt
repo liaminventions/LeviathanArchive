@@ -43,30 +43,30 @@ class MecanumDriveFieldCentric(
     fun setOrientation(rotation: Double) { trackedAngle = rotation }
 
     fun drive(movement: Vector2D, turnSpeed: Double, brakeScalar: Double, rotationControl: Boolean = false) {
-        val curVel = otos.velocity
-        val curPos = otos.position
-        Leviathan.instance.localizer.update(curPos)
-        Leviathan.instance.localizer.updateVelocity(curVel, curPos)
-        val pose = Leviathan.instance.localizer.estimatedPosition
-        telemetry.addData("otos pos", curPos)
-        telemetry.addData("otos vel", curVel)
-        telemetry.addData("otos vel x", curVel.x)
-        telemetry.addData("otos vel y", curVel.y)
-        telemetry.addData("forwards vel", curVel.x * cos(-trackedAngle) - curVel.y * sin(-trackedAngle))
-        telemetry.addData("side vel", curVel.x * sin(-trackedAngle) + curVel.y * cos(-trackedAngle))
-        telemetry.addData("rot", curPos.h)
-        maintainAngle = (abs(curVel.h) < config.rotVelThresh) && (abs(turnSpeed) < 0.02)
-        if (maintainAngle && !lastMaintainAngle) {
-            maintainedAngle = curPos.h
-        }
-        lastMaintainAngle = maintainAngle
+//        val curVel = otos.velocity
+//        val curPos = otos.position
+//        Leviathan.instance.localizer.update(curPos)
+//        Leviathan.instance.localizer.updateVelocity(curVel, curPos)
+//        val pose = Leviathan.instance.localizer.estimatedPosition
+//        telemetry.addData("otos pos", curPos)
+//        telemetry.addData("otos vel", curVel)
+//        telemetry.addData("otos vel x", curVel.x)
+//        telemetry.addData("otos vel y", curVel.y)
+//        telemetry.addData("forwards vel", curVel.x * cos(-trackedAngle) - curVel.y * sin(-trackedAngle))
+//        telemetry.addData("side vel", curVel.x * sin(-trackedAngle) + curVel.y * cos(-trackedAngle))
+//        telemetry.addData("rot", curPos.h)
+//        maintainAngle = (abs(curVel.h) < config.rotVelThresh) && (abs(turnSpeed) < 0.02)
+//        if (maintainAngle && !lastMaintainAngle) {
+//            maintainedAngle = curPos.h
+//        }
+//        lastMaintainAngle = maintainAngle
         val robotOrientation: YawPitchRollAngles = imu.robotYawPitchRollAngles
 
         /*val imuAngle = robotOrientation.getYaw(AngleUnit.RADIANS)
         trackedAngle += imuAngle - lastIMUAngle
         lastIMUAngle = imuAngle*/
         //trackedAngle = curPos.h
-        trackedAngle = pose.rotation.radians
+//        trackedAngle = pose.rotation.radians
         /*val llAngle = ll.getLLYaw()
         if (llAngle != null && llAngle != lastLLAngle) {
             trackedAngle = llAngle
@@ -112,20 +112,20 @@ class MecanumDriveFieldCentric(
         telemetry.addData("side want", strafeVel)
 
         var turnPow = turnSpeed
-        var turnErr = maintainedAngle - curPos.h
-        telemetry.addData("curPos.h", curPos.h)
-        telemetry.addData("maintAng", maintainedAngle)
-        telemetry.addData("doMaint", maintainAngle)
-        telemetry.addData("lastDoMaint", lastMaintainAngle)
-        telemetry.addData("rVel", curVel.h)
-        telemetry.addData("turnSp", turnSpeed)
-        while (turnErr > Math.PI) { turnErr -= 2.0 * Math.PI }
-        while (turnErr < -Math.PI) { turnErr += 2.0 * Math.PI }
-        if (maintainAngle && rotationControl) {
-            turnPow = -config.rotMaint * (maintainedAngle - curPos.h)
-        }
-        telemetry.addData("turnErr", turnErr)
-        telemetry.addData("turnPow", turnPow)
+//        var turnErr = maintainedAngle - curPos.h
+//        telemetry.addData("curPos.h", curPos.h)
+//        telemetry.addData("maintAng", maintainedAngle)
+//        telemetry.addData("doMaint", maintainAngle)
+//        telemetry.addData("lastDoMaint", lastMaintainAngle)
+//        telemetry.addData("rVel", curVel.h)
+//        telemetry.addData("turnSp", turnSpeed)
+//        while (turnErr > Math.PI) { turnErr -= 2.0 * Math.PI }
+//        while (turnErr < -Math.PI) { turnErr += 2.0 * Math.PI }
+//        if (maintainAngle && rotationControl) {
+//            turnPow = -config.rotMaint * (maintainedAngle - curPos.h)
+//        }
+//        telemetry.addData("turnErr", turnErr)
+//        telemetry.addData("turnPow", turnPow)
 
         var flP = newForward - newStrafe + turnPow
         var blP = newForward + newStrafe + turnPow

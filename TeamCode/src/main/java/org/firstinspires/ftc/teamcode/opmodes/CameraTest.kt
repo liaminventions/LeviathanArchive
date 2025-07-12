@@ -22,11 +22,11 @@ class CameraTest : TurtlesOpMode() {
     override fun cycle() {
         when(pipeline.objectPosition) {
             CameraDetectionPipeline.Position.LEFT ->
-                robot.endEffector.diff.set(EndEffectorState.WristState.VERTICAL)
+                robot.endEffector.diff.setDiff(-robot.endEffector.diff.skew,robot.endEffector.config.twist45)
             CameraDetectionPipeline.Position.CENTER ->
                 robot.endEffector.diff.set(EndEffectorState.WristState.HORIZONTAL)
             CameraDetectionPipeline.Position.RIGHT ->
-                robot.endEffector.diff.set(EndEffectorState.WristState.VERTICAL)
+                robot.endEffector.diff.setDiff(robot.endEffector.diff.skew,robot.endEffector.config.twist45)
             CameraDetectionPipeline.Position.UNKNOWN -> {}
         }
     }

@@ -20,6 +20,8 @@ import org.firstinspires.ftc.teamcode.states.EndEffectorState.WristState
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.states.SlideState
+import org.firstinspires.ftc.teamcode.subsystems.Climb
+import org.firstinspires.ftc.teamcode.tuning.CmdsTuning
 import org.firstinspires.ftc.teamcode.tuning.ElbowTuning
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import org.firstinspires.ftc.teamcode.tuning.SlideTuning
@@ -31,6 +33,8 @@ class Commands(
     private val alliance: Alliance? = null,
     private val side: Side? = null
 ) {
+    val config = CmdsTuning
+
     var intakeSuccess = true
 
     val elbow = robot.elbow
@@ -152,7 +156,11 @@ class Commands(
         robot.slide.adjust(vector * scale)
     }, robot.slide))
 
-    fun gotoBasket(basket: HighLow) = SequentialCommandGroup(
+    fun hangLift() = InstantCommand({ robot.climb.state = Climb.State.LIFTING }, robot.climb).perpetually()
+    fun hangRetract() = InstantCommand({ robot.climb.state = Climb.State.RETRACTING }, robot.climb).perpetually()
+
+    fun gotoBasket(basket: HighLow) =
+        SequentialCommandGroup(
         ParallelCommandGroup(
             skewMid(),
             closeClaw(),
@@ -189,15 +197,20 @@ class Commands(
 
     fun toggleBasket(basket: HighLow) =
         ConditionalCommand(
-            gotoBasket(basket),
+            ConditionalCommand(
+                getBackFromSub().andThen(gotoBasket(basket)).andThen(instant{getBack=false}),
+                gotoBasket(basket).andThen(instant{getBack=true})
+            ) { getBack },  
             getDownFromBasket()
         ) { !atBasket }
 
     // intake
 
+    var getBack = false
+
     fun toggleIntake() = ConditionalCommand(
         getBackFromSub(), intake()
-    ) { hasSample }
+    ) { getBack }
 
     fun hozSafe(): Boolean {
         return robot.elbow.pid.position < ElbowTuning.clawtranspos && !atBasket
@@ -208,11 +221,12 @@ class Commands(
     fun intake() = ConditionalCommand(
         noop(), ConditionalCommand(
             SequentialCommandGroup(
+                instant{ specimenToggle=false },
                 setSlide(SlideState.IN),
                 setElbow(ElbowState.DOWN),
                 idle()
             ), idle()
-        ) { !hozSafe() }
+        ) { !hozSafe() }.andThen(instant{ getBack = true })
     ) { atBasket }
 
     fun getBackFromSub() = ParallelCommandGroup(
@@ -220,6 +234,7 @@ class Commands(
         railUp(),
         setSlide(SlideState.IN),
 //        instant{hasSample=false}
+        instant{getBack=false}
     )
 
     fun toggleClaw() = ConditionalCommand(
@@ -236,6 +251,7 @@ class Commands(
 
     // specimen stuff
     var specimenToggle = true
+    var getSpec = true
 
     fun getSpecimen() = ParallelCommandGroup(
         openClaw(),
@@ -248,16 +264,19 @@ class Commands(
     )
 
     fun toggleSpecimen(highLow: HighLow) = ConditionalCommand(
+        getSpecimen().alongWith(instant{ getSpec=false }),
         ConditionalCommand(
-            depositSpecimen(HighLow.HIGH), clipSpecimen(HighLow.HIGH).andThen(getSpecimen())
-        ) { specimenToggle },
-        ConditionalCommand(
-            depositSpecimen(HighLow.LOW), clipSpecimen(HighLow.LOW).andThen(getSpecimen())
-        ) { specimenToggle }
-    ) { highLow == HighLow.HIGH }
+            ConditionalCommand(
+                depositSpecimen(HighLow.HIGH), clipSpecimen(HighLow.HIGH).andThen(getSpecimen())
+            ) { specimenToggle },
+            ConditionalCommand(
+                depositSpecimen(HighLow.LOW), clipSpecimen(HighLow.LOW).andThen(getSpecimen())
+            ) { specimenToggle }
+        ) { highLow == HighLow.HIGH }
+    ) { getSpec }
 
     fun depositSpecimen(highLow: HighLow) = ConditionalCommand(
-        closeClaw().andThen(WaitCommand(150)).andThen(
+        closeClaw().andThen(WaitCommand(config.grabSpecWaitMS)).andThen(
             ParallelCommandGroup(
                 setElbow(ElbowState.UP),
                 setSlide(SlideState.HIGHCHAMBER),
@@ -267,7 +286,7 @@ class Commands(
                 InstantCommand({ specimenToggle = false })
             )
         ),
-        closeClaw().andThen(WaitCommand(150)).andThen(
+        closeClaw().andThen(WaitCommand(config.grabSpecWaitMS)).andThen(
             ParallelCommandGroup(
                 setSlide(SlideState.IN),
                 setElbow(ElbowState.LOWCHAMBER),
@@ -363,4 +382,5 @@ class Commands(
             //    robot.telescope.wait(target = TelescopeIntakePosition)
         }, robot.endEffector//,robot.telescope)
     )
+
 }

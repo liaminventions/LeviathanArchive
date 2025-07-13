@@ -86,8 +86,8 @@ open class DriverControlledWithCommands(
 //            }, robot.endEffector)
 //        )
 
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.LIFTING }, robot.climb).perpetually())
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.RETRACTING }, robot.climb).perpetually())
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whileHeld(cmds.hangLift())
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whileHeld(cmds.hangRetract())
 
         // COMMAND-BASED CONTROLS
 
@@ -100,7 +100,7 @@ open class DriverControlledWithCommands(
         driver.getGamepadButton(CROSS).whenPressed(cmds.toggleIntake())
         driver.getGamepadButton(CIRCLE).whenPressed(cmds.toggleClaw())
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(cmds.getSpecimen())
+//        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(cmds.getSpecimen())
         driver.getGamepadButton(GamepadKeys.Button.X).whenPressed(cmds.toggleSpecimen(HighLow.HIGH))
         driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(cmds.toggleSpecimen(HighLow.LOW))
         // disable color sensor

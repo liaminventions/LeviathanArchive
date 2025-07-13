@@ -1,0 +1,126 @@
+package org.firstinspires.ftc.teamcode.opmodes
+
+
+import com.arcrobotics.ftclib.command.FunctionalCommand
+import com.arcrobotics.ftclib.command.InstantCommand
+import com.arcrobotics.ftclib.command.WaitCommand
+import com.arcrobotics.ftclib.gamepad.GamepadKeys
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp
+import org.firstinspires.ftc.teamcode.Commands
+import org.firstinspires.ftc.teamcode.DriveCommand
+import org.firstinspires.ftc.teamcode.Leviathan
+import org.firstinspires.ftc.teamcode.lib.TurtlesOpMode
+import org.firstinspires.ftc.teamcode.subsystems.Climb
+import org.firstinspires.ftc.teamcode.tuning.SlideTuning
+import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.ElbowState
+import org.firstinspires.ftc.teamcode.states.EndEffectorState
+import org.firstinspires.ftc.teamcode.states.OpModeType
+import org.firstinspires.ftc.teamcode.states.SlideState
+
+open class DriverControlledOld(
+    private val alliance: Alliance
+): TurtlesOpMode() {
+    lateinit var robot: Leviathan
+    lateinit var cmds: Commands
+
+    override fun initialize() {
+        robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.TELEOP)
+        robot.init()
+
+        // Elbow toggle (UP and DOWN)
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+            InstantCommand({
+                robot.elbow.set(ElbowState.UP)
+                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
+            }, robot.elbow)
+        )
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+            InstantCommand({
+                if ( robot.slide.targetPos<=SlideTuning.lowPosition ) {
+                    robot.elbow.set(ElbowState.DOWN)
+                    robot.endEffector.rail.set(EndEffectorState.RailState.UP)
+                    robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
+                } else {
+                    telemetry.addLine("Not moving elbow down because telescope is too high")
+                }
+            }, robot.elbow, robot.endEffector)
+        )
+
+        commandScheduler.schedule(DriveCommand(driver, robot.drive, alliance))
+        cmds = Commands(robot, driver, alliance)
+        commandScheduler.schedule(cmds.initCommand()) // todo: ensure this doesn't run on init
+
+        /*driver.getGamepadButton(CROSS).whenPressed(
+            InstantCommand({
+                macros.invoke(Macro.Intake)
+            })
+        )*/
+
+        robot.slide.defaultCommand = cmds.telescopeAdjustCommand(telescopeChangeAmount)
+
+        driver.getGamepadButton(CROSS).toggleWhenActive(
+            cmds.initCommand().andThen(
+//                intakeCommand()).andThen(
+//                telescopeAdjustCommand(driver, robot, telescopeChangeAmount)),
+                cmds.intakeCommand()),
+            cmds.grabCommand().andThen(
+                cmds.travelCommand(),
+                WaitCommand(2 * 1000),
+                cmds.setSlide(SlideState.IN)
+                ))
+
+        driver.getGamepadButton(CIRCLE).toggleWhenActive(
+            robot.endEffector.claw.close(), robot.endEffector.claw.open()
+        )
+
+        driver.getGamepadButton(SQUARE).whenPressed(InstantCommand({
+            if (robot.endEffector.diff.skewState == EndEffectorState.SkewState.DOWN) {
+                robot.endEffector.rail.set(EndEffectorState.RailState.UP)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
+            } else {
+                robot.endEffector.rail.set(EndEffectorState.RailState.DOWN)
+                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
+            }
+        }, robot.endEffector))
+
+        // Intentionally does not require the end effector
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whileActiveOnce(FunctionalCommand(
+            { robot.endEffector.wrist.set(EndEffectorState.WristState.VERTICAL) },
+            {},
+            { _ -> robot.endEffector.wrist.set(EndEffectorState.WristState.HORIZONTAL)},
+            { false }))
+
+        // SHARE AND OPTION - for linear
+        driver.getGamepadButton(GamepadKeys.Button.START).whenPressed(robot.endEffector.rail.up())
+        driver.getGamepadButton(GamepadKeys.Button.BACK).whenPressed(robot.endEffector.rail.down())
+        // Pivot controls
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
+            InstantCommand({
+                robot.endEffector.skew.set(EndEffectorState.SkewState.DOWN)
+            }, robot.endEffector)
+        )
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
+            InstantCommand({
+                robot.endEffector.skew.set(EndEffectorState.SkewState.UP)
+            }, robot.endEffector)
+        )
+        // driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(InstantCommand({ robot.drive.setOrientation(180.0) }))
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.LIFTING }, robot.climb).perpetually())
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whileHeld(InstantCommand({ robot.climb.state = Climb.State.RETRACTING }, robot.climb).perpetually())
+    }
+
+    override fun cycle() {
+    }
+
+    override fun runDuringInit() {
+
+    }
+}
+
+@TeleOp(name = "Old OppMode Red")
+class OppModeRedOld : DriverControlledOld(Alliance.RED)
+
+@TeleOp(name = "Old OppMode Blue")
+class OppModeBlueOld : DriverControlledOld(Alliance.BLUE)

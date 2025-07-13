@@ -193,7 +193,7 @@ class Commands(
     /**
      * place in basket then come down
      */
-    fun getDownFromBasket() = placeInBasket().andThen(WaitCommand(150)).andThen(getDown())
+    fun getDownFromBasket() = placeInBasket().andThen(WaitCommand(config.basketWaitMS)).andThen(getDown())
 
     fun toggleBasket(basket: HighLow) =
         ConditionalCommand(

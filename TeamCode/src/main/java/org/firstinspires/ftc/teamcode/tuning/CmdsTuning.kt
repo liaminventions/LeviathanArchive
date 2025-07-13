@@ -6,4 +6,5 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients
 @Config
 object CmdsTuning {
     @JvmField var grabSpecWaitMS = 150L
+    @JvmField var basketWaitMS = 150L
 }

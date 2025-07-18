@@ -27,7 +27,7 @@ class MecanumDriveFieldCentric(
     val imu: IMU,
 //    val ll: LimelightManager,
     val alliance: Alliance?,
-    val otos: SparkFunOTOS,
+   // val otos: SparkFunOTOS,
     val telemetry: Telemetry,
 ): SubsystemBase() {
     val config = DrivetrainTuning
@@ -97,16 +97,16 @@ class MecanumDriveFieldCentric(
             crossY /= mag
         }
         val maxVel = (10.4 / 2.54) * Math.PI * 100 * (1.0 / 13.7) * (24.0 / 25.0)
-        val robotVel = Leviathan.instance.localizer.robotVelocity
-        val normalizedVelX = robotVel.vxMetersPerSecond / maxVel
-        val normalizedVelY = robotVel.vyMetersPerSecond / maxVel
-        val wrong = normalizedVelX * crossX + normalizedVelY * crossY
-        val compX = brakeScalar * crossX * -wrong
-        val compY = brakeScalar * crossY * -wrong
+//        val robotVel = Leviathan.instance.localizer.robotVelocity
+//        val normalizedVelX = robotVel.vxMetersPerSecond / maxVel
+//        val normalizedVelY = robotVel.vyMetersPerSecond / maxVel
+//        val wrong = normalizedVelX * crossX + normalizedVelY * crossY
+//        val compX = brakeScalar * crossX * -wrong
+//        val compY = brakeScalar * crossY * -wrong
 //        telemetry.addData("comp x", compX)
 //        telemetry.addData("comp y", compY)
-        newForward += compX
-        newStrafe += compY
+//        newForward += compX
+//        newStrafe += compY
 
 
 //        telemetry.addData("forwards want", forwardVel)

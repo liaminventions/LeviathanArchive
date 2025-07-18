@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.config.Config
 object EndEffectorTuning {
 
     @JvmField var clawOpenPosition = 0.7
-    @JvmField var clawClosedPosition = 0.32
+    @JvmField var clawClosedPosition = 0.22
 
     @JvmField var railUpPosition = 0.8
     @JvmField var railDownPosition = 0.0

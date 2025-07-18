@@ -1,4 +1,4 @@
-package pedroPathing.constants;
+package org.firstinspires.ftc.teamcode.pedroPathing.constants;
 
 import com.pedropathing.localization.Localizers;
 import com.pedropathing.follower.FollowerConstants;
@@ -10,7 +10,7 @@ public class FConstants {
     static {
         // Select our localizer
         FollowerConstants.localizers = Localizers.OTOS;
-        FollowerConstants.mass = 25; // kg
+        FollowerConstants.mass = 12.15; // kg
 
         FollowerConstants.leftFrontMotorName = "frontLeft";
         FollowerConstants.leftRearMotorName = "backLeft";

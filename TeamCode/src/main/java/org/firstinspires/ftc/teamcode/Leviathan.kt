@@ -148,19 +148,19 @@ class Leviathan(
         }
         //endregion
 
-        otos = hardwareMap.get(SparkFunOTOS::class.java, "otos")
-        otos.linearUnit = DistanceUnit.INCH
-        otos.angularUnit = AngleUnit.RADIANS
-        otos.offset = SparkFunOTOS.Pose2D(0.0, 0.0, 0.0)
-        otos.linearScalar = 1.0
-        otos.angularScalar = 1.0
-        otos.calibrateImu()
-        otos.resetTracking()
-        val initHeading = if (alliance == Alliance.RED) 0.0 else Math.PI
-        val initOTOSPose = SparkFunOTOS.Pose2D(0.0, 0.0, initHeading)
-        otos.position = initOTOSPose
-
-        localizer = OTOSPoseEstimator(initOTOSPose, Pose2d(initOTOSPose.x, initOTOSPose.y, Rotation2d(initHeading)))
+//        otos = hardwareMap.get(SparkFunOTOS::class.java, "otos")
+//        otos.linearUnit = DistanceUnit.INCH
+//        otos.angularUnit = AngleUnit.RADIANS
+//        otos.offset = SparkFunOTOS.Pose2D(0.0, 0.0, 0.0)
+//        otos.linearScalar = 1.0
+//        otos.angularScalar = 1.0
+//        otos.calibrateImu()
+//        otos.resetTracking()
+//        val initHeading = if (alliance == Alliance.RED) 0.0 else Math.PI
+//        val initOTOSPose = SparkFunOTOS.Pose2D(0.0, 0.0, initHeading)
+//        otos.position = initOTOSPose
+//
+//        localizer = OTOSPoseEstimator(initOTOSPose, Pose2d(initOTOSPose.x, initOTOSPose.y, Rotation2d(initHeading)))
 
         frontLeft = motor("frontLeft")
         frontRight = motor("frontRight")
@@ -249,7 +249,7 @@ class Leviathan(
         //limitswitch = hardwareMap.get(DigitalChannel::class.java, "limitswitch")
 
         // subsystems
-        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
+        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, rootTelemetry)//, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
 //        drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
         slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)//, limitswitch)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)

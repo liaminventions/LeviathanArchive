@@ -233,6 +233,8 @@ class Leviathan(
 //        (colorSensor.deviceClient as LynxI2cDeviceSynch).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K)
 
         // get pins too
+        limitswitch = hardwareMap.digitalChannel.get("digital0")
+        limitswitch.mode = DigitalChannel.Mode.INPUT
 //        pin0 = hardwareMap.digitalChannel.get("digital0")
 //        pin1 = hardwareMap.digitalChannel.get("digital1")
 
@@ -251,7 +253,7 @@ class Leviathan(
         // subsystems
         drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, rootTelemetry)//, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
 //        drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
-        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)//, limitswitch)
+        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry, limitswitch)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
         slide.init() // give telescope access to elbow

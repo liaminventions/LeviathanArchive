@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.states
 
 enum class SlideState {
-    LOW, HIGH, IN, OUT, INTAKE, SPECIMEN, CLIP, HIGHCHAMBER
+    LOW, HIGH, IN, OUT, INTAKE, SPECIMEN, CLIP, HIGHCHAMBER, CUSTOM
 }

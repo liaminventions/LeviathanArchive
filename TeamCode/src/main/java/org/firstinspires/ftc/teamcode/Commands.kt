@@ -164,7 +164,8 @@ class Commands(
         ParallelCommandGroup(
             skewMid(),
             closeClaw(),
-            railDown(),
+//            railDown(),
+            railUp(),
             wristHorizontal()
         ),
         setElbow(ElbowState.UP),
@@ -183,10 +184,11 @@ class Commands(
     fun getDown() = SequentialCommandGroup(
         ParallelCommandGroup(
             skewDown(),
+            railDown(),
             setSlide(SlideState.IN),
         ),
         instant { atBasket = false; hasSample = false },
-        setElbow(ElbowState.DOWN),
+        setElbow(ElbowState.DOWN).alongWith(railUp()),
         idle()
     )
 

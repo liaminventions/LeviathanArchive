@@ -34,7 +34,7 @@ class Slide(
     /**
      * current state
      */
-    var state: SlideState? = SlideState.IN
+    var state: SlideState = SlideState.IN
 
     /**
      * Diameter of the spool [in]
@@ -64,14 +64,18 @@ class Slide(
     /**
      * boolean that is true if the pid has reached the target
      */
-    fun isFinished() = pid.isFinished(config.tolerance)
+    fun isFinished() = if(!rt) pid.isFinished(config.tolerance) else limitswitch!!.state
+
+
+    var custom=false
 
     /**
      * set the position of the slide
      *
      * @param position target length in inches
      */
-    fun set(position: Double) {
+    fun set(position: Double, sc: Boolean=false) {
+        custom=sc
         pid.setTarget(position)
         update()
     }
@@ -81,10 +85,11 @@ class Slide(
      * @param state the desired state
      */
     fun set(state: SlideState) {
+        custom=false
         if(this.state==state) {
             return
         }
-        set(when (state) {
+        pid.setTarget(when (state) {
             SlideState.IN -> config.inPosition
             SlideState.OUT -> config.outPosition
             SlideState.LOW -> config.lowPosition
@@ -93,12 +98,14 @@ class Slide(
             SlideState.SPECIMEN -> config.getSpecimenPos
             SlideState.CLIP -> config.clipSpecimenPos
             SlideState.HIGHCHAMBER -> config.highChamberPos
+            SlideState.CUSTOM -> return
         })
         this.state = state
+        update()
     }
 
-    fun setCmd(position: Double) = cmd {
-        onInitialize { set(position) }
+    fun setCmd(position: Double, cs: Boolean=true) = cmd {
+        onInitialize { set(position,cs) }
         isFinished { isFinished() }
     }
     fun setCmd(state: SlideState) = cmd {
@@ -119,7 +126,7 @@ class Slide(
      *
      * @param change amount to change current position by
      */
-    fun adjust(change: Double) {
+    fun adjust(change: Double, cs:Boolean =true) {
         val pos = pid.targetPos + change
         val withinExtendedRange = pos in config.inPosition..config.outPosition
         val withinIntakeRange = pos in config.inPosition..config.intakeOutPosition
@@ -127,26 +134,32 @@ class Slide(
         val isElbowLowered = elbow.targetPos <= elbow.config.midPosition
 
         if ((withinExtendedRange && isElbowRaised) || (withinIntakeRange && isElbowLowered)) {
-            state = null
-            set(pos)
+            state = SlideState.CUSTOM
+            set(pos,cs)
         } else {
             telemetry.addLine("Cannot extend any further")
         }
     }
 
     var rt = false
-    var tpS = pid.targetPos
+    var tpS = 0.0
 
     fun run() {
         motorPower = pid.power(config.pidCoeff.p, config.pidCoeff.i, config.pidCoeff.d)
     }
 
     fun update() {
-        if(limitswitch==null)
+        if(limitswitch==null && !rt)
         { run()
         } else {
-            if(pid.targetPos > config.lsTp && !rt) {
-                run()
+            if (rt && (limitswitch!!.state)) {
+                motorPower = 0.0
+                rt=false
+                encoder.reset()
+                pid.setTarget(tpS)
+            } else if((pid.targetPos > config.lsTp || custom) && !rt) {
+                motorPower = 0.0
+                rt=false
             }
             /* check if we are trying to go down within a range
                 (and we are retracting already)
@@ -158,17 +171,15 @@ class Slide(
                 -however, if it hits the limit switch while doing that,
                 treat it as if the target was reached (it was irl)
              */
-            if(pid.targetPos <= config.lsTp && !rt) {
+            else if(pid.targetPos <= config.lsTp && !rt) {
                 // set retracting
+                tpS = pid.targetPos
                 rt=true
-                motorPower = -1.0
+                motorPower = -config.rtmt
             }
-            if (rt && (limitswitch!!.state)) {
-                rt=false
-                encoder.reset()
-                motorPower = 0.0
-                pid.setTarget(tpS)
-            }
+
+            if(!rt)
+                run()
         }
 
         m1.power = motorPower
@@ -186,6 +197,10 @@ class Slide(
         telemetry.addData("slide power", motorPower)
         telemetry.addLine("limit switch " + if(limitswitch!=null) "enabled" else "disabled")
         telemetry.addData("rt: ", rt)
+        telemetry.addData("tpS: ", tpS)
+        telemetry.addData("custom: ", custom)
+        if(limitswitch!=null)
+            telemetry.addData("ls state", limitswitch!!.state)
     }
 
 

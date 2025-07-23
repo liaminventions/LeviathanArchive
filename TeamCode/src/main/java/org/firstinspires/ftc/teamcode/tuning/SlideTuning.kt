@@ -11,7 +11,7 @@ object SlideTuning {
     @JvmField var lowPosition: Double = 12.0
     @JvmField var highPosition: Double = outPosition
     @JvmField var intakePosition: Double = 6.0
-    @JvmField var getSpecimenPos: Double = 0.0 // todo
+    @JvmField var getSpecimenPos: Double = 0.5 // todo
     @JvmField var clipSpecimenPos: Double = 14.0 //~2
     @JvmField var highChamberPos: Double = 8.0
     //Telescope PID

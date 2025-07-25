@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode
 
-import com.qualcomm.hardware.limelightvision.Limelight3A
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
@@ -12,32 +11,26 @@ import com.qualcomm.robotcore.hardware.DigitalChannel
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.IMU
 import com.qualcomm.robotcore.hardware.Servo
+import com.qualcomm.robotcore.hardware.VoltageSensor
 import com.qualcomm.robotcore.hardware.configuration.LynxConstants
-import edu.wpi.first.math.geometry.Pose2d
-import edu.wpi.first.math.geometry.Rotation2d
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.interfaces.ISubsystem
 import org.firstinspires.ftc.teamcode.lib.Encoder
 import org.firstinspires.ftc.teamcode.math.localization.OTOSPoseEstimator
 import org.firstinspires.ftc.teamcode.states.Alliance
-import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.OpModeType
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.subsystems.Climb
 import org.firstinspires.ftc.teamcode.subsystems.Elbow
 import org.firstinspires.ftc.teamcode.subsystems.EndEffector
-import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveFieldCentric
+import org.firstinspires.ftc.teamcode.subsystems.Odometry
 import org.firstinspires.ftc.teamcode.subsystems.Slide
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning
-import org.firstinspires.ftc.teamcode.util.LimelightManager
 import org.openftc.easyopencv.OpenCvCamera
 import org.openftc.easyopencv.OpenCvCameraFactory
 import org.openftc.easyopencv.OpenCvCameraRotation
-import org.openftc.easyopencv.OpenCvWebcam
 
 /**
  * 16461 Qualifications & States Robot
@@ -124,6 +117,12 @@ class Leviathan(
 //        }, PoseTuning.startY, initHeading)
     lateinit var pTuning: PoseTuning
 
+    lateinit var motors: List<DcMotorEx>
+
+    lateinit var vs: VoltageSensor
+
+    lateinit var odometry: Odometry
+
     override fun init() {
         instance = this
 
@@ -167,10 +166,17 @@ class Leviathan(
         backLeft = motor("backLeft")
         backRight = motor("backRight")
 
-        backRight.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
-        backLeft.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
-        frontRight.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
-        frontLeft.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
+        motors = listOf(frontLeft, backLeft, backRight, frontRight)
+
+        for (motor in motors) {
+            // from rr
+            val motorConfigurationType = motor.motorType.clone()
+            motorConfigurationType.achieveableMaxRPMFraction = 1.0
+            motor.motorType = motorConfigurationType
+
+            motor.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
+            motor.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        }
 
         extensionMotor1 = motor("extension1")
         extensionMotor2 = motor("extension2")
@@ -192,6 +198,8 @@ class Leviathan(
         leftDiffServo = servo("leftDiff")
         rightDiffServo = servo("rightDiff")
 
+        vs = hardwareMap.voltageSensor.iterator().next();
+
 //        clawAnalog = hardwareMap.get(AnalogInput::class.java, "clawAnalog")
 //        clawEncoder = AbsoluteAnalogEncoder(clawAnalog) // todo: check range
 
@@ -199,7 +207,6 @@ class Leviathan(
         ptoRight = crservo("rightClimb")
 
         climb = Climb(ptoLeft, ptoRight)
-
         imu = hardwareMap.get(IMU::class.java, "imu")
 
         val logo = RevHubOrientationOnRobot.LogoFacingDirection.LEFT
@@ -208,12 +215,6 @@ class Leviathan(
         val orientationOnRobot = RevHubOrientationOnRobot(logo, usb)
         imu.initialize(IMU.Parameters(orientationOnRobot))
         imu.resetYaw()
-
-
-        frontLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        frontRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        backLeft.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        backRight.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
 
         extensionMotor1.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         extensionMotor2.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
@@ -256,7 +257,11 @@ class Leviathan(
         slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry, limitswitch)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
+        odometry = Odometry(hardwareMap, frontLeft, frontRight, backLeft, backRight, vs, imu)
         slide.init() // give telescope access to elbow
+
+        if(opModeType != OpModeType.AUTO)
+            odometry.poseEstimate = PoseStorage.pose
     }
 
     fun initLoop() {
@@ -269,6 +274,7 @@ class Leviathan(
     }
 
     override fun update() {
+        PoseStorage.pose = odometry.poseEstimate
     }
 
     override fun write() {

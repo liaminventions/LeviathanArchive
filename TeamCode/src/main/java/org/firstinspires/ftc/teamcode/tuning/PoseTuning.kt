@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.tuning
 
 import com.acmerobotics.dashboard.config.Config
+import com.acmerobotics.roadrunner.geometry.Pose2d
 import org.firstinspires.ftc.teamcode.math.Pose2D
 import org.firstinspires.ftc.teamcode.math.normalizeAngle
 import java.lang.Math.toRadians
@@ -14,9 +15,13 @@ object PoseTuning {
     @JvmField var startY = 63.0
     @JvmField var startH = toRadians(0.0)
 
+    @JvmField var leftStartPos: Pose2d = Pose2d(35.5, 60.0, toRadians(270.0))
+    @JvmField var rightStartPos: Pose2d = Pose2d(-14.0, 63.0, toRadians(180.0))
+
     // basket
-    @JvmField var highbasketPose = Pose2D(58.0, 55.0, toRadians(-45.0).normalizeAngle())
-    @JvmField var firstSamplePose = Pose2D(0.0,0.0, toRadians(0.0)) // todo!!
+    @JvmField var highbasketPose = Pose2d(58.0, 55.0, toRadians(-45.0).normalizeAngle())
+    @JvmField var firstSamplePose = Pose2d(0.0,0.0, toRadians(0.0)) // todo!!
+    @JvmField var lastSamplePose = Pose2d(0.0,0.0, toRadians(0.0)) // todo!!
 
     // p2p push
     @JvmField var startTurnPose: Pose2D = Pose2D(startLeftX, startY - 15, toRadians(0.0))
@@ -50,6 +55,9 @@ object PoseTuning {
 
     fun gsPose() = Pose2D(gsX,gsY,gsH)
     fun rgsPose() = Pose2D(gsX,readygsY,gsH)
+
+    @JvmField var gsPose = Pose2d(-36.0,54.0,-90.0)
+    @JvmField var rgsPose = Pose2d(-36.0,42.0,-90.0)
 
     @JvmField var highSpecRaceMS = 1200L
     @JvmField var lowSpecRaceMS = 500L

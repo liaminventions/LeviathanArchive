@@ -1,9 +1,8 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
-import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
-import org.firstinspires.ftc.teamcode.AutoCmds
+import org.firstinspires.ftc.teamcode.AutoCmdsP2P
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Leviathan
 import org.firstinspires.ftc.teamcode.Traj
@@ -22,7 +21,7 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
     lateinit var robot: Leviathan
     lateinit var cmds: Commands
     lateinit var traj: Traj
-    lateinit var aCmds: AutoCmds
+    lateinit var aCmds: AutoCmdsP2P
 
     override fun initialize() {
         robot = Leviathan(hardwareMap, telemetry, alliance, OpModeType.AUTO, side)
@@ -30,7 +29,7 @@ open class PreloadPushParkAuto(val alliance: Alliance, val side: Side): TurtlesO
 
         cmds = Commands(robot, driver, alliance)
         traj = Traj(robot, alliance, side)
-        aCmds = AutoCmds(robot, cmds, traj)
+        aCmds = AutoCmdsP2P(robot, cmds, traj)
 
         val config = PoseTuning
 

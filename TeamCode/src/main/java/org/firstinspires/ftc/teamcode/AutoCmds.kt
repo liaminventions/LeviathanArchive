@@ -82,7 +82,7 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Trajectories)
             cmds.getDown().alongWith(traj.getLastSample()),
             cmds.setSlide(robot.slide.config.getLastSamplePos).alongWith(cmds.setWrist(EndEffectorState.WristState.VERTICAL))
         )
-    ) { sample == 3 }
+    ) { sample != 3 }
 
     fun returnFromLastCycle() = SequentialCommandGroup(
         cmds.placeInBasket(),

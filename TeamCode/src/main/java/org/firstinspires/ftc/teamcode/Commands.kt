@@ -130,11 +130,12 @@ class Commands(
     fun initCommand() = robot.endEffector.ready()
 
     fun initPreloadCmd() = ParallelCommandGroup(
-        setElbow(ElbowState.SPECIMEN),
+//        setElbow(ElbowState.SPECIMEN),
         railUp(),
         closeClaw(),
 //        robot.endEffector.diff.setCmd(SkewState.UP,EndEffectorState.WristState.HORIZONTAL),
-        skewMid(),
+//        skewMid(),
+        skewDown(),
         wristHorizontal()
     ) //.alongWith(WaitCommand(1000))
 
@@ -404,6 +405,14 @@ class Commands(
             robot.odometry.update()
         }
 
+        override fun end(interrupted: Boolean) {
+            val robot = Leviathan.instance
+            robot.frontLeft.power=0.0
+            robot.frontRight.power=0.0
+            robot.backLeft.power=0.0
+            robot.backRight.power=0.0
+        }
+
         override fun isFinished(): Boolean {
             return !robot.odometry.isBusy
         }
@@ -419,6 +428,14 @@ class Commands(
 
         override fun execute() {
             robot.odometry.update()
+        }
+
+        override fun end(interrupted: Boolean) {
+            val robot = Leviathan.instance
+            robot.frontLeft.power=0.0
+            robot.frontRight.power=0.0
+            robot.backLeft.power=0.0
+            robot.backRight.power=0.0
         }
 
         override fun isFinished(): Boolean {
@@ -444,6 +461,11 @@ class Commands(
         }
 
         override fun end(interrupted: Boolean) {
+//            val robot = Leviathan.instance
+//            robot.frontLeft.power=0.0
+//            robot.frontRight.power=0.0
+//            robot.backLeft.power=0.0
+//            robot.backRight.power=0.0
             innerCommand.end(interrupted)
         }
 
@@ -470,6 +492,11 @@ class Commands(
         }
 
         override fun end(interrupted: Boolean) {
+//            val robot = Leviathan.instance
+//            robot.frontLeft.power=0.0
+//            robot.frontRight.power=0.0
+//            robot.backLeft.power=0.0
+//            robot.backRight.power=0.0
             innerCommand.end(interrupted)
         }
 

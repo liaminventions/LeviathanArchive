@@ -58,15 +58,14 @@ open class LeftAutoRR(val alliance: Alliance, val highLow: HighLow, val side: Si
         super.preloadLoop()
     }
 }
+@Autonomous(name = "auto left low basket red")
+class RRRedLeftAutoLow : LeftAutoRR(Alliance.RED, HighLow.LOW)
 
-@Autonomous(name = "RR RED 1+3 LOW BASKET LEFT")
-class RRHBRedRightAutoLow : RightAuto(Alliance.RED, HighLow.LOW)
+@Autonomous(name = "auto left low basket blue")
+class RRBlueLeftAutoLow : LeftAutoRR(Alliance.BLUE, HighLow.LOW)
 
-@Autonomous(name = "RR BLUE 1+3 LOW BASKET LEFT")
-class RRHBBlueRightAutoLow : RightAuto(Alliance.BLUE, HighLow.LOW)
+@Autonomous(name = "auto left high basket red")
+class RRRedLeftAuto : LeftAutoRR(Alliance.RED, HighLow.HIGH)
 
-@Autonomous(name = "RR RED 1+3 HIGH BASKET LEFT")
-class RRHBRedRightAuto : RightAuto(Alliance.RED, HighLow.HIGH)
-
-@Autonomous(name = "RR BLUE 1+3 HIGH BASKET LEFT")
-class RRHBBlueRightAuto : RightAuto(Alliance.BLUE, HighLow.HIGH)
+@Autonomous(name = "auto left high basket blue")
+class RRBlueLeftAuto : LeftAutoRR(Alliance.BLUE, HighLow.HIGH)

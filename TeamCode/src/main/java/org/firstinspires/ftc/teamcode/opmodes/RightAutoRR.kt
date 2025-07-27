@@ -58,14 +58,14 @@ open class RightAutoRR(val alliance: Alliance, val highLow: HighLow, val side: S
     }
 }
 
-@Autonomous(name = "RR RED 1+3 LOW SPEC RIGHT")
-class RRRedRightAutoLow : RightAuto(Alliance.RED, HighLow.LOW)
+@Autonomous(name = "auto right low spec red")
+class RRRedRightAutoLow : RightAutoRR(Alliance.RED, HighLow.LOW)
 
-@Autonomous(name = "RR BLUE 1+3 LOW SPEC RIGHT")
-class RRBlueRightAutoLow : RightAuto(Alliance.BLUE, HighLow.LOW)
+@Autonomous(name = "auto right low spec blue")
+class RRBlueRightAutoLow : RightAutoRR(Alliance.BLUE, HighLow.LOW)
 
-@Autonomous(name = "RR RED 1+3 HIGH SPEC RIGHT (untested)")
-class RRRedRightAuto : RightAuto(Alliance.RED, HighLow.HIGH)
+@Autonomous(name = "auto right high spec red")
+class RRRedRightAuto : RightAutoRR(Alliance.RED, HighLow.HIGH)
 
-@Autonomous(name = "RR BLUE 1+3 HIGH SPEC RIGHT (untested)")
-class RRBlueRightAuto : RightAuto(Alliance.BLUE, HighLow.HIGH)
+@Autonomous(name = "auto right high spec blue")
+class RRBlueRightAuto : RightAutoRR(Alliance.BLUE, HighLow.HIGH)

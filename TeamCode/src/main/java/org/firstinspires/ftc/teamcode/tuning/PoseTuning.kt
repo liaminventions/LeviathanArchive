@@ -15,13 +15,24 @@ object PoseTuning {
     @JvmField var startY = 63.0
     @JvmField var startH = toRadians(0.0)
 
-    @JvmField var leftStartPos: Pose2d = Pose2d(35.5, 60.0, toRadians(270.0))
-    @JvmField var rightStartPos: Pose2d = Pose2d(-14.0, 63.0, toRadians(180.0))
+    @JvmField var leftStartPos: Pose2d = Pose2d(35.5, 60.0, toRadians(0.0))
+    @JvmField var rightStartPos: Pose2d = Pose2d(-14.0, 63.0, toRadians(0.0))
+
+    @JvmField var hbX = 50.0
+    @JvmField var hbY = 46.0
+    @JvmField var hbH = 45.0
+
+    @JvmField var fsX = 46.0
+    @JvmField var fsY = 30.0
+    @JvmField var fsH = 90.0
+
+    @JvmField var lsX = 48.0
+    @JvmField var lsY = 18.0
+    @JvmField var lsH = -135.0
 
     // basket
-    @JvmField var highbasketPose = Pose2d(58.0, 55.0, toRadians(-45.0).normalizeAngle())
-    @JvmField var firstSamplePose = Pose2d(0.0,0.0, toRadians(0.0)) // todo!!
-    @JvmField var lastSamplePose = Pose2d(0.0,0.0, toRadians(0.0)) // todo!!
+    fun highbasketPose() = Pose2d(hbX, hbY, toRadians(hbH).normalizeAngle())
+    fun lastSamplePose() = Pose2d(lsX, lsY, lsH)
 
     // p2p push
     @JvmField var startTurnPose: Pose2D = Pose2D(startLeftX, startY - 15, toRadians(0.0))
@@ -39,7 +50,7 @@ object PoseTuning {
 
     // right
     @JvmField var dPush: Double = 52.0
-    @JvmField var ss: Double = 9.8
+    @JvmField var ss: Double = 12.22
     @JvmField var fSampleX: Double = -45.0
     @JvmField var sSampleX: Double = fSampleX - ss
     @JvmField var tSampleX: Double = -62.0

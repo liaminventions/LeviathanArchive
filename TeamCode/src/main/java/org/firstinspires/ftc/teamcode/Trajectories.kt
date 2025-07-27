@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode
 import com.acmerobotics.roadrunner.geometry.Pose2d
 import com.acmerobotics.roadrunner.geometry.Vector2d
 import com.acmerobotics.roadrunner.trajectory.Trajectory
+import org.firstinspires.ftc.teamcode.math.normalizeAngle
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
@@ -10,6 +11,7 @@ import org.firstinspires.ftc.teamcode.tuning.PoseTuning
 import org.firstinspires.ftc.teamcode.util.rrGo
 import org.firstinspires.ftc.teamcode.util.run
 import org.firstinspires.ftc.teamcode.util.tSBuilder
+import org.firstinspires.ftc.teamcode.util.toRadians
 import org.firstinspires.ftc.teamcode.util.trajSeqBuilder
 import java.lang.Math.toRadians
 
@@ -45,15 +47,15 @@ class Trajectories(val robot: Leviathan, val alliance: Alliance?, val side: Side
         .build()
     }.run()
 
-    fun toBasket() = rrGo(config.highbasketPose)
+    fun toBasket() = rrGo(config.highbasketPose())
 
     fun getNextSample(sample: Int): ((Pose2d) -> TrajectorySequence) = { x -> val space = config.ss*(sample-1); trajSeqBuilder(x)
         .lineToSplineHeading(
             Pose2d(
-            config.firstSamplePose.x+space, config.firstSamplePose.y, config.firstSamplePose.heading
+            config.fsX+space, config.fsY, config.fsH.toRadians().normalizeAngle()
         ))
         .build()
     }
 
-    fun getLastSample() = rrGo(config.lastSamplePose)
+    fun getLastSample() = rrGo(config.lastSamplePose())
 }

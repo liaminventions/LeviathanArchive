@@ -59,7 +59,7 @@ public class Odometry extends MecanumDrive {
     public static PIDCoefficients TRANSLATIONAL_PID = new PIDCoefficients(10, 0, 0);
     public static PIDCoefficients HEADING_PID = new PIDCoefficients(12, 0, 0);
 
-    public static double LATERAL_MULTIPLIER = 1;
+    public static double LATERAL_MULTIPLIER = 0.9420326048;
 
     public static double VX_WEIGHT = 1;
     public static double VY_WEIGHT = 1;
@@ -259,6 +259,9 @@ public class Odometry extends MecanumDrive {
         List<Double> wheelPositions = new ArrayList<>();
         for (DcMotorEx motor : motors) {
             int position = motor.getCurrentPosition();
+            // funny hack
+            if (motor == rightFront)
+                position = -position;
             lastEncPositions.add(position);
             wheelPositions.add(encoderTicksToInches(position));
         }

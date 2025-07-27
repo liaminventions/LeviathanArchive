@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode
 
+import com.arcrobotics.ftclib.hardware.motors.Motor
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS
@@ -252,16 +253,25 @@ class Leviathan(
         //limitswitch = hardwareMap.get(DigitalChannel::class.java, "limitswitch")
 
         // subsystems
-        drive = MecanumDriveFieldCentric(frontLeft, frontRight, backLeft, backRight, imu, alliance, rootTelemetry)//, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
 //        drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
-        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry, limitswitch)
+        slide = Slide(extensionEncoder, extensionMotor1, extensionMotor2, rootTelemetry)//, null)//, limitswitch)
         elbow = Elbow(armMotor, armEncoder, rootTelemetry, slide)
         endEffector = EndEffector(linearServo,clawServo,leftDiffServo,rightDiffServo,rootTelemetry)
         odometry = Odometry(hardwareMap, frontLeft, frontRight, backLeft, backRight, vs, imu)
         slide.init() // give telescope access to elbow
 
-        if(opModeType != OpModeType.AUTO)
+        if(opModeType != OpModeType.AUTO) {
+            drive = MecanumDriveFieldCentric(
+                frontLeft,
+                frontRight,
+                backLeft,
+                backRight,
+                imu,
+                alliance,
+                rootTelemetry
+            )//, otos, rootTelemetry) //LimelightManager(hardwareMap.get(Limelight3A::class.java, "limelight")), alliance, otos, rootTelemetry)
             odometry.poseEstimate = PoseStorage.pose
+        }
     }
 
     fun initLoop() {

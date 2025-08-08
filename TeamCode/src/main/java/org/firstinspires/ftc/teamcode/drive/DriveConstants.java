@@ -67,8 +67,8 @@ public class DriveConstants {
      * small and gradually increase them later after everything is working. All distance units are
      * inches.
      */
-    public static double MAX_VEL = 81.87178454122888;
-    public static double MAX_ACCEL = 30;
+    public static double MAX_VEL = 30;//81.87178454122888;
+    public static double MAX_ACCEL = 20;
     public static double MAX_ANG_VEL = 7.509462356567383;
     public static double MAX_ANG_ACCEL = 1.5; // could increase maybe
 

@@ -22,8 +22,8 @@ class Trajectories(val robot: Leviathan, val alliance: Alliance?, val side: Side
 
     init {
         initPose = when (side) {
-            Side.LEFT -> config.leftStartPos
-            Side.RIGHT -> config.rightStartPos
+            Side.LEFT -> Pose2d(config.startLeftX, config.startY, config.startH)
+            Side.RIGHT -> Pose2d(config.startRightX, config.startY, config.startH)
             null -> PoseStorage.pose
         }
         robot.odometry.poseEstimate = initPose

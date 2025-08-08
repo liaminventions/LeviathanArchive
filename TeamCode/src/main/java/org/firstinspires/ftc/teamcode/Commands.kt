@@ -139,6 +139,16 @@ class Commands(
         wristHorizontal()
     ) //.alongWith(WaitCommand(1000))
 
+    fun preloadInit2() = ParallelCommandGroup(
+//        setElbow(ElbowState.SPECIMEN),
+        railUp(),
+        closeClaw(),
+//        robot.endEffector.diff.setCmd(SkewState.UP,EndEffectorState.WristState.HORIZONTAL),
+//        skewMid(),
+        skewUp(),
+        wristHorizontal()
+    ) //.alongWith(WaitCommand(1000))
+
     fun preloadInit() = ParallelCommandGroup(
         closeClaw(),
         railUp(),
@@ -288,10 +298,9 @@ class Commands(
                 setElbow(ElbowState.UP),
                 setSlide(SlideState.HIGHCHAMBER),
                 railUp(),
-                skewUp(),
                 wristHorizontal(),
                 InstantCommand({ specimenToggle = false })
-            )
+            ).andThen(skewUp())
         ),
         closeClaw().andThen(WaitCommand(config.grabSpecWaitMS)).andThen(
             ParallelCommandGroup(
@@ -304,6 +313,8 @@ class Commands(
             )
         )
     ) { highLow == HighLow.HIGH }
+
+//    fun descoreHighSpec()
 
     fun clipSpecimen(highLow: HighLow) = ConditionalCommand(
         setSlide(SlideState.CLIP).raceWith(WaitCommand(PoseTuning.highSpecRaceMS)),

@@ -8,6 +8,7 @@ import com.arcrobotics.ftclib.command.WaitCommand
 import org.firstinspires.ftc.teamcode.states.ElbowState
 import org.firstinspires.ftc.teamcode.states.EndEffectorState
 import org.firstinspires.ftc.teamcode.states.HighLow
+import org.firstinspires.ftc.teamcode.tuning.CmdsTuning
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning.gsPose
 import org.firstinspires.ftc.teamcode.tuning.PoseTuning.rgsPose
 import org.firstinspires.ftc.teamcode.util.rrGo
@@ -77,10 +78,10 @@ class AutoCmds(val robot: Leviathan, val cmds: Commands, val traj: Trajectories)
 
     fun getNextSample(sample: Int) = ConditionalCommand(
         (cmds.getDown().andThen(cmds.setSlide(robot.slide.config.getNextSamplePos)))
-            .alongWith(traj.getNextSample(sample).run()),
+            .alongWith(traj.getNextSample(sample).run()).andThen(WaitCommand(CmdsTuning.grabSampWaitMS)),
         SequentialCommandGroup(
             cmds.getDown().alongWith(traj.getLastSample()),
-            cmds.setSlide(robot.slide.config.getLastSamplePos).alongWith(cmds.setWrist(EndEffectorState.WristState.VERTICAL))
+            cmds.setSlide(robot.slide.config.getLastSamplePos).alongWith(cmds.setWrist(EndEffectorState.WristState.VERTICAL)).andThen(WaitCommand(CmdsTuning.grabSampWaitMS))
         )
     ) { sample != 3 }
 

@@ -10,13 +10,10 @@ import java.lang.Math.toRadians
 object PoseTuning {
     // init
     @JvmField var lcY = 36.0
-    @JvmField var startLeftX = 38.0
+    @JvmField var startLeftX = 33.25
     @JvmField var startRightX = -14.0
-    @JvmField var startY = 63.0
+    @JvmField var startY = 60.0
     @JvmField var startH = toRadians(0.0)
-
-    @JvmField var leftStartPos: Pose2d = Pose2d(35.5, 60.0, toRadians(0.0))
-    @JvmField var rightStartPos: Pose2d = Pose2d(-14.0, 63.0, toRadians(0.0))
 
     @JvmField var hbX = 50.0
     @JvmField var hbY = 46.0
